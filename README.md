@@ -32,6 +32,14 @@ The goal is simple: survive long enough to find the exit in each level while ene
 - OpenTK 4.9.4
 - .NET SDK 9.0+
 
+With Nix, `nix develop` provides the SDK and the native libraries.
+
+## Running
+
+```sh
+dotnet run --project unnamed
+```
+
 ## Assets in this project
 
 - [Topdown map tileset by Cainos](https://cainos.itch.io/pixel-art-top-down-basic)

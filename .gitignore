@@ -24,3 +24,7 @@ _ReSharper.Caches/
 # OS
 .DS_Store
 Thumbs.db
+
+# Nix
+.direnv/
+result
