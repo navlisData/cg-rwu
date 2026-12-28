@@ -1,6 +1,7 @@
 using engine.Control;
 
 using Engine.Ecs;
+using Engine.Ecs.Querying;
 
 using engine.Ecs.State;
 
@@ -22,6 +23,7 @@ using SixLabors.ImageSharp;
 
 using unnamed.Components.General;
 using unnamed.Components.Physics;
+using unnamed.Components.Rendering;
 using unnamed.Components.UI;
 using unnamed.Enums;
 using unnamed.GameMap;
@@ -49,6 +51,12 @@ public class Game : GameWindow
     {
         Title = "Unnamed", Vsync = VSyncMode.On, ClientSize = ReferenceUiResolution
     };
+
+    /// Score digits are excluded because they share the textures of the <see cref="DigitTextureDatabase" />.
+    private static readonly Query OwnedTextQuery = new QueryBuilder()
+        .With<StaticTextTexture>()
+        .Without<ScoreDigit>()
+        .Build();
 
     private static readonly GameWindowSettings NativeSettings = new() { UpdateFrequency = 60 };
     private readonly CameraInputSystem cameraInputSystem;
@@ -161,17 +169,29 @@ public class Game : GameWindow
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Grass));
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.SmallStones));
 
-        RenderContext renderContext = new(assetStore, new SpriteBatch(), ReferenceUiResolution);
-        this.Reset(assetStore, renderContext, 1, PlayerScoreConstants.InitialValue);
+        this.world.AddResource(assetStore);
+        this.world.AddResource(new RenderContext(assetStore, new SpriteBatch(), ReferenceUiResolution));
+        this.world.AddResource(new DigitTextureDatabase(this.textFactoryMedium));
+        this.Reset(1, PlayerScoreConstants.InitialValue);
     }
 
     // INFO: Ideally we would only clear Entities and leave most Resources alone I guess (or even provide an api for partial entity drops)
-    //       this preserves the AssetStore and RenderContext at least
-    private void Reset(AssetStore assetStore, RenderContext renderContext, int level, int score)
+    //       this preserves the resources that own GL objects at least
+    private void Reset(int level, int score)
     {
+        AssetStore assetStore = this.world.GetResource<AssetStore>();
+        RenderContext renderContext = this.world.GetResource<RenderContext>();
+        DigitTextureDatabase digitTextures = this.world.GetResource<DigitTextureDatabase>();
+
+        foreach (Entity text in OwnedTextQuery.AsEnumerator(this.world))
+        {
+            this.world.Get<StaticTextTexture>(text).Texture.Dispose();
+        }
+
         this.world = new World();
         this.world.AddResource(assetStore);
         this.world.AddResource(renderContext);
+        this.world.AddResource(digitTextures);
 
         Map gameMap = new();
         gameMap.GenerateMap(
@@ -206,7 +226,6 @@ public class Game : GameWindow
         this.world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));
         this.world.AddResource(new NonDirectionalActionDatabase());
         this.world.AddResource(new DirectedActionDatabase());
-        this.world.AddResource(new DigitTextureDatabase(this.textFactoryMedium));
         this.world.AddResource(new Level(level));
         this.world.AddResource(new PlayerScore(score));
         this.world.AddResource(new PlayerScoreDecayTimer());
@@ -349,8 +368,7 @@ public class Game : GameWindow
                 {
                     if (currentState.Equals(GameState.Lost) || currentState.Equals(GameState.Won))
                     {
-                        this.Reset(this.world.GetResource<AssetStore>(), this.world.GetResource<RenderContext>(),
-                            this.world.GetResource<Level>(), this.world.GetResource<PlayerScore>());
+                        this.Reset(this.world.GetResource<Level>(), this.world.GetResource<PlayerScore>());
                     }
                     else
                     {
