@@ -18,6 +18,7 @@ TestResults/
 # Rider / VS
 .idea/
 .vs/
+.zed/
 _ReSharper.Caches/
 *.DotSettings.user
 

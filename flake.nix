@@ -26,7 +26,10 @@
             ];
           in
           pkgs.mkShell {
-            packages = [ pkgs.dotnet-sdk_9 ];
+            packages = [
+              pkgs.dotnet-sdk_9
+              pkgs.roslyn-ls
+            ];
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath runtimeLibs;
             DOTNET_CLI_TELEMETRY_OPTOUT = "1";
           };
