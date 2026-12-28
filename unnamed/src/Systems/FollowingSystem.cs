@@ -12,7 +12,6 @@ public sealed class FollowingSystem : BaseSystem
     private static readonly Query Query = new QueryBuilder()
         .With<Follows>()
         .With<Position>()
-        .Without<Sleeping>()
         .Build();
 
     public override void Run(World world)

@@ -22,7 +22,6 @@ public class PlayerEntityCollisionSystem : BaseSystem
         .With<CanCollideWithPlayer>()
         .With<Position>()
         .Without<MarkedToDestroy>()
-        .Without<Sleeping>()
         .Build();
 
     private static readonly Query PlayerQuery = new QueryBuilder()

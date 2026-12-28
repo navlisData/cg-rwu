@@ -13,7 +13,6 @@ namespace unnamed.Systems;
 public sealed class SpriteAnimationSystem() : EntitySetSystem<DeltaTime>(
     new QueryBuilder()
         .With<AnimatedSprite>()
-        .Without<Sleeping>()
         .Build()
 )
 {

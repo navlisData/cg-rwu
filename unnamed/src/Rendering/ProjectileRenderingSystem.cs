@@ -16,7 +16,6 @@ public class ProjectileRenderingSystem() : EntitySetSystem<RenderContext.RenderC
         .With<Sprite>()
         .With<Position>()
         .With<Transform>()
-        .Without<Sleeping>()
         .Build())
 {
     protected override void Update(ref RenderContext.RenderContext ctx, EntityHandle e)
