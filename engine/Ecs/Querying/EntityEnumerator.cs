@@ -205,35 +205,7 @@ public ref struct EntityEnumerator
         {
             int id = this.anchorDense[this.i];
 
-            bool ok = true;
-            foreach (Type t in this.with)
-            {
-                if (this.world.GetPool(t).Has(id))
-                {
-                    continue;
-                }
-
-                ok = false;
-                break;
-            }
-
-            if (!ok)
-            {
-                continue;
-            }
-
-            foreach (Type t in this.without)
-            {
-                if (!this.world.GetPool(t).Has(id))
-                {
-                    continue;
-                }
-
-                ok = false;
-                break;
-            }
-
-            if (!ok)
+            if (!this.Matches(id))
             {
                 continue;
             }

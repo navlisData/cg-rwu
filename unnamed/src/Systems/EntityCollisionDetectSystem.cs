@@ -44,7 +44,7 @@ public class EntityCollisionDetectSystem : BaseSystem
                 }
                 else
                 {
-                    return;
+                    continue;
                 }
             }
 
