@@ -24,25 +24,26 @@ public sealed class SpriteBatch : IDisposable
 
     private readonly int elementBuffer = GL.GenBuffer();
     private readonly int shader = Shader.Setup("sprite.vert", "sprite.frag");
+    private readonly int uAlphaCutoff;
     private readonly int uViewProjection;
     private readonly int vertexArray = GL.GenVertexArray();
     private readonly int vertexBuffer = GL.GenBuffer();
     private readonly Vertex[] vertices = new Vertex[MaxQuads * VerticesPerQuad];
 
-    private Matrix2 clipLinear;
-    private Vector2 clipTranslation;
     private int quadCount;
     private Texture2D? texture;
+    private Matrix4 viewProjection;
 
     public SpriteBatch()
     {
+        this.uAlphaCutoff = GL.GetUniformLocation(this.shader, "uAlphaCutoff");
         this.uViewProjection = GL.GetUniformLocation(this.shader, "uViewProjection");
 
         GL.BindVertexArray(this.vertexArray);
         GL.BindBuffer(BufferTarget.ArrayBuffer, this.vertexBuffer);
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, this.elementBuffer);
 
-        EnableAttribute(0, 2, nameof(Vertex.Position));
+        EnableAttribute(0, 3, nameof(Vertex.Position));
         EnableAttribute(1, 2, nameof(Vertex.TexCoord));
         EnableAttribute(2, 4, nameof(Vertex.OverrideColor));
         EnableAttribute(3, 1, nameof(Vertex.BlendFactor));
@@ -75,16 +76,16 @@ public sealed class SpriteBatch : IDisposable
     /// <summary>
     ///     Sets the projection for all following quads. Quads that are still pending are drawn with the previous one.
     /// </summary>
-    /// <param name="viewProjection">Combined view and projection matrix (must be orthographic).</param>
-    public void Begin(Matrix4 viewProjection)
+    /// <param name="newViewProjection">Combined view and projection matrix (must be orthographic).</param>
+    /// <param name="alphaCutoff">Pixels of the texture with this alpha or less are skipped.</param>
+    public void Begin(in Matrix4 newViewProjection, float alphaCutoff = 0f)
     {
         this.Flush();
-
-        this.clipLinear = new Matrix2(viewProjection.Row0.Xy, viewProjection.Row1.Xy);
-        this.clipTranslation = viewProjection.Row3.Xy;
+        this.viewProjection = newViewProjection;
 
         GL.UseProgram(this.shader);
-        GL.UniformMatrix4(this.uViewProjection, false, ref viewProjection);
+        GL.UniformMatrix4(this.uViewProjection, false, ref this.viewProjection);
+        GL.Uniform1(this.uAlphaCutoff, alphaCutoff);
     }
 
     /// <summary>
@@ -116,7 +117,7 @@ public sealed class SpriteBatch : IDisposable
         float v0 = 1f - (source.Top / newTexture.Height);
         float v1 = 1f - (source.Bottom / newTexture.Height);
 
-        Vector2 right = quad.Origin + quad.AxisX;
+        Vector3 right = quad.Origin + quad.AxisX;
 
         Span<Vertex> target = this.vertices.AsSpan(this.quadCount * VerticesPerQuad, VerticesPerQuad);
         target[0] = new Vertex(quad.Origin, new Vector2(u0, v0), overrideColor, blendFactor);
@@ -157,12 +158,20 @@ public sealed class SpriteBatch : IDisposable
     public bool IsVisible(in Quad quad)
     {
         // In clip space the view always spans [-1, 1].
-        Quad clip = quad.Transform(this.clipLinear, this.clipTranslation);
-        Vector2 center = clip.Origin + ((clip.AxisX + clip.AxisY) / 2f);
-        float halfWidth = (MathF.Abs(clip.AxisX.X) + MathF.Abs(clip.AxisY.X)) / 2f;
-        float halfHeight = (MathF.Abs(clip.AxisX.Y) + MathF.Abs(clip.AxisY.Y)) / 2f;
+        Vector2 axisX = this.ToClip(quad.AxisX);
+        Vector2 axisY = this.ToClip(quad.AxisY);
+        Vector2 center = this.ToClip(quad.Origin) + this.viewProjection.Row3.Xy + ((axisX + axisY) / 2f);
+        float halfWidth = (MathF.Abs(axisX.X) + MathF.Abs(axisY.X)) / 2f;
+        float halfHeight = (MathF.Abs(axisX.Y) + MathF.Abs(axisY.Y)) / 2f;
 
         return MathF.Abs(center.X) - halfWidth <= 1f && MathF.Abs(center.Y) - halfHeight <= 1f;
+    }
+
+    private Vector2 ToClip(Vector3 direction)
+    {
+        return (direction.X * this.viewProjection.Row0.Xy) +
+               (direction.Y * this.viewProjection.Row1.Xy) +
+               (direction.Z * this.viewProjection.Row2.Xy);
     }
 
     private static void EnableAttribute(int location, int componentCount, string field)
@@ -173,9 +182,9 @@ public sealed class SpriteBatch : IDisposable
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Vertex(Vector2 position, Vector2 texCoord, Color4 overrideColor, float blendFactor)
+    private struct Vertex(Vector3 position, Vector2 texCoord, Color4 overrideColor, float blendFactor)
     {
-        public Vector2 Position = position;
+        public Vector3 Position = position;
         public Vector2 TexCoord = texCoord;
         public Color4 OverrideColor = overrideColor;
         public float BlendFactor = blendFactor;

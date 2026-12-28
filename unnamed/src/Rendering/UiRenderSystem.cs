@@ -23,7 +23,7 @@ public class UiRenderSystem()
 {
     public override void Run(World world)
     {
-        world.GetResource<RenderContext.RenderContext>().BeginUi();
+        world.GetResource<RenderContext.RenderContext>().BeginUi(world.GetResource<Camera2D>().Viewport);
         base.Run(world);
     }
 

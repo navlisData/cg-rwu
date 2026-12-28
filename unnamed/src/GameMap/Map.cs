@@ -2,6 +2,8 @@ using System.Diagnostics;
 
 using Engine.Ecs;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 
 using OpenTK.Mathematics;
@@ -27,6 +29,11 @@ public struct Map
     ///     GameMap tile width/height
     /// </summary>
     public const float TileSize = 4;
+
+    /// <summary>
+    ///     Walls are two tiles high.
+    /// </summary>
+    public const float WallHeight = 2 * TileSize;
 
     private readonly Dictionary<Vector2i, Entity> chunks = new();
     private readonly List<Vector3> validPositions;
@@ -70,7 +77,6 @@ public struct Map
         if (!this.chunks.TryGetValue(chunkPos, out Entity chunk))
         {
             chunk = world.CreateEntity();
-            world.Add(chunk, new GridPosition(chunkPos));
             world.Add(chunk, new TileGrid { Tiles = new Tile[ChunkSize * ChunkSize] });
             this.chunks.Add(chunkPos, chunk);
         }
@@ -141,18 +147,6 @@ public struct Map
         return !tile.HasValue || tile.Value.Flags.IsPath();
     }
 
-    /// <summary>
-    ///     Sets the tile at a world position, creating the chunk if needed.
-    /// </summary>
-    public void SetTile(World world, Vector2 position, Tile tile)
-    {
-        (Vector2i chunkPos, Vector2i tilePos) = ToChunkAndTile(position);
-        Entity chunk = this.GetOrCreateChunk(world, chunkPos);
-        ref TileGrid grid = ref world.Get<TileGrid>(chunk);
-
-        grid.Tiles[tilePos.X + (tilePos.Y * ChunkSize)] = tile;
-    }
-
     private static (Vector2i Chunk, Vector2i Tile) ToChunkAndTile(Vector2 position)
     {
         Vector2i tile = new((int)MathF.Floor(position.X / TileSize), (int)MathF.Floor(position.Y / TileSize));
@@ -191,6 +185,7 @@ public struct Map
             Vector2i chunkPos = new(cx, cy);
             Entity chunk = this.GetOrCreateChunk(world, chunkPos);
             TileGrid tileGrid = world.Get<TileGrid>(chunk);
+            List<PlacedSprite> sprites = [];
 
             for (int ty = 0; ty < ChunkSize; ty += 1)
             for (int tx = 0; tx < ChunkSize; tx += 1)
@@ -200,11 +195,47 @@ public struct Map
 
                 TileFlags flags = map[x, y];
 
-                (StaticSprite sprite, StaticSprite? overlay, ushort layer) =
-                    spriteMapper.MapToSprite(x, y, map);
-                tileGrid.Tiles[tx + (ty * ChunkSize)] = Tile.Filled(flags, layer, sprite, overlay);
+                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile(flags);
+
+                (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
+                Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
+                PlaceTile(sprites, tile.ToVector2() * TileSize, ground, overlay, shape);
             }
+
+            Vector3 corner = new(chunkPos.ToVector2() * ChunkSize * TileSize);
+            world.Add(chunk, new SpriteGroup
+            {
+                Bounds = Quad.Flat(corner, new Vector2(ChunkSize * TileSize)), Sprites = [.. sprites]
+            });
         }
+    }
+
+    /// <summary>
+    ///     Puts the images of a tile where they belong in 3D, so that they show up on screen at the tile's position.
+    /// </summary>
+    private static void PlaceTile(List<PlacedSprite> sprites, Vector2 position, StaticSprite ground,
+        StaticSprite? overlay, TileShape shape)
+    {
+        Vector2 size = new(TileSize);
+        Vector3 corner = new(position);
+        Quad floor = Quad.Flat(corner, size);
+        if (shape == TileShape.Roof)
+        {
+            floor = floor.TowardsViewer(WallHeight);
+        }
+
+        sprites.Add(new PlacedSprite(ground, floor));
+        if (overlay is null)
+        {
+            return;
+        }
+
+        sprites.Add(new PlacedSprite(overlay, shape switch
+        {
+            TileShape.WallBase => Quad.Standing(corner, size),
+            TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
+            _ => floor.TowardsViewer(0.01f)
+        }));
     }
 
     /// <summary>

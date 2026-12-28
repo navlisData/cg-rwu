@@ -11,6 +11,9 @@ public sealed class Texture2D : IDisposable
     public int Width { get; }
     public int Height { get; }
 
+    /// Whether the images have soft edges or see-through parts. Otherwise pixels are either drawn or not.
+    public bool IsTranslucent { get; init; }
+
     public Vector2i Size => new(this.Width, this.Height);
 
     /// <summary>

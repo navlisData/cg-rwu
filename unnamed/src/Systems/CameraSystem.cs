@@ -2,9 +2,10 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using OpenTK.Mathematics;
 
-using unnamed.Components.Physics;
 using unnamed.Components.Tags;
 using unnamed.Resources;
 
@@ -23,21 +24,5 @@ public sealed class CameraSystem : BaseSystem
         Vector2 playerPos = world.Get<Transform>(player).Position.Xy;
 
         camera.Position = Vector2.Lerp(camera.Position, playerPos, 5f * dt.Value);
-
-        float halfHeight = camera.OrthographicSize * 0.5f / camera.Zoom;
-        float aspectRatio = camera.Viewport.X / (float)camera.Viewport.Y;
-        float halfWidth = halfHeight * aspectRatio;
-
-        camera.View =
-            Matrix4.CreateTranslation(-camera.Position.X, -camera.Position.Y, 0f) *
-            Matrix4.CreateRotationZ(-camera.Rotation);
-
-        camera.Projection = Matrix4.CreateOrthographicOffCenter(
-            -halfWidth, halfWidth,
-            -halfHeight, halfHeight,
-            -1f, 1f
-        );
-
-        camera.ViewProjection = camera.View * camera.Projection;
     }
 }

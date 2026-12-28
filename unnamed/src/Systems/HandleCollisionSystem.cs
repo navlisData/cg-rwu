@@ -9,6 +9,8 @@ using engine.Ecs.State;
 
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 
 using OpenTK.Mathematics;
@@ -22,9 +24,9 @@ using unnamed.Components.Tags;
 using unnamed.Enums;
 using unnamed.Resources;
 using unnamed.Texture;
-using unnamed.Utils;
 using unnamed.Utils.Health;
 using unnamed.Utils.Loot;
+using unnamed.Utils;
 
 namespace unnamed.systems;
 
@@ -151,7 +153,7 @@ public class HandleCollisionSystem : BaseSystem
             return;
         }
 
-        world.Remove<VisibleEntity>(player);
+        world.Add<Hidden>(player);
         gameState.QueueChange(GameState.Won);
     }
 

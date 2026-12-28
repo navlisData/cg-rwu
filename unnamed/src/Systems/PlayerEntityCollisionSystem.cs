@@ -4,6 +4,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 
 using OpenTK.Mathematics;

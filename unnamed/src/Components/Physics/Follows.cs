@@ -1,5 +1,7 @@
 using Engine.Ecs;
 
+using engine.Rendering;
+
 namespace unnamed.Components.Physics;
 
 public struct Follows

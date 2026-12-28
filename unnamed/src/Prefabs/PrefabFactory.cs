@@ -1,5 +1,7 @@
 using Engine.Ecs;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 using engine.TextureProcessing.Text;
 
@@ -32,7 +34,6 @@ public static class PrefabFactory
             {
                 CharacterDirection = CharacterDirection.South, CharacterType = CharacterType.Player
             })
-            .Add(new VisibleEntity())
             .Add(new Character())
             .Add(new HasShadow())
             .Add(new PlayerActionState())
@@ -80,7 +81,6 @@ public static class PrefabFactory
             .Add(new Transform { Position = startPos, Size = new Vector2(1f, 1f), Scale = 3 })
             .Add(new Sprite(assetStore.FirstAnimationFrame(GameAssets.Enemy.Slime1.Idle)))
             .Add(new NonDirectionalCharacter { CharacterType = CharacterType.Enemy })
-            .Add(new VisibleEntity())
             .Add(new Character())
             .Add(new CanCollideWithPlayer { Range = 2f })
             .Add(new Enemy())
@@ -126,7 +126,6 @@ public static class PrefabFactory
                 ExplosionAnimation = GameAssets.Explosion.BulletExplosion,
                 ExplosionRadius = 1
             })
-            .Add(new HasShadow())
             .Add(EntityCollisionBehavior.DestroySelf | EntityCollisionBehavior.Explode)
             .ToEntity();
     }
@@ -166,7 +165,6 @@ public static class PrefabFactory
         Transform transform = new() { Position = position, Size = new Vector2(1f, 1f), Scale = 1.5f };
 
         EntityHandle dropHandle = world.Create()
-            .Add(new VisibleEntity())
             .Add(dropType)
             .Add(new PulseAnimation(transform, 1.45f, 1.65f, 0.8f))
             .Add(new CanCollideWithPlayer { Range = 0.5f })
@@ -196,8 +194,7 @@ public static class PrefabFactory
 
         return world.Create()
             .Add(new Transform { Position = pos, Size = new Vector2(1f, 1f), Scale = 16f })
-            .Add(new Sprite(assetStore.Get(GameAssets.Props.Portal)))
-            .Add(new Prop())
+            .Add(new Sprite(assetStore.Get(GameAssets.Props.Portal), isFlat: true))
             .Add(new CanCollideWithPlayer { Range = 2f })
             .Add(new TriggerStageEnd())
             .ToEntity();
@@ -207,8 +204,7 @@ public static class PrefabFactory
     {
         return world.Create()
             .Add(new Transform { Position = pos, Size = size, Scale = 2f })
-            .Add(new Sprite(asset))
-            .Add(new Prop())
+            .Add(new Sprite(asset, isFlat: true))
             .ToEntity();
     }
 }

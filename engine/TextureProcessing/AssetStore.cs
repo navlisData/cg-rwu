@@ -1,6 +1,4 @@
-using engine.TextureProcessing;
-
-namespace unnamed.Texture;
+namespace engine.TextureProcessing;
 
 public readonly struct AssetStore()
 {
@@ -32,14 +30,14 @@ public readonly struct AssetStore()
     /// <param name="texturePath">Absolute or relative file path to the image.</param>
     /// <param name="generateMipmaps">Whether to generate mipmaps for the GL texture.</param>
     /// <returns>A <see cref="SpriteSheet" /> containing the assigned id and pixel size.</returns>
-    public SpriteSheet LoadSpriteSheet(string texturePath, bool generateMipmaps = false)
+    public SpriteSheet LoadSpriteSheet(string texturePath, bool generateMipmaps = false, bool isTranslucent = false)
     {
         if (this.pathToSheetId.TryGetValue(texturePath, out SpriteSheetId spriteSheetId))
         {
             return new SpriteSheet { Id = spriteSheetId, Size = this.GetTextureById(spriteSheetId).Size };
         }
 
-        Texture2D texture = new(texturePath, generateMipmaps);
+        Texture2D texture = new(texturePath, generateMipmaps) { IsTranslucent = isTranslucent };
         SpriteSheetId newSpriteSheetId = new(this.textures.Count);
 
         this.textures.Add(texture);

@@ -4,6 +4,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 
 using OpenTK.Mathematics;
@@ -160,9 +162,7 @@ public sealed class PlayerInputSystem(Func<KeyboardState> keyboardProvider, Func
 
             if (success)
             {
-                Vector2 mousePositionWorld =
-                    Projection.ScreenToWorldCoordinates(mouseState.Position, camera2D.Viewport,
-                        camera2D.ViewProjection);
+                Vector2 mousePositionWorld = camera2D.ScreenToGround(mouseState.Position);
 
                 Vector2 bulletDirection =
                     Vector2.NormalizeFast(mousePositionWorld - playerPosition.Xy);
