@@ -14,16 +14,14 @@ public class ProjectileRenderingSystem() : EntitySetSystem<RenderContext.RenderC
     new QueryBuilder()
         .With<Projectile>()
         .With<Sprite>()
-        .With<Position>()
         .With<Transform>()
         .Build())
 {
     protected override void Update(ref RenderContext.RenderContext ctx, EntityHandle e)
     {
         ref Sprite sprite = ref e.Get<Sprite>();
-        Vector2 position = e.Get<Position>().ToWorldPosition();
         ref Transform transform = ref e.Get<Transform>();
 
-        ctx.Draw(sprite.Frame, transform.ToQuad(position, sprite.Frame.Pivot));
+        ctx.Draw(sprite.Frame, transform.ToQuad(sprite.Frame.Pivot));
     }
 }

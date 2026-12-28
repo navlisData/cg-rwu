@@ -6,6 +6,8 @@ using Engine.Ecs.Systems;
 
 using engine.TextureProcessing;
 
+using OpenTK.Mathematics;
+
 using unnamed.Components.General;
 using unnamed.Components.Map;
 using unnamed.Components.Physics;
@@ -20,7 +22,7 @@ public class PlayerEntityCollisionSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<CanCollideWithPlayer>()
-        .With<Position>()
+        .With<Transform>()
         .Without<MarkedToDestroy>()
         .Build();
 
@@ -43,12 +45,9 @@ public class PlayerEntityCollisionSystem : BaseSystem
     private static void Update(ref ActionControlHandler<EnemyAction> actionHandlerEntityHandle,
         ref AssetStore assetStore, EntityHandle player, EntityHandle e)
     {
-        ref Position playerPos = ref player.Get<Position>();
-        ref Position entityPos = ref e.Get<Position>();
-
-        Position distance = playerPos - entityPos;
+        Vector3 distance = player.Get<Transform>().Position - e.Get<Transform>().Position;
         float collisionRange = e.Get<CanCollideWithPlayer>().Range;
-        if (distance.LengthFast() > collisionRange)
+        if (distance.Xy.LengthFast > collisionRange)
         {
             return;
         }

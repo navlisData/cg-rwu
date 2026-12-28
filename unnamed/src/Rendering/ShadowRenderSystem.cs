@@ -15,7 +15,6 @@ namespace unnamed.Rendering;
 public class ShadowRenderSystem() : EntitySetSystem<RenderContext.RenderContext>(
     new QueryBuilder()
         .With<Sprite>()
-        .With<Position>()
         .With<Transform>()
         .With<HasShadow>()
         .With<VisibleEntity>()
@@ -27,12 +26,13 @@ public class ShadowRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
     protected override void Update(ref RenderContext.RenderContext ctx, EntityHandle e)
     {
         ref Sprite sprite = ref e.Get<Sprite>();
-        Vector2 position = e.Get<Position>().ToWorldPosition();
         Transform transform = e.Get<Transform>();
+        Vector2 position = transform.Position.Xy;
+        transform.Position.Xy = Vector2.Zero;
         transform.Scale *= 0.75f;
 
         // Shear around the entity's position on the ground, so that the shadow of a lifted sprite is offset.
-        Quad quad = transform.ToQuad(Vector2.Zero, sprite.Frame.Pivot).Transform(this.shearMatrix, position);
+        Quad quad = transform.ToQuad(sprite.Frame.Pivot).Transform(this.shearMatrix, position);
 
         ctx.Draw(sprite.Frame, quad, this.shadow, 1f);
     }

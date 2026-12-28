@@ -15,7 +15,6 @@ public class EntityRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
     new QueryBuilder()
         .With<VisibleEntity>()
         .With<Sprite>()
-        .With<Position>()
         .With<Transform>()
         .OrderWith(EntityOrder.ByPositionY)
         .Build())
@@ -23,9 +22,8 @@ public class EntityRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
     protected override void Update(ref RenderContext.RenderContext ctx, EntityHandle e)
     {
         ref Sprite sprite = ref e.Get<Sprite>();
-        Vector2 position = e.Get<Position>().ToWorldPosition();
         ref Transform transform = ref e.Get<Transform>();
 
-        ctx.Draw(sprite.Frame, transform.ToQuad(position, sprite.Frame.Pivot));
+        ctx.Draw(sprite.Frame, transform.ToQuad(sprite.Frame.Pivot));
     }
 }

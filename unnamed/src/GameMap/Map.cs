@@ -7,7 +7,6 @@ using engine.TextureProcessing;
 using OpenTK.Mathematics;
 
 using unnamed.Components.Map;
-using unnamed.Components.Physics;
 using unnamed.Enums;
 using unnamed.GameMap.MapGeneration;
 
@@ -30,7 +29,7 @@ public struct Map
     public const float TileSize = 4;
 
     private readonly Dictionary<Vector2i, Entity> chunks = new();
-    private readonly List<Position> validPositions;
+    private readonly List<Vector3> validPositions;
 
     private int validPositionsIndex;
 
@@ -104,18 +103,19 @@ public struct Map
     }
 
     /// <summary>
-    ///     Retrieves a tile using an entity's Position component.
+    ///     Retrieves the tile at a world position.
     /// </summary>
-    public Tile? GetTileAt(World world, in Position pos)
+    public Tile? GetTileAt(World world, Vector2 position)
     {
-        if (!this.chunks.TryGetValue(pos.Chunk, out Entity chunk))
+        (Vector2i chunkPos, Vector2i tilePos) = ToChunkAndTile(position);
+
+        if (!this.chunks.TryGetValue(chunkPos, out Entity chunk))
         {
             return null;
         }
 
         ref TileGrid grid = ref world.Get<TileGrid>(chunk);
-        int index = pos.Tile.X + (pos.Tile.Y * ChunkSize);
-        return grid.Tiles[index];
+        return grid.Tiles[tilePos.X + (tilePos.Y * ChunkSize)];
     }
 
     /// <summary>
@@ -124,9 +124,9 @@ public struct Map
     ///         Returns <c>true</c> for tiles that are empty or outside the current map
     ///     </remarks>
     /// </summary>
-    public bool IsWallAt(World world, in Position pos)
+    public bool IsWallAt(World world, Vector2 position)
     {
-        Tile? tile = this.GetTileAt(world, in pos);
+        Tile? tile = this.GetTileAt(world, position);
 
         return !tile.HasValue || tile.Value.Flags.IsWall();
     }
@@ -134,24 +134,32 @@ public struct Map
     /// <summary>
     ///     Returns <c>true</c> if the tile at the position is a path else <c>false</c>.
     /// </summary>
-    public bool IsPathAt(World world, in Position pos)
+    public bool IsPathAt(World world, Vector2 position)
     {
-        Tile? tile = this.GetTileAt(world, in pos);
+        Tile? tile = this.GetTileAt(world, position);
 
         return !tile.HasValue || tile.Value.Flags.IsPath();
     }
 
     /// <summary>
-    ///     Sets a tile type at a world-space tile coordinate, creating the chunk if needed.
+    ///     Sets the tile at a world position, creating the chunk if needed.
     /// </summary>
-    public void SetTile(World world, Position position, Tile tile)
+    public void SetTile(World world, Vector2 position, Tile tile)
     {
-        Entity chunk = this.GetOrCreateChunk(world, position.Chunk);
+        (Vector2i chunkPos, Vector2i tilePos) = ToChunkAndTile(position);
+        Entity chunk = this.GetOrCreateChunk(world, chunkPos);
         ref TileGrid grid = ref world.Get<TileGrid>(chunk);
 
-        Vector2i tilePos = position.Tile;
-
         grid.Tiles[tilePos.X + (tilePos.Y * ChunkSize)] = tile;
+    }
+
+    private static (Vector2i Chunk, Vector2i Tile) ToChunkAndTile(Vector2 position)
+    {
+        Vector2i tile = new((int)MathF.Floor(position.X / TileSize), (int)MathF.Floor(position.Y / TileSize));
+
+        // Integer division would round negative coordinates towards zero.
+        Vector2i chunk = new((int)MathF.Floor(tile.X / (float)ChunkSize), (int)MathF.Floor(tile.Y / (float)ChunkSize));
+        return (chunk, tile - (chunk * ChunkSize));
     }
 
     /// <summary>
@@ -167,15 +175,14 @@ public struct Map
 
         int widthTiles = (Math.Abs(minChunk.X - maxChunk.X) + 1) * ChunkSize;
         int heightTiles = (Math.Abs(minChunk.Y - maxChunk.Y) + 1) * ChunkSize;
-        Position bottomLeftCorner = new(minChunk, Vector2i.Zero, Vector2i.Zero);
+        Vector2i bottomLeftTile = minChunk * ChunkSize;
 
         IntermediateMap map = new TileFlags[widthTiles, heightTiles];
 
         this.validPositions.Clear();
         List<Vector2i> rooms = mapGenerator.GenerateMap(map);
         this.validPositions
-            .AddRange(rooms.Select(p =>
-                    bottomLeftCorner + new Position(Vector2i.Zero, p, Vector2i.Zero))
+            .AddRange(rooms.Select(p => new Vector3((bottomLeftTile + p).ToVector2() * TileSize))
                 .OrderBy(_ => Random.Shared.Next()));
 
         for (int cy = minChunk.Y - 1, my = -1; cy <= maxChunk.Y + 1; cy += 1, my += 1)
@@ -211,7 +218,7 @@ public struct Map
     /// <returns>
     ///     <c>true</c> if a valid position was retrieved; otherwise <c>false</c>.
     /// </returns>
-    public bool NextValidPosition(out Position validPosition)
+    public bool NextValidPosition(out Vector3 validPosition)
     {
         try
         {
@@ -236,19 +243,19 @@ public struct Map
     /// </param>
     /// <param name="spawnEntity">
     ///     A factory function that creates an <see cref="Entity" /> for the given
-    ///     <see cref="Position" />.
+    ///     position.
     /// </param>
     /// <remarks>
     ///     Only tiles that are not walls are considered for spawning. Each tile is
     ///     evaluated independently and there is no upper limit on the total number
     ///     of entities spawned.
     ///     <para>
-    ///         The provided <see cref="Position" /> represents the center of the tile.
+    ///         The provided position represents the center of the tile.
     ///         The factory function may offset the position by up to ±<c>TileSize</c>
     ///         to place the entity within the tile bounds.
     ///     </para>
     /// </remarks>
-    public void SpawnEntitiesRandomlyOnMap(World world, int spawnOdds, Func<Position, Entity> spawnEntity,
+    public void SpawnEntitiesRandomlyOnMap(World world, int spawnOdds, Func<Vector3, Entity> spawnEntity,
         bool spawnOnPaths = true)
     {
         Random rng = Random.Shared;
@@ -259,16 +266,17 @@ public struct Map
             for (int mtY = 0; mtY < ChunkSize; mtY++)
             for (int mtX = 0; mtX < ChunkSize; mtX++)
             {
-                Position pos = new(mcX, mcY, mtX, mtY, 2, 2);
+                Vector2i tile = (new Vector2i(mcX, mcY) * ChunkSize) + new Vector2i(mtX, mtY);
+                Vector2 center = (tile.ToVector2() + new Vector2(0.5f)) * TileSize;
 
-                if (this.IsWallAt(world, pos) || (!spawnOnPaths && this.IsPathAt(world, pos)))
+                if (this.IsWallAt(world, center) || (!spawnOnPaths && this.IsPathAt(world, center)))
                 {
                     continue;
                 }
 
                 if (rng.Next(spawnOdds) == 0)
                 {
-                    spawnEntity(pos);
+                    spawnEntity(new Vector3(center));
                 }
             }
         }

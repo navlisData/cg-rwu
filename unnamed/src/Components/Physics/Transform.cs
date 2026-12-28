@@ -6,19 +6,20 @@ namespace unnamed.Components.Physics;
 
 public struct Transform
 {
+    /// X and Y on the ground, Z is the height above it.
+    public Vector3 Position;
+
     public Vector2 Size;
     public float Scale;
     public float Rotation;
-    public float Height;
 
     /// <summary>
-    ///     Returns the world quad of a sprite that is rotated and scaled around its pivot and lifted by the height.
+    ///     Returns the world quad of a sprite that is rotated and scaled around its pivot. Height moves it up.
     /// </summary>
-    /// <param name="position">World position of the pivot.</param>
     /// <param name="pivot">Normalized pivot of the sprite.</param>
-    public readonly Quad ToQuad(Vector2 position, Vector2 pivot)
+    public readonly Quad ToQuad(Vector2 pivot)
     {
         Matrix2 linear = Matrix2.CreateRotation(this.Rotation) * Matrix2.CreateScale(this.Scale);
-        return Quad.YUp(Vector2.Zero, this.Size, pivot).Transform(linear, position + new Vector2(0f, this.Height));
+        return Quad.YUp(Vector2.Zero, this.Size, pivot).Transform(linear, this.Position.Xy + new Vector2(0f, this.Position.Z));
     }
 }

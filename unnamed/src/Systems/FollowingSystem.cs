@@ -2,6 +2,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using OpenTK.Mathematics;
+
 using unnamed.Components.Physics;
 using unnamed.Components.Tags;
 
@@ -11,7 +13,7 @@ public sealed class FollowingSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<Follows>()
-        .With<Position>()
+        .With<Transform>()
         .Build();
 
     public override void Run(World world)
@@ -23,11 +25,9 @@ public sealed class FollowingSystem : BaseSystem
             ref Follows follows = ref handle.Get<Follows>();
             Entity target = follows.Target;
 
-            ref Position selfPosition = ref handle.Get<Position>();
-            ref Position targetPosition = ref world.Get<Position>(target);
-
-            Position positionDifference = targetPosition - selfPosition;
-            float distance = positionDifference.LengthFast();
+            Vector3 targetPosition = world.Get<Transform>(target).Position;
+            Vector2 positionDifference = (targetPosition - handle.Get<Transform>().Position).Xy;
+            float distance = positionDifference.LengthFast;
 
             if (distance > follows.FollowRadius)
             {
@@ -35,7 +35,7 @@ public sealed class FollowingSystem : BaseSystem
                 continue;
             }
 
-            handle.Add(new Velocity { Direction = positionDifference.NormalizeFast(), Speed = follows.Speed });
+            handle.Add(new Velocity { Direction = Vector2.NormalizeFast(positionDifference), Speed = follows.Speed });
         }
     }
 }

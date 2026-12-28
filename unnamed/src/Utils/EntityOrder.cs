@@ -8,8 +8,8 @@ public static class EntityOrder
 {
     public static int ByPositionY(Entity a, Entity b, World world)
     {
-        float aPos = world.Get<Position>(a).ToWorldPosition().Y;
-        float bPos = world.Get<Position>(b).ToWorldPosition().Y;
+        float aPos = world.Get<Transform>(a).Position.Y;
+        float bPos = world.Get<Transform>(b).Position.Y;
 
         return bPos.CompareTo(aPos);
     }

@@ -2,6 +2,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using OpenTK.Mathematics;
+
 using unnamed.Components.General;
 using unnamed.Components.Map;
 using unnamed.Components.Physics;
@@ -17,7 +19,7 @@ public class EntityCollisionDetectSystem : BaseSystem
     private static readonly Query ProjectileQuery = new QueryBuilder()
         .With<Projectile>()
         .With<EntityCollisionBehavior>()
-        .With<Position>()
+        .With<Transform>()
         .Build();
 
     private static readonly Query EnemyQuery = new QueryBuilder()
@@ -31,7 +33,7 @@ public class EntityCollisionDetectSystem : BaseSystem
         {
             EntityHandle projectile = world.Handle(e);
 
-            ref Position projectilePos = ref projectile.Get<Position>();
+            Vector3 projectilePos = projectile.Get<Transform>().Position;
             ref EntityCollisionBehavior collisionBehavior = ref projectile.Get<EntityCollisionBehavior>();
             ref Projectile projectileInfo = ref projectile.Get<Projectile>();
 
@@ -52,18 +54,16 @@ public class EntityCollisionDetectSystem : BaseSystem
             {
                 EntityHandle enemyHandle = world.Handle(enemy);
 
-                ref Position enemyPos = ref enemyHandle.Get<Position>();
-                Position distance = enemyPos - projectilePos;
+                Vector3 distance = enemyHandle.Get<Transform>().Position - projectilePos;
 
-                if (!(distance.LengthFast() <= 1f))
+                if (!(distance.Xy.LengthFast <= 1f))
                 {
                     continue;
                 }
 
                 if (collisionBehavior.Explode())
                 {
-                    PrefabFactory.CreateExplosion(world, projectilePos,
-                        projectile.Get<Transform>().Height, projectileInfo.ExplosionAnimation);
+                    PrefabFactory.CreateExplosion(world, projectilePos, projectileInfo.ExplosionAnimation);
                 }
 
                 if (collisionBehavior.DestroySelf())

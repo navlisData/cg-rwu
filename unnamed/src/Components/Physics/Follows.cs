@@ -5,7 +5,7 @@ namespace unnamed.Components.Physics;
 public struct Follows
 {
     /// The target entity. The target is required to have a
-    /// <see cref="Position" />
+    /// <see cref="Transform" />
     /// component
     public Entity Target;
 

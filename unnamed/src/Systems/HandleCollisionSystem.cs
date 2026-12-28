@@ -11,6 +11,8 @@ using Engine.Ecs.Systems;
 
 using engine.TextureProcessing;
 
+using OpenTK.Mathematics;
+
 using unnamed.Components.Drops;
 using unnamed.Components.General;
 using unnamed.Components.Map;
@@ -94,8 +96,8 @@ public class HandleCollisionSystem : BaseSystem
 
                         if (PlayerQuery.TrySingle(world, out Entity player))
                         {
-                            ref Position playerPos = ref world.Get<Position>(player);
-                            follows.FollowRadius = (playerPos - e.Get<Position>()).LengthFast();
+                            Vector3 distance = world.Get<Transform>(player).Position - e.Get<Transform>().Position;
+                            follows.FollowRadius = distance.Xy.LengthFast;
                         }
                     }
                 }

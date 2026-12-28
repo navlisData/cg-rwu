@@ -15,7 +15,6 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
     new QueryBuilder()
         .With<Enemy>()
         .With<Sprite>()
-        .With<Position>()
         .With<Velocity>()
         .With<Transform>()
         .With<EntityStats>()
@@ -29,7 +28,6 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
     protected override void Update(ref RenderContext.RenderContext ctx, EntityHandle e)
     {
         ref Transform transform = ref e.Get<Transform>();
-        Vector2 position = e.Get<Position>().ToWorldPosition();
         ref EntityStats stats = ref e.Get<EntityStats>();
 
         ref Sprite sprite = ref e.Get<Sprite>();
@@ -38,8 +36,7 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
         {
             Size = new Vector2(transform.Size.X, 0.1f),
             Rotation = 0f,
-            Height = transform.Height +
-                     (transform.Size.Y * transform.Scale)
+            Position = transform.Position + new Vector3(0f, 0f, transform.Size.Y * transform.Scale)
         };
 
         float fgRatio = (float)stats.Hitpoints / stats.MaxHealthUnits;
@@ -48,10 +45,7 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
         {
             Size = new Vector2(fgRatio * bgTransform.Size.X, bgTransform.Size.Y)
         };
-        Vector2 fgPosition = position with
-        {
-            X = position.X + ((bgTransform.Size.X - fgTransform.Size.X) * transform.Scale / 2f)
-        };
+        fgTransform.Position.X += (bgTransform.Size.X - fgTransform.Size.X) * transform.Scale / 2f;
 
         Color4 fgColor = ((float)stats.Hitpoints / stats.MaxHealthUnits) switch
         {
@@ -62,7 +56,7 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
 
         Vector2 healthbarPivot = new(sprite.Frame.Pivot.X, 0.5f);
 
-        ctx.DrawSolid(bgTransform.ToQuad(position, healthbarPivot), BgColor);
-        ctx.DrawSolid(fgTransform.ToQuad(fgPosition, healthbarPivot), fgColor);
+        ctx.DrawSolid(bgTransform.ToQuad(healthbarPivot), BgColor);
+        ctx.DrawSolid(fgTransform.ToQuad(healthbarPivot), fgColor);
     }
 }

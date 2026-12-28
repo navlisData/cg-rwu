@@ -198,12 +198,12 @@ public class Game : GameWindow
             new Vector2i(-2, -2),
             new Vector2i(2, 2));
 
-        gameMap.NextValidPosition(out Position portalPosition);
+        gameMap.NextValidPosition(out Vector3 portalPosition);
         PrefabFactory.CreatePortal(
             this.world,
             portalPosition);
 
-        gameMap.NextValidPosition(out Position playerStartPosition);
+        gameMap.NextValidPosition(out Vector3 playerStartPosition);
         Entity player = PrefabFactory.CreatePlayer(
             this.world,
             playerStartPosition);
@@ -212,13 +212,13 @@ public class Game : GameWindow
             pos => PrefabFactory.CreateEnemy(this.world, pos, player, level));
 
         gameMap.SpawnEntitiesRandomlyOnMap(this.world, 10,
-            pos => PrefabFactory.CreateMapDeco(this.world, pos + new Vector2(ShiftInTile(), ShiftInTile()),
+            pos => PrefabFactory.CreateMapDeco(this.world, pos + new Vector3(ShiftInTile(), ShiftInTile(), 0f),
                 new Vector2(2f, 2f), this.deco[Random.Shared.Next(this.deco.Count)]), false);
 
         this.world.AddResource(gameMap);
         this.world.AddResource(new Camera2D
         {
-            Zoom = 1f, OrthographicSize = 20f, Viewport = this.FramebufferSize, Position = playerStartPosition
+            Zoom = 1f, OrthographicSize = 20f, Viewport = this.FramebufferSize, Position = playerStartPosition.Xy
         });
         this.world.AddResource(new ActionControlHandler<PlayerAction>(PlayerActionExtensions.Priority));
         this.world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));

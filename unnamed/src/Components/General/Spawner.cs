@@ -1,6 +1,7 @@
 using Engine.Ecs;
 
-using unnamed.Components.Physics;
+using OpenTK.Mathematics;
+
 using unnamed.Components.UI;
 using unnamed.Enums;
 
@@ -11,11 +12,11 @@ public struct Spawner(
     int spawnOdds,
     int spawnAmount,
     float spawnRadius,
-    Func<World, Position, Entity>? spawnEntity,
+    Func<World, Vector3, Entity>? spawnEntity,
     Func<World, AbsolutePosition, Entity>? spawnEntityA,
     TileFlags? allowedSpawnLocations)
 {
-    public readonly Func<World, Position, Entity>? SpawnEntity = spawnEntity;
+    public readonly Func<World, Vector3, Entity>? SpawnEntity = spawnEntity;
     public readonly Func<World, AbsolutePosition, Entity>? SpawnEntityA = spawnEntityA;
     public readonly float SpawnTimeMax = spawnTimeMax;
     public readonly int SpawnOdds = spawnOdds;
