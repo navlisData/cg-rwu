@@ -25,7 +25,10 @@ public sealed class SpriteBatch : IDisposable
     private readonly int elementBuffer = GL.GenBuffer();
     private readonly int shader = Shader.Setup("sprite.vert", "sprite.frag");
     private readonly int uAlphaCutoff;
+    private readonly int uShadowBias;
+    private readonly int uShadowStrength;
     private readonly int uViewProjection;
+    private readonly int uWorldToShadowMap;
     private readonly int vertexArray = GL.GenVertexArray();
     private readonly int vertexBuffer = GL.GenBuffer();
     private readonly Vertex[] vertices = new Vertex[MaxQuads * VerticesPerQuad];
@@ -37,7 +40,13 @@ public sealed class SpriteBatch : IDisposable
     public SpriteBatch()
     {
         this.uAlphaCutoff = GL.GetUniformLocation(this.shader, "uAlphaCutoff");
+        this.uShadowBias = GL.GetUniformLocation(this.shader, "uShadowBias");
+        this.uShadowStrength = GL.GetUniformLocation(this.shader, "uShadowStrength");
         this.uViewProjection = GL.GetUniformLocation(this.shader, "uViewProjection");
+        this.uWorldToShadowMap = GL.GetUniformLocation(this.shader, "uWorldToShadowMap");
+
+        GL.UseProgram(this.shader);
+        GL.Uniform1(GL.GetUniformLocation(this.shader, "uShadowMap"), 1);
 
         GL.BindVertexArray(this.vertexArray);
         GL.BindBuffer(BufferTarget.ArrayBuffer, this.vertexBuffer);
@@ -78,7 +87,8 @@ public sealed class SpriteBatch : IDisposable
     /// </summary>
     /// <param name="newViewProjection">Combined view and projection matrix (must be orthographic).</param>
     /// <param name="alphaCutoff">Pixels of the texture with this alpha or less are skipped.</param>
-    public void Begin(in Matrix4 newViewProjection, float alphaCutoff = 0f)
+    /// <param name="shadows">Shadows that fall onto the quads.</param>
+    public void Begin(in Matrix4 newViewProjection, float alphaCutoff = 0f, ShadowMap? shadows = null)
     {
         this.Flush();
         this.viewProjection = newViewProjection;
@@ -86,6 +96,17 @@ public sealed class SpriteBatch : IDisposable
         GL.UseProgram(this.shader);
         GL.UniformMatrix4(this.uViewProjection, false, ref this.viewProjection);
         GL.Uniform1(this.uAlphaCutoff, alphaCutoff);
+
+        // The map must not be bound while it is drawn to.
+        GL.ActiveTexture(TextureUnit.Texture1);
+        GL.BindTexture(TextureTarget.Texture2D, shadows?.Texture ?? 0);
+        GL.Uniform1(this.uShadowStrength, shadows?.Strength ?? 0f);
+        if (shadows is not null)
+        {
+            Matrix4 worldToShadowMap = shadows.WorldToTexture;
+            GL.UniformMatrix4(this.uWorldToShadowMap, false, ref worldToShadowMap);
+            GL.Uniform1(this.uShadowBias, shadows.Bias);
+        }
     }
 
     /// <summary>
@@ -152,8 +173,7 @@ public sealed class SpriteBatch : IDisposable
     }
 
     /// <summary>
-    ///     Returns whether the bounding box of the quad overlaps the view. <see cref="Draw" /> already checks this,
-    ///     so it is only useful for skipping many quads at once.
+    ///     Returns whether the bounding box of the quad overlaps the view. <see cref="Draw" /> already checks this.
     /// </summary>
     public bool IsVisible(in Quad quad)
     {
@@ -165,6 +185,20 @@ public sealed class SpriteBatch : IDisposable
         float halfHeight = (MathF.Abs(axisX.Y) + MathF.Abs(axisY.Y)) / 2f;
 
         return MathF.Abs(center.X) - halfWidth <= 1f && MathF.Abs(center.Y) - halfHeight <= 1f;
+    }
+
+    /// <summary>
+    ///     Returns whether the screen area covered by the box overlaps the view.
+    /// </summary>
+    public bool IsVisible(in Box3 box)
+    {
+        Vector2 center = this.ToClip(box.Center) + this.viewProjection.Row3.Xy;
+        Vector2 x = this.ToClip(new Vector3(box.HalfSize.X, 0f, 0f));
+        Vector2 y = this.ToClip(new Vector3(0f, box.HalfSize.Y, 0f));
+        Vector2 z = this.ToClip(new Vector3(0f, 0f, box.HalfSize.Z));
+
+        return MathF.Abs(center.X) - MathF.Abs(x.X) - MathF.Abs(y.X) - MathF.Abs(z.X) <= 1f &&
+               MathF.Abs(center.Y) - MathF.Abs(x.Y) - MathF.Abs(y.Y) - MathF.Abs(z.Y) <= 1f;
     }
 
     private Vector2 ToClip(Vector3 direction)

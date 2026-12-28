@@ -6,14 +6,17 @@ layout (location = 2) in vec4 aOverrideColor;
 layout (location = 3) in float aBlendFactor;
 
 out vec2 texCoord;
+out vec3 shadowPosition;
 flat out vec4 overrideColor;
 flat out float blendFactor;
 
 uniform mat4 uViewProjection;
+uniform mat4 uWorldToShadowMap;
 
 void main(void)
 {
     texCoord = aTexCoord;
+    shadowPosition = (uWorldToShadowMap * vec4(aPosition, 1.0)).xyz;
     overrideColor = aOverrideColor;
     blendFactor = aBlendFactor;
 

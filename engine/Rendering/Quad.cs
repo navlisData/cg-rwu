@@ -11,6 +11,23 @@ namespace engine.Rendering;
 /// <param name="AxisY">Vector from the top-left to the bottom-left corner of the image.</param>
 public readonly record struct Quad(Vector3 Origin, Vector3 AxisX, Vector3 AxisY)
 {
+    public Box3 Bounds
+    {
+        get
+        {
+            Vector3 min = Vector3.ComponentMin(Vector3.Zero, this.AxisX) + Vector3.ComponentMin(Vector3.Zero, this.AxisY);
+            Vector3 max = Vector3.ComponentMax(Vector3.Zero, this.AxisX) + Vector3.ComponentMax(Vector3.Zero, this.AxisY);
+            return new Box3(this.Origin + min, this.Origin + max);
+        }
+    }
+
+    /// Height of the highest point.
+    public float Highest => this.Origin.Z + MathF.Max(0f, this.AxisX.Z) + MathF.Max(0f, this.AxisY.Z);
+
+    /// Whether the viewer looks along the quad and can't see it, such as the sides of a wall.
+    public bool IsEdgeOn =>
+        this.AxisX.X * (this.AxisY.Y + this.AxisY.Z) == this.AxisY.X * (this.AxisX.Y + this.AxisX.Z);
+
     /// <summary>
     ///     Creates a quad that lies on the ground.
     /// </summary>

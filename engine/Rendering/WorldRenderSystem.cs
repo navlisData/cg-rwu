@@ -13,24 +13,19 @@ namespace engine.Rendering;
 
 /// <summary>
 ///     Draws every entity with a <see cref="Transform" /> and a <see cref="Sprite" /> or <see cref="Gauge" />, and all
-///     <see cref="SpriteGroup" />s. What covers what only depends on where things are in the world.
+///     <see cref="SpriteGroup" />s. What covers or shades what only depends on where things are in the world.
 /// </summary>
 /// <remarks>
-///     Requires the resources <see cref="Camera2D" /> and <see cref="AssetStore" />.
+///     Requires the resources <see cref="Camera2D" /> and <see cref="AssetStore" />, <see cref="Sun" /> is optional.
 /// </remarks>
 public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposable
 {
     /// Distance of flat things to the surface below them.
     private const float SurfaceOffset = 0.05f;
 
-    private static readonly Query SpriteQuery = new QueryBuilder()
-        .With<Sprite>()
-        .With<Transform>()
-        .Without<Hidden>()
-        .Build();
+    private const float SolidAlphaCutoff = 0.5f;
 
-    private static readonly Query ShadowQuery = new QueryBuilder()
-        .With<HasShadow>()
+    private static readonly Query SpriteQuery = new QueryBuilder()
         .With<Sprite>()
         .With<Transform>()
         .Without<Hidden>()
@@ -45,63 +40,71 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
     private static readonly Query GroupQuery = new QueryBuilder().With<SpriteGroup>().Without<Hidden>().Build();
 
     private static readonly Color4 GaugeBackground = new(0f, 0f, 0f, 0.55f);
-    private static readonly Color4 ShadowColor = new(0f, 0f, 0f, 0.35f);
 
     private static readonly Comparison<BlendedItem> BackToFront = static (a, b) => a.Order.CompareTo(b.Order);
 
-    private readonly List<BlendedItem> blended = [];
-    private readonly Dictionary<Texture2D, List<Item>> solid = [];
+    private readonly SolidItems casters = new();
+    private readonly List<BlendedItem> flat = [];
+    private readonly ShadowMap shadowMap = new();
+    private readonly SolidItems solid = new();
+    private readonly List<BlendedItem> translucent = [];
     private readonly Texture2D white = new([255, 255, 255, 255], 1, 1);
-
-    /// Things that lie on a surface go first, because nothing can be between them and the surface.
-    private enum Stage
-    {
-        Flat,
-        Shadow,
-        Standing
-    }
 
     public void Dispose()
     {
+        this.shadowMap.Dispose();
         this.white.Dispose();
     }
 
     public override void Run(World world)
     {
-        Matrix4 viewProjection = world.GetResource<Camera2D>().ViewProjection;
+        Camera2D camera = world.GetResource<Camera2D>();
+        if (camera.Viewport.X == 0 || camera.Viewport.Y == 0)
+        {
+            // The window is minimized.
+            return;
+        }
+
+        Matrix4 viewProjection = camera.ViewProjection;
         AssetStore assets = world.GetResource<AssetStore>();
 
-        batch.Begin(viewProjection, 0.5f);
-        this.CollectGroups(world, assets);
-        this.CollectSprites(world, assets);
-        this.CollectShadows(world, assets);
+        batch.Begin(viewProjection, SolidAlphaCutoff);
+        this.CollectSolid(world, assets, this.solid, static (in Quad quad) => !quad.IsEdgeOn);
+        this.CollectBlended(world, assets);
         this.CollectGauges(world);
 
         // The depth buffer sorts solid sprites, so they can be grouped by texture.
         GL.Enable(EnableCap.DepthTest);
-        GL.Clear(ClearBufferMask.DepthBufferBit);
         GL.Disable(EnableCap.Blend);
-        foreach ((Texture2D texture, List<Item> items) in this.solid)
-        {
-            foreach (Item item in items)
-            {
-                batch.Draw(texture, item.Source, item.Quad, item.Color, item.BlendFactor);
-            }
 
-            items.Clear();
+        ShadowMap? shadows = null;
+        if (world.TryGetResource(out Sun sun))
+        {
+            shadows = this.shadowMap;
+            shadows.Begin(sun, camera, this.solid.Highest);
+            batch.Begin(shadows.ViewProjection, SolidAlphaCutoff);
+
+            // Nothing is below the ground, so it can't shade anything.
+            this.CollectSolid(world, assets, this.casters, static (in Quad quad) => quad.Highest > 0f);
+            this.casters.Draw(batch);
+            batch.Flush();
+            ShadowMap.End(camera);
         }
 
-        batch.Begin(viewProjection);
+        GL.Clear(ClearBufferMask.DepthBufferBit);
+        batch.Begin(viewProjection, SolidAlphaCutoff, shadows);
+        this.solid.Draw(batch);
+        batch.Flush();
+
+        // Things that lie on a surface go first, because nothing can be between them and the surface.
         GL.DepthMask(false);
         GL.Enable(EnableCap.Blend);
-        this.blended.Sort(BackToFront);
-        foreach (BlendedItem blendedItem in this.blended)
-        {
-            Item item = blendedItem.Item;
-            batch.Draw(blendedItem.Texture, item.Source, item.Quad, item.Color, item.BlendFactor);
-        }
+        batch.Begin(viewProjection, 0f, shadows);
+        this.DrawBlended(this.flat);
 
-        this.blended.Clear();
+        // Mostly fire and gauges, which should stay bright in the shadow.
+        batch.Begin(viewProjection);
+        this.DrawBlended(this.translucent);
         batch.Flush();
 
         // Clearing the depth buffer also needs the mask.
@@ -109,7 +112,19 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         GL.Disable(EnableCap.DepthTest);
     }
 
-    private void CollectGroups(World world, in AssetStore assets)
+    private void DrawBlended(List<BlendedItem> items)
+    {
+        items.Sort(BackToFront);
+        foreach (BlendedItem blended in items)
+        {
+            Item item = blended.Item;
+            batch.Draw(blended.Texture, item.Source, item.Quad, item.Color, item.BlendFactor);
+        }
+
+        items.Clear();
+    }
+
+    private void CollectSolid(World world, in AssetStore assets, SolidItems target, QuadFilter isNeeded)
     {
         foreach (Entity e in GroupQuery.AsEnumerator(world))
         {
@@ -119,70 +134,60 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
                 continue;
             }
 
-            foreach (PlacedSprite placed in group.Sprites)
+            foreach ((StaticSprite sprite, Quad quad) in group.Sprites)
             {
-                this.AddSolid(assets.GetTextureById(placed.Sprite.SpriteSheetId),
-                    new Item(placed.Sprite.RectPx, placed.Quad, Color4.Black, 0f));
+                if (isNeeded(quad))
+                {
+                    target.Add(assets.GetTextureById(sprite.SpriteSheetId),
+                        new Item(sprite.RectPx, quad, Color4.Black, 0f));
+                }
+            }
+        }
+
+        foreach (Entity e in SpriteQuery.AsEnumerator(world))
+        {
+            ref Sprite sprite = ref world.Get<Sprite>(e);
+            Texture2D texture = assets.GetTextureById(sprite.Frame.SpriteSheetId);
+            if (IsBlended(sprite, texture))
+            {
+                continue;
+            }
+
+            Quad quad = Place(world, e, sprite);
+            if (batch.IsVisible(quad) && isNeeded(quad))
+            {
+                target.Add(texture, new Item(sprite.Frame.RectPx, quad, Color4.Black, 0f));
             }
         }
     }
 
-    private void CollectSprites(World world, in AssetStore assets)
+    private void CollectBlended(World world, in AssetStore assets)
     {
         foreach (Entity e in SpriteQuery.AsEnumerator(world))
         {
             ref Sprite sprite = ref world.Get<Sprite>(e);
-            Quad quad = world.Get<Transform>(e).ToQuad(sprite.Frame.Pivot, sprite.IsFlat);
-            quad = quad.TowardsViewer(sprite.IsFlat ? SurfaceOffset : DepthOffset(quad, e.Id));
+            Texture2D texture = assets.GetTextureById(sprite.Frame.SpriteSheetId);
+            if (!IsBlended(sprite, texture))
+            {
+                continue;
+            }
+
+            Quad quad = Place(world, e, sprite);
             if (!batch.IsVisible(quad))
             {
                 continue;
             }
 
-            Texture2D texture = assets.GetTextureById(sprite.Frame.SpriteSheetId);
             Item item = new(sprite.Frame.RectPx, quad, sprite.Tint ?? Color4.Black, sprite.Tint.HasValue ? 1f : 0f);
-
             if (sprite.IsFlat)
             {
-                this.AddBlended(texture, item, Stage.Flat, e.Id);
-            }
-            else if (texture.IsTranslucent || sprite.Tint.HasValue)
-            {
-                this.AddBlended(texture, item, Stage.Standing, e.Id);
+                // Flat sprites lie next to each other, so any fixed order works.
+                this.flat.Add(new BlendedItem(texture, item, (0f, e.Id)));
             }
             else
             {
-                this.AddSolid(texture, item);
+                this.AddTranslucent(texture, item, e.Id);
             }
-        }
-    }
-
-    // shortcut: always casts onto the ground at height 0, project along a light direction once there are several floors.
-    private void CollectShadows(World world, in AssetStore assets)
-    {
-        foreach (Entity e in ShadowQuery.AsEnumerator(world))
-        {
-            ref Sprite sprite = ref world.Get<Sprite>(e);
-            Transform transform = world.Get<Transform>(e);
-            transform.Scale *= 0.75f;
-
-            Quad quad = transform.ToQuad(sprite.Frame.Pivot, false);
-            Vector3 position = new(transform.Position.X, transform.Position.Y, 0f);
-            quad = new Quad(position + Cast(quad.Origin - position), Cast(quad.AxisX), Cast(quad.AxisY))
-                .TowardsViewer(SurfaceOffset);
-
-            if (batch.IsVisible(quad))
-            {
-                this.AddBlended(assets.GetTextureById(sprite.Frame.SpriteSheetId),
-                    new Item(sprite.Frame.RectPx, quad, ShadowColor, 1f), Stage.Shadow, e.Id);
-            }
-        }
-
-        return;
-
-        static Vector3 Cast(Vector3 v)
-        {
-            return new Vector3(v.X + (0.6f * v.Z), v.Z, 0f);
         }
     }
 
@@ -205,43 +210,78 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
                 .TowardsViewer(2f * SurfaceOffset);
 
             RectangleF source = new(0f, 0f, 1f, 1f);
-            this.AddBlended(this.white, new Item(source, background, GaugeBackground, 1f), Stage.Standing, e.Id);
-            this.AddBlended(this.white, new Item(source, fill, gauge.Color, 1f), Stage.Standing, e.Id);
+            this.AddTranslucent(this.white, new Item(source, background, GaugeBackground, 1f), e.Id);
+            this.AddTranslucent(this.white, new Item(source, fill, gauge.Color, 1f), e.Id);
         }
     }
 
-    private void AddSolid(Texture2D texture, in Item item)
+    private void AddTranslucent(Texture2D texture, in Item item, int id)
     {
-        if (!this.solid.TryGetValue(texture, out List<Item>? items))
-        {
-            this.solid[texture] = items = [];
-        }
-
-        items.Add(item);
+        // Upright quads have the same Y everywhere.
+        this.translucent.Add(new BlendedItem(texture, item, (-item.Quad.Origin.Y, id)));
     }
 
-    private void AddBlended(Texture2D texture, in Item item, Stage stage, int id)
+    private static bool IsBlended(in Sprite sprite, Texture2D texture)
     {
-        // Upright quads have the same Y everywhere. Flat ones lie next to each other, so any fixed order works.
-        float distance = stage == Stage.Standing ? item.Quad.Origin.Y : 0f;
-        this.blended.Add(new BlendedItem(texture, item, (stage, -distance, id)));
+        return sprite.IsFlat || sprite.Tint.HasValue || texture.IsTranslucent;
     }
 
     // shortcut: assumes the ground is at height 0, use the height of the floor below once there are several.
-    private static float DepthOffset(in Quad quad, int id)
+    private static Quad Place(World world, Entity e, in Sprite sprite)
     {
+        Quad quad = world.Get<Transform>(e).ToQuad(sprite.Frame.Pivot, sprite.IsFlat);
+        if (sprite.IsFlat)
+        {
+            return quad.TowardsViewer(SurfaceOffset);
+        }
+
         // Sprites with a centered pivot reach below their position, where the ground would hide them.
-        float lowest = quad.Origin.Z + MathF.Min(0f, quad.AxisX.Z) + MathF.Min(0f, quad.AxisY.Z);
-        float aboveGround = MathF.Max(0f, -lowest);
+        float belowGround = MathF.Max(0f, -quad.Bounds.Min.Z);
 
         // Without a fixed order, sprites at exactly the same depth would flicker.
-        return aboveGround + ((id & 63) * 0.0002f);
+        return quad.TowardsViewer(belowGround + ((e.Id & 63) * 0.0002f));
     }
+
+    private delegate bool QuadFilter(in Quad quad);
 
     private readonly record struct Item(RectangleF Source, Quad Quad, Color4 Color, float BlendFactor);
 
-    private readonly record struct BlendedItem(
-        Texture2D Texture,
-        Item Item,
-        (Stage Stage, float NegativeDistance, int Id) Order);
+    private readonly record struct BlendedItem(Texture2D Texture, Item Item, (float NegativeDistance, int Id) Order);
+
+    /// <summary>
+    ///     Groups items by texture, which keeps the number of draw calls low.
+    /// </summary>
+    private sealed class SolidItems
+    {
+        private readonly Dictionary<Texture2D, List<Item>> itemsByTexture = [];
+
+        /// Height of the highest point since the last draw.
+        public float Highest { get; private set; }
+
+        public void Add(Texture2D texture, in Item item)
+        {
+            if (!this.itemsByTexture.TryGetValue(texture, out List<Item>? items))
+            {
+                this.itemsByTexture[texture] = items = [];
+            }
+
+            items.Add(item);
+            this.Highest = MathF.Max(this.Highest, item.Quad.Highest);
+        }
+
+        public void Draw(SpriteBatch batch)
+        {
+            foreach ((Texture2D texture, List<Item> items) in this.itemsByTexture)
+            {
+                foreach (Item item in items)
+                {
+                    batch.Draw(texture, item.Source, item.Quad, item.Color, item.BlendFactor);
+                }
+
+                items.Clear();
+            }
+
+            this.Highest = 0f;
+        }
+    }
 }
