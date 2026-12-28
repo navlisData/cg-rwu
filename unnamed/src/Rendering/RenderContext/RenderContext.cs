@@ -43,6 +43,12 @@ public struct RenderContext(AssetStore assetStore, SpriteBatch batch, Vector2 ui
         batch.Flush();
     }
 
+    /// <inheritdoc cref="SpriteBatch.IsVisible" />
+    public bool IsVisible(in Quad quad)
+    {
+        return batch.IsVisible(quad);
+    }
+
     public void Dispose()
     {
         batch.Dispose();
