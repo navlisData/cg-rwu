@@ -15,11 +15,7 @@ namespace engine.Rendering;
 ///     Draws every entity with a <see cref="Transform" /> and a <see cref="Sprite" /> or <see cref="Gauge" />, and all
 ///     <see cref="SpriteGroup" />s. What covers or shades what only depends on where things are in the world.
 /// </summary>
-/// <remarks>
-///     Requires the resources <see cref="Camera2D" /> and <see cref="AssetStore" />. <see cref="Sun" /> and
-///     <see cref="SeeThrough" /> are optional.
-/// </remarks>
-public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposable
+internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposable
 {
     /// Distance of flat things to the surface below them.
     private const float SurfaceOffset = 0.05f;
@@ -61,14 +57,14 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
     public override void Run(World world)
     {
         Camera2D camera = world.GetResource<Camera2D>();
-        if (camera.Viewport.X == 0 || camera.Viewport.Y == 0)
-        {
-            // The window is minimized.
-            return;
-        }
-
         Matrix4 viewProjection = camera.ViewProjection;
         AssetStore assets = world.GetResource<AssetStore>();
+
+        this.solid.Clear();
+        this.obstacles.Clear();
+        this.casters.Clear();
+        this.flat.Clear();
+        this.translucent.Clear();
 
         batch.Begin(viewProjection, SolidAlphaCutoff);
         this.CollectSolid(world, assets, this.solid, this.obstacles, static (in Quad quad) => !quad.IsEdgeOn);
@@ -93,7 +89,6 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
             ShadowMap.End(camera);
         }
 
-        GL.Clear(ClearBufferMask.DepthBufferBit);
         batch.Begin(viewProjection, SolidAlphaCutoff, shadows);
         this.solid.Draw(batch);
         batch.Begin(viewProjection, SolidAlphaCutoff, shadows, FindCutout(world));
@@ -110,10 +105,6 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         batch.Begin(viewProjection);
         this.DrawBlended(this.translucent);
         batch.Flush();
-
-        // Clearing the depth buffer also needs the mask.
-        GL.DepthMask(true);
-        GL.Disable(EnableCap.DepthTest);
     }
 
     private void DrawBlended(List<BlendedItem> items)
@@ -124,8 +115,6 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
             Item item = blended.Item;
             batch.Draw(blended.Texture, item.Source, item.Quad, item.Color, item.BlendFactor);
         }
-
-        items.Clear();
     }
 
     private void CollectSolid(World world, in AssetStore assets, SolidItems target, SolidItems obstacleTarget,
@@ -279,7 +268,7 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
     {
         private readonly Dictionary<Texture2D, List<Item>> itemsByTexture = [];
 
-        /// Height of the highest point since the last draw.
+        /// Height of the highest point.
         public float Highest { get; private set; }
 
         public void Add(Texture2D texture, in Item item)
@@ -301,7 +290,13 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
                 {
                     batch.Draw(texture, item.Source, item.Quad, item.Color, item.BlendFactor);
                 }
+            }
+        }
 
+        public void Clear()
+        {
+            foreach (List<Item> items in this.itemsByTexture.Values)
+            {
                 items.Clear();
             }
 

@@ -12,7 +12,6 @@ using engine.Rendering;
 using engine.TextureProcessing;
 using engine.TextureProcessing.Text;
 
-using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Common.Input;
@@ -20,14 +19,11 @@ using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
 using unnamed.Components.General;
-using unnamed.Components.Rendering;
 using unnamed.Components.UI;
 using unnamed.Enums;
 using unnamed.GameMap;
 using unnamed.GameMap.MapGeneration;
 using unnamed.Prefabs;
-using unnamed.Rendering;
-using unnamed.Rendering.RenderContext;
 using unnamed.Resources;
 using unnamed.systems;
 using unnamed.Systems;
@@ -82,7 +78,6 @@ public class Game : GameWindow
     private readonly ScoreLayoutSystem scoreLayoutSystem;
     private readonly ScoreSyncSystem scoreSyncSystem;
     private readonly PlayerScoreDecaySystem playerScoreDecaySystem;
-    private readonly SystemScheduler<GameState, World> renderScheduler = new();
 
     private readonly SetToMousePositionSystem setToMousePositionSystem;
     private readonly SpawnerSystem spawnerSystem;
@@ -94,13 +89,11 @@ public class Game : GameWindow
     private readonly StaticTextTextureFactory textFactoryMedium = new(
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 28f);
 
-    private readonly UiRenderSystem uiRenderSystem;
-
     private readonly SystemScheduler<GameState, World> updateScheduler = new();
     private readonly WindSystem windSystem;
 
+    private Renderer renderer = null!;
     private World world = new();
-    private WorldRenderSystem worldRenderSystem = null!;
 
     public Game() : base(NativeSettings, Settings)
     {
@@ -108,7 +101,6 @@ public class Game : GameWindow
         this.cameraSystem = new CameraSystem();
         this.followSystem = new FollowingSystem();
         this.spriteAnimationSystem = new SpriteAnimationSystem();
-        this.uiRenderSystem = new UiRenderSystem();
 
         // General systems
         this.characterVisualSystem =
@@ -139,17 +131,10 @@ public class Game : GameWindow
     protected override void OnLoad()
     {
         base.OnLoad();
-        GL.ClearColor(Color4.Black);
-
-        GL.Enable(EnableCap.Blend);
-        GL.Viewport(0, 0, this.FramebufferSize.X, this.FramebufferSize.Y);
-        GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-
         AssetStore assetStore = new();
         GameSprites.Init(assetStore);
 
-        SpriteBatch spriteBatch = new();
-        this.worldRenderSystem = new WorldRenderSystem(spriteBatch);
+        this.renderer = new Renderer();
 
         this.ConfigureSchedulers();
 
@@ -159,7 +144,6 @@ public class Game : GameWindow
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.SmallStones));
 
         this.world.AddResource(assetStore);
-        this.world.AddResource(new RenderContext(assetStore, spriteBatch, ReferenceUiResolution));
         this.world.AddResource(new DigitTextureDatabase(this.textFactoryMedium));
         this.Reset(1, PlayerScoreConstants.InitialValue);
     }
@@ -169,7 +153,6 @@ public class Game : GameWindow
     private void Reset(int level, int score)
     {
         AssetStore assetStore = this.world.GetResource<AssetStore>();
-        RenderContext renderContext = this.world.GetResource<RenderContext>();
         DigitTextureDatabase digitTextures = this.world.GetResource<DigitTextureDatabase>();
 
         foreach (Entity text in OwnedTextQuery.AsEnumerator(this.world))
@@ -179,7 +162,7 @@ public class Game : GameWindow
 
         this.world = new World();
         this.world.AddResource(assetStore);
-        this.world.AddResource(renderContext);
+        this.world.AddResource(new RenderSettings { UiReferenceResolution = ReferenceUiResolution });
         this.world.AddResource(digitTextures);
 
         Map gameMap = new();
@@ -232,7 +215,7 @@ public class Game : GameWindow
         this.Cursor = MouseCursor.Empty;
 
         PrefabFactory.CreateText(this.world, $"Level: {level}", Color4.White,
-            this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new UiReferenceOffset(10, 32));
+            this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
 
         PrefabFactory.CreateCrossHairSpawner(this.world,
             PrefabFactory.CreateCrossHair);
@@ -286,13 +269,7 @@ public class Game : GameWindow
     protected override void OnRenderFrame(FrameEventArgs args)
     {
         base.OnRenderFrame(args);
-        GL.Clear(ClearBufferMask.ColorBufferBit);
-
-        ref State<GameState> gameState = ref this.world.GetState<GameState>();
-        ref RenderContext renderContext = ref this.world.GetResource<RenderContext>();
-        this.renderScheduler.Run(gameState.Current(), this.world);
-        renderContext.EndFrame();
-
+        this.renderer.Run(this.world);
         this.SwapBuffers();
     }
 
@@ -323,10 +300,6 @@ public class Game : GameWindow
             .Always(this.fadeAnimationSystem.Run)
             .DuringGameplay(this.lifespanSystem.Run)
             .DuringGameplay(this.destroyEntitySystem.Run);
-
-        this.renderScheduler
-            .DuringGame(this.worldRenderSystem.Run)
-            .Always(this.uiRenderSystem.Run);
     }
 
     private void UpdateGameState(ref State<GameState> state)
@@ -340,6 +313,7 @@ public class Game : GameWindow
         {
             case GameState.Lost:
                 {
+                    this.world.GetResource<RenderSettings>().HideWorld = true;
                     PrefabFactory.CreateCenteredText(this.world, "You've died\n\nPress Space to restart", Color4.Red,
                         this.textFactoryLarge);
                     this.world.GetResource<Level>().Value = 1;
@@ -348,6 +322,7 @@ public class Game : GameWindow
                 break;
             case GameState.Won:
                 {
+                    this.world.GetResource<RenderSettings>().HideWorld = true;
                     PrefabFactory.CreateCenteredText(this.world,
                         "You've reached the end of this level.\nPress Space to continue",
                         Color4.Green, this.textFactoryLarge);
@@ -383,14 +358,12 @@ public class Game : GameWindow
     {
         base.OnFramebufferResize(e);
 
-        GL.Viewport(0, 0, e.Width, e.Height);
         this.world.GetResource<Camera2D>().Viewport = new Vector2i(e.Width, e.Height);
     }
 
     protected override void OnUnload()
     {
         base.OnUnload();
-        this.worldRenderSystem.Dispose();
-        this.world.GetResource<RenderContext>().Dispose();
+        this.renderer.Dispose();
     }
 }

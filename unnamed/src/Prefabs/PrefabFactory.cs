@@ -50,23 +50,23 @@ public static class PrefabFactory
         StaticSprite frame = assetStore.Get(heartStatus.GetAsset());
 
         return world.Create()
-            .Add(new UiReferenceSize(frame.RectPx.Width, frame.RectPx.Height))
-            .Add(new UiReferenceOffset())
-            .Add(new UiElement())
-            .Add(UiAnchor.TopLeft)
-            .Add(UiScaleMode.Uniform)
+            .Add(new UiTransform
+            {
+                Anchor = UiAnchor.TopLeft,
+                Size = new Vector2(frame.RectPx.Width, frame.RectPx.Height),
+                ScaleMode = UiScaleMode.Uniform
+            })
             .Add(new Sprite(frame))
             .ToEntity();
     }
 
-    public static Entity CreateDigit(World world, Texture2D texture, int digitValue, UiReferenceOffset offset)
+    public static Entity CreateDigit(World world, Texture2D texture, int digitValue)
     {
         return world.Create()
-            .Add(offset)
-            .Add(UiAnchor.TopRight)
-            .Add(new UiReferenceSize(texture.Width, texture.Height))
-            .Add(UiScaleMode.Uniform)
-            .Add(new UiElement())
+            .Add(new UiTransform
+            {
+                Anchor = UiAnchor.TopRight, Size = texture.Size, ScaleMode = UiScaleMode.Uniform
+            })
             .Add(new ScoreDigit(digitValue))
             .Add(new StaticTextTexture(texture, Pivot.TopRight))
             .ToEntity();
@@ -96,11 +96,10 @@ public static class PrefabFactory
 
         return world.Create()
             .Add(new StaticTextTexture(titleTexture, textPivot))
-            .Add(new UiReferenceSize(titleTexture.Width, titleTexture.Height))
-            .Add(new UiReferenceOffset(offset.X, offset.Y))
-            .Add(new UiElement())
-            .Add(anchor)
-            .Add(UiScaleMode.Uniform)
+            .Add(new UiTransform
+            {
+                Anchor = anchor, Offset = offset, Size = titleTexture.Size, ScaleMode = UiScaleMode.Uniform
+            })
             .ToEntity();
     }
 
@@ -128,16 +127,16 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateCrossHairSpawner(World world, Func<World, AbsolutePosition, Entity> spawnCrosshair)
+    public static Entity CreateCrossHairSpawner(World world, Func<World, Vector2, Entity> spawnCrosshair)
     {
         return world.Create()
             .Add(new SetPositionToMouse())
-            .Add(new AbsolutePosition())
+            .Add(new UiTransform())
             .Add(new Spawner(0.01f, 1, 8, 5.0f, null, spawnCrosshair, null))
             .ToEntity();
     }
 
-    public static Entity CreateCrossHair(World world, AbsolutePosition position)
+    public static Entity CreateCrossHair(World world, Vector2 position)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
         Color4 baseTint = new(0.95f, 0.61f, 0.07f, 0.25f);
@@ -145,9 +144,7 @@ public static class PrefabFactory
             1.35f);
 
         return world.Create()
-            .Add(position)
-            .Add(new AbsoluteSize(16, 16))
-            .Add(new UiElement())
+            .Add(new UiTransform { Offset = position, Size = new Vector2(16, 16) })
             .Add(new Sprite(assetStore.Get(GameAssets.Crosshair.ParticleCloud), tint))
             .Add(new Lifespan(0.5f))
             .Add(new InfluencedByWind(10))

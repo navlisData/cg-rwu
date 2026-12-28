@@ -2,7 +2,7 @@ using engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-namespace unnamed.Components.Rendering;
+namespace engine.Rendering;
 
 public readonly struct StaticTextTexture(Texture2D texture, Vector2 pivot)
 {

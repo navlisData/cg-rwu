@@ -2,6 +2,10 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
+using OpenTK.Mathematics;
+
 using unnamed.Components.General;
 using unnamed.Components.Rendering;
 using unnamed.Components.Tags;
@@ -46,16 +50,12 @@ public sealed class HealthHudLayoutSystem : BaseSystem
             Entity heart = ResolveOrCreateHeart(ref hud, i, world);
             EntityHandle heartHandle = world.Handle(heart);
 
-            heartHandle.Ensure<UiReferenceOffset>();
-            heartHandle.Ensure<UiReferenceSize>();
+            ref UiTransform transform = ref heartHandle.Get<UiTransform>();
 
-            ref UiReferenceSize referenceSize = ref heartHandle.Get<UiReferenceSize>();
-            ref UiReferenceOffset referenceOffset = ref heartHandle.Get<UiReferenceOffset>();
-
-            float x = offset + (i * (referenceSize.Width + gap));
+            float x = offset + (i * (transform.Size.X + gap));
             float y = offset;
 
-            referenceOffset = new UiReferenceOffset(x, y);
+            transform.Offset = new Vector2(x, y);
         }
 
         e.Remove<HealthHudLayoutDirty>();

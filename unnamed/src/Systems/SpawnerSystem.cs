@@ -8,7 +8,6 @@ using OpenTK.Mathematics;
 
 using unnamed.Components.General;
 using unnamed.Components.Map;
-using unnamed.Components.UI;
 using unnamed.GameMap;
 using unnamed.Resources;
 
@@ -18,7 +17,7 @@ public sealed class SpawnerSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<Spawner>()
-        .WithAny<Transform, AbsolutePosition>()
+        .WithAny<Transform, UiTransform>()
         .Build();
 
     public override void Run(World world)
@@ -78,7 +77,7 @@ public sealed class SpawnerSystem : BaseSystem
         }
         else
         {
-            AbsolutePosition position = e.Get<AbsolutePosition>();
+            Vector2 position = e.Get<UiTransform>().Offset;
 
             if (spawner.SpawnEntityA == null)
             {
@@ -95,7 +94,7 @@ public sealed class SpawnerSystem : BaseSystem
                 Vector2 variance = new((rng.NextSingle() * 2 * spawner.SpawnRadius) - spawner.SpawnRadius,
                     (rng.NextSingle() * 2 * spawner.SpawnRadius) - spawner.SpawnRadius);
                 position += variance;
-                spawner.SpawnEntityA(world, new AbsolutePosition(position.X, position.Y, false));
+                spawner.SpawnEntityA(world, position);
             }
         }
 
