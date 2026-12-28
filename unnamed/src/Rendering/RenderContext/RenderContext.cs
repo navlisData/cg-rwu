@@ -1,119 +1,108 @@
+using System.Drawing;
+
+using engine.Rendering;
 using engine.TextureProcessing;
 
-using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
+using unnamed.Components.Rendering;
 using unnamed.Components.UI;
 using unnamed.Resources;
-using unnamed.Systems.SystemScheduler;
 using unnamed.Texture;
 
 namespace unnamed.Rendering.RenderContext;
 
-public struct RenderContext : IRenderContext
+/// <summary>
+///     Connects the game's assets, camera and UI scaling to the engine's <see cref="SpriteBatch" />.
+/// </summary>
+public struct RenderContext(AssetStore assetStore, SpriteBatch batch, Vector2 uiReferenceResolution)
 {
-    private const int VerticesArrayLength = 16;
-    internal const int VerticesLength = VerticesArrayLength * sizeof(float);
-    internal static readonly uint[] QuadIndices = [0, 1, 2, 2, 1, 3];
-    internal readonly AssetStore AssetStore;
-    private readonly int elementBuffer = GL.GenBuffer();
-    internal readonly StaticSprite FallbackSprite;
-    private readonly int shader;
-    internal readonly int UBlendFactor;
-    private readonly Vector2 uiReferenceResolution;
-    internal readonly int UModelViewProjection;
-    internal readonly int UOverrideColor;
-    private readonly int vertexBuffer = GL.GenBuffer();
-    private readonly int vertexHandle = GL.GenVertexArray();
-    internal readonly float[] Vertices = new float[VerticesArrayLength];
+    private readonly StaticSprite fallbackSprite = assetStore.Get(GameAssets.FallBack.Default);
 
-    internal Camera2D Camera;
-    private Matrix4 uiProjection;
-    private Vector2 uiStretchScale = Vector2.One;
-    private Vector2 uiUniformScale = Vector2.One;
-    internal Vector2 UiViewportSize;
+    private Vector2i viewport;
 
-    public RenderContext(AssetStore assetStore, int shader, Vector2i uiReferenceResolution)
+    /// <summary>
+    ///     Following draws use world coordinates.
+    /// </summary>
+    public void BeginWorld(in Camera2D camera)
     {
-        this.AssetStore = assetStore;
-        this.shader = shader;
-        this.uiReferenceResolution = new Vector2(uiReferenceResolution.X, uiReferenceResolution.Y);
-
-        int aPosition = GL.GetAttribLocation(shader, "aPosition");
-        int aTexCoord = GL.GetAttribLocation(shader, "aTexCoord");
-
-        this.UModelViewProjection = GL.GetUniformLocation(shader, "uMVP");
-        this.UOverrideColor = GL.GetUniformLocation(shader, "uOverrideColor");
-        this.UBlendFactor = GL.GetUniformLocation(shader, "uBlendFactor");
-
-        GL.UseProgram(this.shader);
-
-        GL.BindVertexArray(this.vertexHandle);
-        GL.BindBuffer(BufferTarget.ArrayBuffer, this.vertexBuffer);
-        GL.BindBuffer(BufferTarget.ElementArrayBuffer, this.elementBuffer);
-
-        GL.EnableVertexAttribArray(aPosition);
-        GL.EnableVertexAttribArray(aTexCoord);
-
-        GL.VertexAttribPointer(aPosition, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
-        GL.VertexAttribPointer(aTexCoord, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float),
-            2 * sizeof(float));
-
-        GL.BufferData(BufferTarget.ElementArrayBuffer, QuadIndices.Length * sizeof(uint), QuadIndices,
-            BufferUsageHint.StaticDraw);
-
-        this.FallbackSprite = this.AssetStore.Get(GameAssets.FallBack.Default);
+        this.viewport = camera.Viewport;
+        batch.Begin(camera.ViewProjection);
     }
 
-    public void UpdateState(Camera2D newCamera)
+    /// <summary>
+    ///     Following draws use screen coordinates in pixels, with (0, 0) at the top-left.
+    /// </summary>
+    public void BeginUi()
     {
-        this.Camera = newCamera;
-
-        this.UiViewportSize = new Vector2(this.Camera.Viewport.X, this.Camera.Viewport.Y);
-        this.uiProjection = Matrix4.CreateOrthographicOffCenter(
-            0f, this.UiViewportSize.X,
-            this.UiViewportSize.Y, 0f,
-            -1f, 1f);
-
-        this.uiStretchScale = new Vector2(
-            this.UiViewportSize.X / this.uiReferenceResolution.X,
-            this.UiViewportSize.Y / this.uiReferenceResolution.Y);
-
-        float uniformScale = MathF.Min(this.uiStretchScale.X, this.uiStretchScale.Y);
-        this.uiUniformScale = new Vector2(uniformScale, uniformScale);
+        batch.Begin(Matrix4.CreateOrthographicOffCenter(0f, this.viewport.X, this.viewport.Y, 0f, -1f, 1f));
     }
 
-    public IProjectionUiStep BeginUi()
+    public void EndFrame()
     {
-        return new DrawBuilder(this, this.uiProjection);
+        batch.Flush();
     }
 
-    public IProjectionGameStep BeginDraw()
+    public void Dispose()
     {
-        return new DrawBuilder(this, this.Camera.ViewProjection);
+        batch.Dispose();
     }
 
-    public void OnUnload()
+    public void Draw(StaticSprite sprite, in Quad quad)
     {
-        GL.DeleteVertexArray(this.vertexHandle);
-        GL.DeleteBuffer(this.vertexBuffer);
-        GL.DeleteBuffer(this.elementBuffer);
-        GL.DeleteProgram(this.shader);
+        this.Draw(sprite, quad, Color4.Black, 0f);
     }
 
+    /// <inheritdoc cref="SpriteBatch.Draw" />
+    public void Draw(StaticSprite sprite, in Quad quad, Color4 overrideColor, float blendFactor)
+    {
+        batch.Draw(assetStore.GetTextureById(sprite.SpriteSheetId), sprite.RectPx, quad, overrideColor, blendFactor);
+    }
+
+    public void Draw(in StaticTextTexture text, in Quad quad)
+    {
+        RectangleF source = new(0f, 0f, text.Size.X, text.Size.Y);
+        batch.Draw(text.Texture, source, quad, Color4.Black, 0f);
+    }
+
+    public void DrawSolid(in Quad quad, Color4 color)
+    {
+        this.Draw(this.fallbackSprite, quad, color, 1f);
+    }
+
+    /// <summary>
+    ///     Resolves the screen quad of a UI element that is placed in pixels.
+    /// </summary>
+    public Quad PlaceAbsolute(in AbsolutePosition position, in AbsoluteSize size, Vector2 pivot)
+    {
+        AbsolutePosition resolved = position.AllowWrapping ? position.WrapToScreen(this.viewport) : position;
+        return Quad.YDown(resolved, size, pivot);
+    }
+
+    /// <summary>
+    ///     Resolves the screen quad of a UI element that is authored for the reference resolution.
+    /// </summary>
+    public Quad PlaceReference(in UiReferenceOffset offset, in UiReferenceSize size, Vector2 pivot,
+        in UiAnchor anchor, UiScaleMode scaleMode)
+    {
+        Vector2 scale = this.ResolveUiScale(scaleMode);
+        Vector2 position = (this.viewport.ToVector2() * anchor) + (offset * scale);
+        return Quad.YDown(position, size * scale, pivot);
+    }
 
     /// <summary>
     ///     Resolves the scale vector for a UI element based on the configured scale mode.
     /// </summary>
     /// <param name="scaleMode">The requested scale mode.</param>
     /// <returns>The resolved scale vector.</returns>
-    internal Vector2 ResolveUiScale(UiScaleMode scaleMode)
+    private Vector2 ResolveUiScale(UiScaleMode scaleMode)
     {
+        Vector2 stretch = Vector2.Divide(this.viewport.ToVector2(), uiReferenceResolution);
+
         return scaleMode switch
         {
-            UiScaleMode.None => Vector2.One,
-            UiScaleMode.Stretch => this.uiStretchScale,
-            UiScaleMode.Uniform => this.uiUniformScale,
+            UiScaleMode.Stretch => stretch,
+            UiScaleMode.Uniform => new Vector2(MathF.Min(stretch.X, stretch.Y)),
             _ => Vector2.One
         };
     }

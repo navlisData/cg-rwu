@@ -2,6 +2,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using OpenTK.Mathematics;
 
 using unnamed.Components.Map;
@@ -32,23 +34,15 @@ public class MapRenderSystem(int layer)
                     continue;
                 }
 
-                Vector2 size = new(Map.TileSize, Map.TileSize);
+                Vector2 position = ((chunkPosition * Map.ChunkSize) + new Vector2i(x, y)).ToVector2() * Map.TileSize;
+                Quad quad = Quad.YUp(position, new Vector2(Map.TileSize), tile.Sprite.Pivot);
 
-                ctx.BeginDraw()
-                    .WithPosition(
-                        ((chunkPosition.X * Map.ChunkSize) + x) * Map.TileSize,
-                        ((chunkPosition.Y * Map.ChunkSize) + y) * Map.TileSize, size, tile.Sprite.Pivot)
-                    .WithSprite(in tile.Sprite).WithoutColoration().Draw();
+                ctx.Draw(tile.Sprite, quad);
 
-                if (tile.OverlaySprite == null)
+                if (tile.OverlaySprite != null)
                 {
-                    continue;
+                    ctx.Draw(tile.OverlaySprite, quad);
                 }
-
-                ctx.BeginDraw().WithPosition(
-                        ((chunkPosition.X * Map.ChunkSize) + x) * Map.TileSize,
-                        ((chunkPosition.Y * Map.ChunkSize) + y) * Map.TileSize, size, tile.Sprite.Pivot)
-                    .WithSprite(in tile.OverlaySprite).WithoutColoration().Draw();
             }
         }
     }

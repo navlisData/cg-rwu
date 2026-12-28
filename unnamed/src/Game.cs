@@ -6,6 +6,8 @@ using engine.Ecs.State;
 
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 using engine.TextureProcessing.Text;
 
@@ -161,18 +163,17 @@ public class Game : GameWindow
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Grass));
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.SmallStones));
 
-        this.Reset(assetStore, 1, PlayerScoreConstants.InitialValue);
+        RenderContext renderContext = new(assetStore, new SpriteBatch(), ReferenceUiResolution);
+        this.Reset(assetStore, renderContext, 1, PlayerScoreConstants.InitialValue);
     }
 
     // INFO: Ideally we would only clear Entities and leave most Resources alone I guess (or even provide an api for partial entity drops)
-    //       this preserves the AssetStore at least
-    private void Reset(AssetStore assetStore, int level, int score)
+    //       this preserves the AssetStore and RenderContext at least
+    private void Reset(AssetStore assetStore, RenderContext renderContext, int level, int score)
     {
         this.world = new World();
         this.world.AddResource(assetStore);
-
-        this.world.AddResource(new RenderContext(assetStore, Shader.Setup("sprite.vert", "sprite.frag"),
-            ReferenceUiResolution));
+        this.world.AddResource(renderContext);
 
         Map gameMap = new();
         gameMap.GenerateMap(
@@ -275,8 +276,9 @@ public class Game : GameWindow
 
         ref State<GameState> gameState = ref this.world.GetState<GameState>();
         ref RenderContext renderContext = ref this.world.GetResource<RenderContext>();
-        renderContext.UpdateState(this.world.GetResource<Camera2D>());
+        renderContext.BeginWorld(this.world.GetResource<Camera2D>());
         this.renderScheduler.Run(gameState.Current(), this.world);
+        renderContext.EndFrame();
 
         this.SwapBuffers();
     }
@@ -350,8 +352,8 @@ public class Game : GameWindow
                 {
                     if (currentState.Equals(GameState.Lost) || currentState.Equals(GameState.Won))
                     {
-                        this.Reset(this.world.GetResource<AssetStore>(), this.world.GetResource<Level>(),
-                            this.world.GetResource<PlayerScore>());
+                        this.Reset(this.world.GetResource<AssetStore>(), this.world.GetResource<RenderContext>(),
+                            this.world.GetResource<Level>(), this.world.GetResource<PlayerScore>());
                     }
                     else
                     {
@@ -382,6 +384,6 @@ public class Game : GameWindow
     protected override void OnUnload()
     {
         base.OnUnload();
-        this.world.GetResource<RenderContext>().OnUnload();
+        this.world.GetResource<RenderContext>().Dispose();
     }
 }

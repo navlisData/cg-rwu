@@ -63,10 +63,7 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
 
         Vector2 healthbarPivot = new(sprite.Frame.Pivot.X, 0.5f);
 
-        ctx.BeginDraw().WithPositionAndTransform(position, bgTransform, bgTransform.Size, healthbarPivot)
-            .WithoutSprite().WithColoration(in BgColor, 1f).Draw();
-
-        ctx.BeginDraw().WithPositionAndTransform(fgPosition, fgTransform, fgTransform.Size, healthbarPivot)
-            .WithoutSprite().WithColoration(in fgColor, 1f).Draw();
+        ctx.DrawSolid(bgTransform.ToQuad(position, healthbarPivot), BgColor);
+        ctx.DrawSolid(fgTransform.ToQuad(fgPosition, healthbarPivot), fgColor);
     }
 }

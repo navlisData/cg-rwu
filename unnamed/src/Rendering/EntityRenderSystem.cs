@@ -26,9 +26,7 @@ public class EntityRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
         ref Sprite sprite = ref e.Get<Sprite>();
         Vector2 position = e.Get<Position>().ToWorldPosition();
         ref Transform transform = ref e.Get<Transform>();
-        Vector2 pivot = sprite.Frame.Pivot;
 
-        ctx.BeginDraw().WithPositionAndTransform(position, transform, transform.Size, pivot).WithSprite(sprite.Frame)
-            .WithoutColoration().Draw();
+        ctx.Draw(sprite.Frame, transform.ToQuad(position, sprite.Frame.Pivot));
     }
 }
