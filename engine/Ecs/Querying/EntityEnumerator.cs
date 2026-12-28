@@ -16,15 +16,10 @@ namespace Engine.Ecs.Querying;
 public ref struct EntityEnumerator
 {
     private readonly World world;
-    private readonly Type[] with;
-    private readonly Type[] without;
-    private readonly Type[][] withAny;
+    private readonly ComponentId[] with;
+    private readonly ComponentId[] without;
+    private readonly ComponentId[][] withAny;
     private readonly ReadOnlySpan<int> anchorDense;
-    private readonly EntityEnumeratorComparison? compare;
-
-    private Span<int> sortedIds;
-    private int sortedCount;
-    private bool initialized;
 
     private int i;
 
@@ -37,21 +32,16 @@ public ref struct EntityEnumerator
     ///     Constructs an enumerator for the specified world and component constraints.
     /// </summary>
     /// <param name="world">The ECS world.</param>
-    /// <param name="with">Component types that must be present on the entity.</param>
-    /// <param name="without">Component types that must be absent on the entity.</param>
-    /// <param name="compare">
-    ///     Comparison function to sort entities before enumeration
-    ///     <c>Beware that this allocates an extra id list on the heap that is used for sorting</c>
-    /// </param>
+    /// <param name="with">IDs of the components that must be present on the entity.</param>
+    /// <param name="without">IDs of the components that must be absent on the entity.</param>
+    /// <param name="withAny">Groups of component IDs, at least one of each group must be present on the entity.</param>
     /// <exception cref="InvalidOperationException">Thrown if an empty <see cref="with" /> parameter is provided.</exception>
-    public EntityEnumerator(World world, Type[] with, Type[] without, Type[][] withAny,
-        EntityEnumeratorComparison? compare)
+    internal EntityEnumerator(World world, ComponentId[] with, ComponentId[] without, ComponentId[][] withAny)
     {
         this.world = world;
         this.with = with;
         this.without = without;
         this.withAny = withAny;
-        this.compare = compare;
 
         if (with.Length == 0)
         {
@@ -60,22 +50,23 @@ public ref struct EntityEnumerator
 
         // Choose the smallest 'with' pool as the iteration anchor to reduce candidate checks.
         IComponentPool? best = null;
-        int bestCount = int.MaxValue;
-        foreach (Type t in with)
+        foreach (ComponentId component in with)
         {
-            IComponentPool pool = this.world.GetPool(t);
-            int cnt = pool.Count;
-            if (cnt >= bestCount)
+            IComponentPool? pool = this.world.FindPool(component);
+            if (pool is null)
             {
-                continue;
+                // No entity has this component.
+                best = null;
+                break;
             }
 
-            best = pool;
-            bestCount = cnt;
+            if (best is null || pool.Count < best.Count)
+            {
+                best = pool;
+            }
         }
 
-        IComponentPool anchorPool = best!;
-        this.anchorDense = anchorPool.DenseEntitySpan;
+        this.anchorDense = best is null ? default : best.DenseEntitySpan;
         this.i = -1;
         this.Current = default;
     }
@@ -93,113 +84,6 @@ public ref struct EntityEnumerator
     /// </summary>
     /// <returns><c>true</c> if a matching entity was found; otherwise <c>false</c>.</returns>
     public bool MoveNext()
-    {
-        // Fast path: no sorting
-        if (this.compare == null)
-        {
-            return this.MoveNextUnsorted();
-        }
-
-        // Sorted path (lazy init)
-        if (!this.initialized)
-        {
-            this.BuildAndSort();
-            this.initialized = true;
-            this.i = -1;
-        }
-
-        if (++this.i < this.sortedCount)
-        {
-            int id = this.sortedIds[this.i];
-            this.world.TryGetEntityVersion(id, out int version);
-            this.Current = new Entity(id, version);
-            return true;
-        }
-
-        return false;
-    }
-
-    private bool Matches(int id)
-    {
-        foreach (Type t in this.with)
-        {
-            if (!this.world.GetPool(t).Has(id))
-            {
-                return false;
-            }
-        }
-
-        foreach (Type t in this.without)
-        {
-            if (this.world.GetPool(t).Has(id))
-            {
-                return false;
-            }
-        }
-
-        foreach (Type[] group in this.withAny)
-        {
-            bool match = false;
-
-            foreach (Type t in group)
-            {
-                if (!this.world.GetPool(t).Has(id))
-                {
-                    continue;
-                }
-
-                match = true;
-                break;
-            }
-
-            if (!match)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private void BuildAndSort()
-    {
-        int max = this.anchorDense.Length;
-
-        // Allocates enough space for the largest possible set to fit
-        // Stackalloc might be better for smaller sets but not possible here due to lifetime limitations
-        Span<int> buffer = new int[max];
-
-        int count = 0;
-
-        foreach (int id in this.anchorDense)
-        {
-            if (!this.Matches(id))
-            {
-                continue;
-            }
-
-            if (!this.world.TryGetEntityVersion(id, out _))
-            {
-                continue;
-            }
-
-            buffer[count++] = id;
-        }
-
-        EntityEnumeratorComparison cmp = this.compare!;
-        World? localWorld = this.world;
-        buffer[..count].Sort((a, b) =>
-        {
-            localWorld.TryGetEntityVersion(a, out int va);
-            localWorld.TryGetEntityVersion(b, out int vb);
-            return cmp(new Entity(a, va), new Entity(b, vb), localWorld);
-        });
-
-        this.sortedIds = buffer;
-        this.sortedCount = count;
-    }
-
-    private bool MoveNextUnsorted()
     {
         while (++this.i < this.anchorDense.Length)
         {
@@ -222,6 +106,51 @@ public ref struct EntityEnumerator
 
         return false;
     }
-}
 
-public delegate int EntityEnumeratorComparison(Entity x, Entity y, World world);
+    private bool Matches(int id)
+    {
+        foreach (ComponentId component in this.with)
+        {
+            if (!this.Has(id, component))
+            {
+                return false;
+            }
+        }
+
+        foreach (ComponentId component in this.without)
+        {
+            if (this.Has(id, component))
+            {
+                return false;
+            }
+        }
+
+        foreach (ComponentId[] group in this.withAny)
+        {
+            bool match = false;
+
+            foreach (ComponentId component in group)
+            {
+                if (!this.Has(id, component))
+                {
+                    continue;
+                }
+
+                match = true;
+                break;
+            }
+
+            if (!match)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool Has(int id, ComponentId component)
+    {
+        return this.world.FindPool(component)?.Has(id) ?? false;
+    }
+}

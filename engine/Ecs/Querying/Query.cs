@@ -10,23 +10,21 @@ namespace Engine.Ecs.Querying;
 /// </remarks>
 public sealed class Query
 {
-    private readonly EntityEnumeratorComparison? compare;
-    private readonly Type[] with;
-    private readonly Type[][] withAny;
-    private readonly Type[] without;
+    private readonly ComponentId[] with;
+    private readonly ComponentId[][] withAny;
+    private readonly ComponentId[] without;
 
     /// <summary>
     ///     Creates a new query.
     /// </summary>
-    /// <param name="with">Component types that must be present on an entity.</param>
-    /// <param name="without">Component types that must be absent on an entity.</param>
-    /// <param name="compareCallback">Comparison function to sort entities before enumeration</param>
-    internal Query(Type[] with, Type[] without, Type[][] withAny, EntityEnumeratorComparison? compareCallback)
+    /// <param name="with">IDs of the components that must be present on an entity.</param>
+    /// <param name="without">IDs of the components that must be absent on an entity.</param>
+    /// <param name="withAny">Groups of component IDs, at least one of each group must be present on an entity.</param>
+    internal Query(ComponentId[] with, ComponentId[] without, ComponentId[][] withAny)
     {
         this.with = with;
         this.without = without;
         this.withAny = withAny;
-        this.compare = compareCallback;
     }
 
     /// <summary>
@@ -35,7 +33,7 @@ public sealed class Query
     /// <param name="world">The ECS world to enumerate.</param>
     public EntityEnumerator AsEnumerator(World world)
     {
-        return new EntityEnumerator(world, this.with, this.without, this.withAny, this.compare);
+        return new EntityEnumerator(world, this.with, this.without, this.withAny);
     }
 
     /// <summary>

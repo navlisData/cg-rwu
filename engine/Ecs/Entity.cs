@@ -2,23 +2,25 @@ namespace Engine.Ecs;
 
 public readonly struct Entity : IEquatable<Entity>
 {
+    /// Version in the upper half and ID in the lower half, so that both are compared at once.
+    private readonly ulong value;
+
     /// <summary>
     ///     Numeric identifier within the world.
     /// </summary>
-    public readonly int Id;
+    public int Id => (int)this.value;
 
     /// <summary>
     ///     Version counter used to invalidate stale handles when entities are destroyed and IDs recycled.
     /// </summary>
-    public readonly int Version;
+    public int Version => (int)(this.value >> 32);
 
     /// <summary>
     ///     Creates a new entity identity. Internal: use <see cref="World.CreateEntity" /> to obtain valid values.
     /// </summary>
     internal Entity(int id, int version)
     {
-        this.Id = id;
-        this.Version = version;
+        this.value = ((ulong)(uint)version << 32) | (uint)id;
     }
 
     /// <summary>
@@ -26,7 +28,11 @@ public readonly struct Entity : IEquatable<Entity>
     /// </summary>
     /// <param name="other">Other entity.</param>
     /// <returns><c>true</c> if both Id and Version match; otherwise <c>false</c>.</returns>
-    public bool Equals(Entity other) => this.Id == other.Id && this.Version == other.Version;
+    public bool Equals(Entity other) => this.value == other.value;
+
+    public static bool operator ==(Entity left, Entity right) => left.Equals(right);
+
+    public static bool operator !=(Entity left, Entity right) => !left.Equals(right);
 
     /// <summary>
     ///     Returns whether this entity identity is equal to another object.
@@ -39,7 +45,7 @@ public readonly struct Entity : IEquatable<Entity>
     ///     Returns a hash code combining Id and Version.
     /// </summary>
     /// <returns>Hash code.</returns>
-    public override int GetHashCode() => HashCode.Combine(this.Id, this.Version);
+    public override int GetHashCode() => this.value.GetHashCode();
 
     /// <summary>
     ///     Returns a readable representation of the entity.

@@ -17,10 +17,13 @@ namespace Engine.Ecs;
 public sealed class World
 {
     private readonly List<int> freeIds = new();
-    private readonly Dictionary<Type, IComponentPool> pools = new();
     private readonly Dictionary<Type, object> resources = new();
     private bool[] alive = new bool[256];
     private int nextId;
+
+    /// Indexed by <see cref="ComponentId" />, <c>null</c> for components that this world has not used yet.
+    private IComponentPool?[] pools = new IComponentPool?[64];
+
     private int[] versions = new int[256];
 
     /// <summary>
@@ -31,7 +34,10 @@ public sealed class World
         int id = this.freeIds.Count > 0 ? this.PopFreeId() : this.nextId++;
         this.EnsureCapacityForId(id);
         this.alive[id] = true;
-        return new Entity(id, this.versions[id]);
+
+        // Raising it here instead of on destruction makes 1 the first version, so default(Entity) is never alive.
+        int version = ++this.versions[id];
+        return new Entity(id, version);
     }
 
     /// <summary>
@@ -155,23 +161,19 @@ public sealed class World
     }
 
     /// <summary>
-    ///     Destroys the given entity, removes all of its components, invalidates existing handles by bumping the version,
-    ///     and recycles the ID.
+    ///     Destroys the given entity, removes all of its components, and recycles the ID. Existing handles become
+    ///     invalid, also after the ID is reused.
     /// </summary>
     /// <param name="e">Entity to destroy. Must be a valid handle.</param>
     public void DestroyEntity(in Entity e)
     {
         this.Validate(e);
-        foreach (IComponentPool pool in this.pools.Values)
+        foreach (IComponentPool? pool in this.pools)
         {
-            if (pool.Has(e.Id))
-            {
-                pool.Remove(e.Id);
-            }
+            pool?.Remove(e.Id);
         }
 
         this.alive[e.Id] = false;
-        this.versions[e.Id]++; // invalidate stale handles
         this.freeIds.Add(e.Id);
     }
 
@@ -188,32 +190,30 @@ public sealed class World
     /// </summary>
     internal ComponentPool<T> GetPool<T>() where T : struct
     {
-        Type type = typeof(T);
-        if (!this.pools.TryGetValue(type, out IComponentPool? pool))
-        {
-            ComponentPool<T> created = new(this.alive.Length);
-            this.pools[type] = created;
-            return created;
-        }
-
-        return (ComponentPool<T>)pool;
+        return this.FindPool(ComponentId.Of<T>()) is { } pool ? (ComponentPool<T>)pool : this.CreatePool<T>();
     }
 
     /// <summary>
-    ///     Returns a non-generic component pool for the given component <see cref="Type" />.
-    ///     Uses reflection to construct the closed generic pool on first access (cold path only).
+    ///     Returns the pool for a component, or <c>null</c> if no entity ever had it.
     /// </summary>
-    /// <param name="t">Component type.</param>
-    internal IComponentPool GetPool(Type t)
+    /// <param name="component">Number of the component type.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal IComponentPool? FindPool(ComponentId component)
     {
-        if (this.pools.TryGetValue(t, out IComponentPool? pool))
+        IComponentPool?[] all = this.pools;
+        return (uint)component.Value < (uint)all.Length ? all[component.Value] : null;
+    }
+
+    private ComponentPool<T> CreatePool<T>() where T : struct
+    {
+        int id = ComponentId.Of<T>().Value;
+        if (id >= this.pools.Length)
         {
-            return pool;
+            Array.Resize(ref this.pools, Math.Max(id + 1, this.pools.Length * 2));
         }
 
-        Type concrete = typeof(ComponentPool<>).MakeGenericType(t);
-        pool = (IComponentPool)Activator.CreateInstance(concrete, this.alive.Length, 128)!; // ctor(int,int)
-        this.pools[t] = pool;
+        ComponentPool<T> pool = new(this.alive.Length);
+        this.pools[id] = pool;
         return pool;
     }
 
@@ -260,9 +260,9 @@ public sealed class World
         int newCap = Math.Max(needed, Math.Max(4, this.alive.Length * 2));
         Array.Resize(ref this.alive, newCap);
         Array.Resize(ref this.versions, newCap);
-        foreach (IComponentPool pool in this.pools.Values)
+        foreach (IComponentPool? pool in this.pools)
         {
-            pool.EnsureEntityCapacity(newCap);
+            pool?.EnsureEntityCapacity(newCap);
         }
     }
 
