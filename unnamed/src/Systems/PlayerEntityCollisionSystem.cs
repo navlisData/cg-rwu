@@ -54,7 +54,7 @@ public class PlayerEntityCollisionSystem : BaseSystem
             return;
         }
 
-        player.Add(new Collided { CollidedWith = e.ToEntity() });
+        player.Commands.Add(new Collided { CollidedWith = e.ToEntity() });
 
         if (e.Has<Enemy>())
         {
@@ -62,7 +62,7 @@ public class PlayerEntityCollisionSystem : BaseSystem
         }
         else
         {
-            e.Add(new Collided { CollidedWith = player.ToEntity() });
+            e.Commands.Add(new Collided { CollidedWith = player.ToEntity() });
         }
     }
 
@@ -87,10 +87,11 @@ public class PlayerEntityCollisionSystem : BaseSystem
             ref Transform transform = ref enemyHandle.Get<Transform>();
             transform.Scale *= 1.3f;
 
-            enemyHandle.Add(new DoAttack());
-            enemyHandle.Add(new MarkedToDestroy { RemainingLifetime = clip.AnimationDuration() });
-            enemyHandle.Remove<Follows>();
-            enemyHandle.Remove<Velocity>();
+            enemyHandle.Commands
+                .Add(new DoAttack())
+                .Add(new MarkedToDestroy { RemainingLifetime = clip.AnimationDuration() })
+                .Remove<Follows>()
+                .Remove<Velocity>();
         }
 
         nonDirectionalCharacter.ActionIndex = (byte)currentState;

@@ -113,7 +113,7 @@ public static class PrefabFactory
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
-        return world.Create()
+        return world.Commands.Create()
             .Add(new Transform { Position = startPos, Size = new Vector2(2f, 1f), Scale = 2.4f, Rotation = rotation })
             .Add(new AnimatedSprite(0, null, assetStore.Get(GameAssets.Projectile.Fireball), 0, Pivot.Center))
             .Add(velocity)
@@ -143,7 +143,7 @@ public static class PrefabFactory
         Color4 tint = ColorUtils.CreateSlightColorVariation(baseTint, 0.15f, 0.55f,
             1.35f);
 
-        return world.Create()
+        return world.Commands.Create()
             .Add(new UiTransform { Offset = position, Size = new Vector2(16, 16) })
             .Add(new Sprite(assetStore.Get(GameAssets.Crosshair.ParticleCloud), tint))
             .Add(new Lifespan(0.5f))
@@ -159,7 +159,7 @@ public static class PrefabFactory
         StaticSprite frame = assetStore.Get(dropType.GetAsset());
         Transform transform = new() { Position = position, Size = new Vector2(1f, 1f), Scale = 1.5f };
 
-        EntityHandle dropHandle = world.Create()
+        EntityCommands drop = world.Commands.Create()
             .Add(dropType)
             .Add(new PulseAnimation(transform, 1.45f, 1.65f, 0.8f))
             .Add(new CanCollideWithPlayer { Range = 0.5f })
@@ -167,15 +167,15 @@ public static class PrefabFactory
             .Add(transform)
             .Add(new Sprite(frame));
 
-        dropHandle.AddDefaultDropComponent(dropType);
-        return dropHandle.ToEntity();
+        drop.AddDefaultDropComponent(dropType);
+        return drop.ToEntity();
     }
 
     public static Entity CreateExplosion(World world, Vector3 position, AssetRef<AnimationClip> animationClip)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
-        return world.Create()
+        return world.Commands.Create()
             .Add(new Transform { Position = position, Size = new Vector2(1f, 1f), Scale = 5f })
             .Add(new Projectile())
             .Add(new MarkedToDestroy { RemainingLifetime = assetStore.Get(animationClip).AnimationDuration() })

@@ -24,7 +24,7 @@ public sealed class FadeAnimationSystem() : EntitySetSystem<DeltaTime>(new Query
 
         if (!sprite.Tint.HasValue)
         {
-            e.Remove<FadeAnimation>();
+            e.Commands.Remove<FadeAnimation>();
             return;
         }
 
@@ -42,7 +42,7 @@ public sealed class FadeAnimationSystem() : EntitySetSystem<DeltaTime>(new Query
             }
             else
             {
-                e.Remove<FadeAnimation>();
+                e.Commands.Remove<FadeAnimation>();
                 return;
             }
         }

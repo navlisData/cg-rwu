@@ -49,6 +49,6 @@ public sealed class ScoreSyncSystem : BaseSystem
             staticTextTexture = new StaticTextTexture(digitTexture.Texture, Pivot.TopRight);
         }
 
-        world.Remove<ScoreVisualDirty>(player);
+        world.Commands.On(player).Remove<ScoreVisualDirty>();
     }
 }

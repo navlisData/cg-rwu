@@ -4,8 +4,7 @@ namespace Engine.Ecs.Systems;
 /// Executes registered system callbacks in order and only when their state condition matches.
 /// </summary>
 /// <typeparam name="TState">The enum type representing the current execution state.</typeparam>
-/// <typeparam name="TContext">The frame context passed to each system.</typeparam>
-public sealed class SystemScheduler<TState, TContext>
+public sealed class SystemScheduler<TState>
     where TState : struct, Enum
 {
     private static readonly Func<TState, bool> Always = static _ => true;
@@ -16,7 +15,7 @@ public sealed class SystemScheduler<TState, TContext>
     /// </summary>
     /// <param name="run">The system callback to execute.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState, TContext> Add(Action<TContext> run)
+    public SystemScheduler<TState> Add(Action<World> run)
     {
         ArgumentNullException.ThrowIfNull(run);
 
@@ -30,7 +29,7 @@ public sealed class SystemScheduler<TState, TContext>
     /// <param name="run">The system callback to execute.</param>
     /// <param name="canRun">The state predicate that decides whether the callback should run.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState, TContext> Add(Action<TContext> run, Func<TState, bool> canRun)
+    public SystemScheduler<TState> Add(Action<World> run, Func<TState, bool> canRun)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(canRun);
@@ -45,7 +44,7 @@ public sealed class SystemScheduler<TState, TContext>
     /// <param name="run">The system callback to execute.</param>
     /// <param name="requiredState">The state in which the callback is allowed to run.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState, TContext> Add(Action<TContext> run, TState requiredState)
+    public SystemScheduler<TState> Add(Action<World> run, TState requiredState)
     {
         ArgumentNullException.ThrowIfNull(run);
 
@@ -57,20 +56,21 @@ public sealed class SystemScheduler<TState, TContext>
     }
 
     /// <summary>
-    /// Executes all registered systems whose condition matches the current state.
+    /// Executes all registered systems whose condition matches the current state, and applies queued changes after each.
     /// </summary>
     /// <param name="state">The current execution state.</param>
-    /// <param name="context">The frame context.</param>
-    public void Run(TState state, TContext context)
+    /// <param name="world">The world passed to each system.</param>
+    public void Run(TState state, World world)
     {
         foreach (Entry entry in this.entries)
         {
             if (entry.CanRun(state))
             {
-                entry.Run(context);
+                entry.Run(world);
+                world.Commands.Apply();
             }
         }
     }
 
-    private sealed record Entry(Action<TContext> Run, Func<TState, bool> CanRun);
+    private sealed record Entry(Action<World> Run, Func<TState, bool> CanRun);
 }

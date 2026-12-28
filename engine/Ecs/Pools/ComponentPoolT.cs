@@ -37,6 +37,11 @@ internal sealed class ComponentPool<T> : IComponentPool where T : struct
     public int Count { get; private set; }
 
     /// <summary>
+    ///     Values that wait for <see cref="Commands.Apply" />.
+    /// </summary>
+    public Queue<T> Queued { get; } = [];
+
+    /// <summary>
     ///     Read-only view over the dense entity IDs (valid range: [0, <see cref="Count" />)).
     ///     Useful as an anchor for fast iteration.
     /// </summary>

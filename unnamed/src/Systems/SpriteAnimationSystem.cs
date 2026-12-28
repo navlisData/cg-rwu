@@ -43,7 +43,7 @@ public sealed class SpriteAnimationSystem() : EntitySetSystem<DeltaTime>(
         {
             if (!clip.Loop)
             {
-                e.Remove<AnimatedSprite>();
+                e.Commands.Remove<AnimatedSprite>();
                 return;
             }
 
@@ -55,12 +55,14 @@ public sealed class SpriteAnimationSystem() : EntitySetSystem<DeltaTime>(
         }
 
         StaticSprite currentFrame = clip.Frames[animatedSprite.CurrentFrameIndex];
-        if (!e.Has<Sprite>())
+        if (e.Has<Sprite>())
         {
-            e.Add(new Sprite(currentFrame));
+            e.Get<Sprite>().Frame = currentFrame;
         }
-
-        e.Get<Sprite>().Frame = currentFrame;
+        else
+        {
+            e.Commands.Add(new Sprite(currentFrame));
+        }
     }
 
     private static bool HandleAnimationRequest(ref AnimatedSprite animatedSprite)

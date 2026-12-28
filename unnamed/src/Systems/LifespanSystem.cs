@@ -22,7 +22,7 @@ public sealed class LifespanSystem()
         lifespan.Current += dt;
         if (lifespan.Current > lifespan.Max)
         {
-            e.Add<MarkedToDestroy>();
+            e.Commands.Add<MarkedToDestroy>();
         }
     }
 }
