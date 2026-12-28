@@ -40,6 +40,12 @@ With Nix, `nix develop` provides the SDK and the native libraries.
 dotnet run --project unnamed
 ```
 
+## Testing
+
+```sh
+dotnet test
+```
+
 ## Assets in this project
 
 - [Topdown map tileset by Cainos](https://cainos.itch.io/pixel-art-top-down-basic)
