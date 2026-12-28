@@ -7,6 +7,7 @@ layout (location = 3) in float aBlendFactor;
 
 out vec2 texCoord;
 out vec3 shadowPosition;
+out vec3 worldPosition;
 flat out vec4 overrideColor;
 flat out float blendFactor;
 
@@ -16,6 +17,7 @@ uniform mat4 uWorldToShadowMap;
 void main(void)
 {
     texCoord = aTexCoord;
+    worldPosition = aPosition;
     shadowPosition = (uWorldToShadowMap * vec4(aPosition, 1.0)).xyz;
     overrideColor = aOverrideColor;
     blendFactor = aBlendFactor;

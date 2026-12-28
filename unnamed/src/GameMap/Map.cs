@@ -35,6 +35,11 @@ public struct Map
     /// </summary>
     public const float WallHeight = 2 * TileSize;
 
+    /// <summary>
+    ///     Tile images are 32 pixels wide.
+    /// </summary>
+    public const float PixelsPerUnit = 32 / TileSize;
+
     private readonly Dictionary<Vector2i, Entity> chunks = new();
     private readonly List<Vector3> validPositions;
 
@@ -200,7 +205,16 @@ public struct Map
                 (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
                 Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
                 Vector2 position = tile.ToVector2() * TileSize;
-                PlaceTile(sprites, position, ground, overlay, shape);
+
+                // Characters can walk here and are hidden by the wall in front.
+                bool isObstacle = shape == TileShape.Roof && flags.IsWalkable();
+                if (isObstacle)
+                {
+                    Quad floor = Quad.Flat(new Vector3(position), new Vector2(TileSize));
+                    sprites.Add(new PlacedSprite(spriteMapper.GetGround(flags), floor));
+                }
+
+                PlaceTile(sprites, position, ground, overlay, shape, isObstacle);
                 PlaceWallSides(sprites, position, ground, x, y, map);
             }
 
@@ -212,7 +226,7 @@ public struct Map
     ///     Puts the images of a tile where they belong in 3D, so that they show up on screen at the tile's position.
     /// </summary>
     private static void PlaceTile(List<PlacedSprite> sprites, Vector2 position, StaticSprite ground,
-        StaticSprite? overlay, TileShape shape)
+        StaticSprite? overlay, TileShape shape, bool isObstacle)
     {
         Vector2 size = new(TileSize);
         Vector3 corner = new(position);
@@ -222,7 +236,7 @@ public struct Map
             floor = floor.TowardsViewer(WallHeight);
         }
 
-        sprites.Add(new PlacedSprite(ground, floor));
+        sprites.Add(new PlacedSprite(ground, floor, isObstacle));
         if (overlay is null)
         {
             return;
@@ -233,7 +247,7 @@ public struct Map
             TileShape.WallBase => Quad.Standing(corner, size),
             TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
             _ => floor.TowardsViewer(0.01f)
-        }));
+        }, isObstacle));
     }
 
     /// <summary>
@@ -247,8 +261,8 @@ public struct Map
             return;
         }
 
-        // The images of wall ends start two of their 32 pixels further in.
-        const float inset = TileSize * 2f / 32f;
+        // The images of wall ends start two pixels further in.
+        const float inset = 2f / PixelsPerUnit;
         Quad left = new(new Vector3(position.X + inset, position.Y, WallHeight), new Vector3(0f, TileSize, 0f),
             new Vector3(0f, 0f, -WallHeight));
 

@@ -42,6 +42,14 @@ public class SpriteMapper(AssetStore assetStore)
         return (sprite, overlay, shape);
     }
 
+    /// <summary>
+    ///     Returns an image of the ground, without any walls that cover it.
+    /// </summary>
+    internal StaticSprite GetGround(TileFlags tile)
+    {
+        return this.GetSprite(tile.IsPath() ? GameAssets.MapTiles.Pathway : GameAssets.MapTiles.Grass);
+    }
+
     private (StaticSprite, StaticSprite?, TileShape) GetWall(int x, int y, in IntermediateMap map)
     {
         if (!map.IsWallTopCenterOf(x, y) && !map.IsWallBottomCenterOf(x, y))

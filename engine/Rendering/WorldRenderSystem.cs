@@ -16,7 +16,8 @@ namespace engine.Rendering;
 ///     <see cref="SpriteGroup" />s. What covers or shades what only depends on where things are in the world.
 /// </summary>
 /// <remarks>
-///     Requires the resources <see cref="Camera2D" /> and <see cref="AssetStore" />, <see cref="Sun" /> is optional.
+///     Requires the resources <see cref="Camera2D" /> and <see cref="AssetStore" />. <see cref="Sun" /> and
+///     <see cref="SeeThrough" /> are optional.
 /// </remarks>
 public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposable
 {
@@ -45,6 +46,7 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
 
     private readonly SolidItems casters = new();
     private readonly List<BlendedItem> flat = [];
+    private readonly SolidItems obstacles = new();
     private readonly ShadowMap shadowMap = new();
     private readonly SolidItems solid = new();
     private readonly List<BlendedItem> translucent = [];
@@ -69,7 +71,7 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         AssetStore assets = world.GetResource<AssetStore>();
 
         batch.Begin(viewProjection, SolidAlphaCutoff);
-        this.CollectSolid(world, assets, this.solid, static (in Quad quad) => !quad.IsEdgeOn);
+        this.CollectSolid(world, assets, this.solid, this.obstacles, static (in Quad quad) => !quad.IsEdgeOn);
         this.CollectBlended(world, assets);
         this.CollectGauges(world);
 
@@ -81,11 +83,11 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         if (world.TryGetResource(out Sun sun))
         {
             shadows = this.shadowMap;
-            shadows.Begin(sun, camera, this.solid.Highest);
+            shadows.Begin(sun, camera, MathF.Max(this.solid.Highest, this.obstacles.Highest));
             batch.Begin(shadows.ViewProjection, SolidAlphaCutoff);
 
             // Nothing is below the ground, so it can't shade anything.
-            this.CollectSolid(world, assets, this.casters, static (in Quad quad) => quad.Highest > 0f);
+            this.CollectSolid(world, assets, this.casters, this.casters, static (in Quad quad) => quad.Highest > 0f);
             this.casters.Draw(batch);
             batch.Flush();
             ShadowMap.End(camera);
@@ -94,6 +96,8 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         GL.Clear(ClearBufferMask.DepthBufferBit);
         batch.Begin(viewProjection, SolidAlphaCutoff, shadows);
         this.solid.Draw(batch);
+        batch.Begin(viewProjection, SolidAlphaCutoff, shadows, FindCutout(world));
+        this.obstacles.Draw(batch);
         batch.Flush();
 
         // Things that lie on a surface go first, because nothing can be between them and the surface.
@@ -124,7 +128,8 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
         items.Clear();
     }
 
-    private void CollectSolid(World world, in AssetStore assets, SolidItems target, QuadFilter isNeeded)
+    private void CollectSolid(World world, in AssetStore assets, SolidItems target, SolidItems obstacleTarget,
+        QuadFilter isNeeded)
     {
         foreach (Entity e in GroupQuery.AsEnumerator(world))
         {
@@ -134,11 +139,11 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
                 continue;
             }
 
-            foreach ((StaticSprite sprite, Quad quad) in group.Sprites)
+            foreach ((StaticSprite sprite, Quad quad, bool isObstacle) in group.Sprites)
             {
                 if (isNeeded(quad))
                 {
-                    target.Add(assets.GetTextureById(sprite.SpriteSheetId),
+                    (isObstacle ? obstacleTarget : target).Add(assets.GetTextureById(sprite.SpriteSheetId),
                         new Item(sprite.RectPx, quad, Color4.Black, 0f));
                 }
             }
@@ -219,6 +224,25 @@ public sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDisposab
     {
         // Upright quads have the same Y everywhere.
         this.translucent.Add(new BlendedItem(texture, item, (-item.Quad.Origin.Y, id)));
+    }
+
+    private static SpriteBatch.Cutout? FindCutout(World world)
+    {
+        if (!world.TryGetResource(out SeeThrough seeThrough))
+        {
+            return null;
+        }
+
+        Entity target = seeThrough.Target;
+        if (!world.IsAlive(target) || world.Has<Hidden>(target) || !world.Has<Sprite>(target) ||
+            !world.Has<Transform>(target))
+        {
+            return null;
+        }
+
+        Vector3 center = Place(world, target, world.Get<Sprite>(target)).Bounds.Center;
+        return new SpriteBatch.Cutout(world.Get<Transform>(target).Position, new Vector2(center.X, center.Y + center.Z),
+            seeThrough.Radius, seeThrough.PixelsPerUnit);
     }
 
     private static bool IsBlended(in Sprite sprite, Texture2D texture)
