@@ -1,7 +1,7 @@
 using engine.TextureProcessing;
 using engine.TextureProcessing.Text;
 
-using SixLabors.ImageSharp;
+using OpenTK.Mathematics;
 
 namespace unnamed.Texture.DigitTextures;
 
@@ -25,7 +25,7 @@ public readonly struct DigitTextureDatabase
         {
             Texture2D texture = textFactory.CreateTexture(
                 digit.ToString(),
-                Color.White);
+                Color4.White);
 
             generatedTextures[digit] = texture;
 

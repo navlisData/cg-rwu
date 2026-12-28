@@ -19,8 +19,6 @@ using OpenTK.Windowing.Common.Input;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-using SixLabors.ImageSharp;
-
 using unnamed.Components.General;
 using unnamed.Components.Physics;
 using unnamed.Components.Rendering;
@@ -234,7 +232,7 @@ public class Game : GameWindow
         this.CursorState = CursorState.Confined;
         this.Cursor = MouseCursor.Empty;
 
-        PrefabFactory.CreateText(this.world, $"Level: {level}", Color.White,
+        PrefabFactory.CreateText(this.world, $"Level: {level}", Color4.White,
             this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new UiReferenceOffset(10, 32));
 
         PrefabFactory.CreateCrossHairSpawner(this.world,
@@ -349,7 +347,7 @@ public class Game : GameWindow
         {
             case GameState.Lost:
                 {
-                    PrefabFactory.CreateCenteredText(this.world, "You've died\n\nPress Space to restart", Color.Red,
+                    PrefabFactory.CreateCenteredText(this.world, "You've died\n\nPress Space to restart", Color4.Red,
                         this.textFactoryLarge);
                     this.world.GetResource<Level>().Value = 1;
                     this.world.GetResource<PlayerScore>().Value = PlayerScoreConstants.InitialValue;
@@ -359,7 +357,7 @@ public class Game : GameWindow
                 {
                     PrefabFactory.CreateCenteredText(this.world,
                         "You've reached the end of this level.\nPress Space to continue",
-                        Color.Green, this.textFactoryLarge);
+                        Color4.Green, this.textFactoryLarge);
                     this.world.GetResource<Level>().Value += 1;
                     ;
                 }

@@ -5,9 +5,6 @@ using engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
-using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-
 using unnamed.Components.General;
 using unnamed.Components.Map;
 using unnamed.Components.Physics;
@@ -96,7 +93,7 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateText(World world, string text, Color color, StaticTextTextureFactory textFactory,
+    public static Entity CreateText(World world, string text, Color4 color, StaticTextTextureFactory textFactory,
         Pivot textPivot, UiAnchor anchor, Vector2 offset = new(), TextAlignment textAlignment = TextAlignment.Start)
     {
         Texture2D titleTexture = textFactory.CreateTexture(text, color, textAlignment);
@@ -111,7 +108,7 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateCenteredText(World world, string text, Color color, StaticTextTextureFactory textFactory)
+    public static Entity CreateCenteredText(World world, string text, Color4 color, StaticTextTextureFactory textFactory)
     {
         return CreateText(world, text, color, textFactory, Pivot.Center, UiAnchor.Center, new Vector2(),
             TextAlignment.Center);
