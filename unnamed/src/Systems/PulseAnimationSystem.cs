@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -11,23 +10,15 @@ using unnamed.Resources;
 
 namespace unnamed.Systems;
 
-public sealed class PulseAnimationSystem() : EntitySetSystem<DeltaTime>(new QueryBuilder()
-    .With<PulseAnimation>()
-    .With<Sprite>()
-    .With<Transform>()
-    .Build()
-)
+public sealed partial class PulseAnimationSystem : BaseSystem
 {
     /// <summary>
     ///     Applies a sine-based pulse to Transform.Size while keeping Transform.Scale unchanged.
     /// </summary>
-    /// <param name="dt">Delta time in seconds.</param>
-    /// <param name="e">Entity to update.</param>
-    protected override void Update(ref DeltaTime dt, EntityHandle e)
+    [ForEach]
+    [With<Sprite>]
+    private static void Update(ref PulseAnimation pulse, ref Transform transform, [Resource] in DeltaTime dt)
     {
-        ref Transform transform = ref e.Get<Transform>();
-        ref PulseAnimation pulse = ref e.Get<PulseAnimation>();
-
         pulse.TimeSeconds += dt;
 
         float multiplier = ComputeMultiplier(

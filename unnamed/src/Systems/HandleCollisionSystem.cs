@@ -30,36 +30,19 @@ using unnamed.Utils;
 
 namespace unnamed.systems;
 
-public class HandleCollisionSystem : BaseSystem
+public partial class HandleCollisionSystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<Collided>()
-        .Build();
-
     private static readonly Query PlayerQuery = new QueryBuilder()
         .With<Player>()
         .Build();
 
-    public override void Run(World world)
-    {
-        ref DeltaTime dt = ref world.GetResource<DeltaTime>();
-        ref ActionControlHandler<EnemyAction> ach = ref world.GetResource<ActionControlHandler<EnemyAction>>();
-        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
-        ref State<GameState> gameState = ref world.GetState<GameState>();
-
-        foreach (Entity e in Query.AsEnumerator(world))
-        {
-            Update(world, ref dt, ref ach, ref assetStore, ref gameState, world.Handle(e));
-        }
-    }
-
-    private static void Update(World world, ref DeltaTime dt, ref ActionControlHandler<EnemyAction> actionHandler,
-        ref AssetStore assetStore, ref State<GameState> gameState, EntityHandle e)
+    [ForEach]
+    private static void Update(in Collided collided, EntityHandle e, World world, [Resource] in DeltaTime dt,
+        [Resource] in ActionControlHandler<EnemyAction> actionHandler, [Resource] in AssetStore assetStore,
+        [Resource] ref State<GameState> gameState)
     {
         try
         {
-            ref Collided collided = ref e.Get<Collided>();
-
             if (e.Has<Enemy>())
             {
                 Debug.Assert(e.Has<EnemyActionState>());

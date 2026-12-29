@@ -1,7 +1,6 @@
 using engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using OpenTK.Mathematics;
@@ -17,27 +16,19 @@ namespace unnamed.Systems;
 /// <summary>
 ///     Accelerates the player in the held direction and slows them down otherwise.
 /// </summary>
-public sealed class PlayerMoveSystem : BaseSystem
+public sealed partial class PlayerMoveSystem : BaseSystem
 {
     private const float Acceleration = 12f;
     private const float Friction = 8f;
     private const float MaxSpeed = 5f;
 
-    private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    private static void Update(ref Velocity velocity, ref PlayerActionState state,
+        [Resource] in Input<GameAction> input, [Resource] in ActionControlHandler<PlayerAction> actionHandler,
+        [Resource] in DeltaTime dt)
     {
-        if (!PlayerQuery.TrySingle(world, out Entity player))
-        {
-            return;
-        }
-
-        float dt = world.GetResource<DeltaTime>();
-        ref ActionControlHandler<PlayerAction> actionHandler =
-            ref world.GetResource<ActionControlHandler<PlayerAction>>();
-        ref Velocity velocity = ref world.Get<Velocity>(player);
-        ref PlayerActionState state = ref world.Get<PlayerActionState>(player);
-        Vector2 direction = GetDirection(world.GetResource<Input<GameAction>>());
+        Vector2 direction = GetDirection(input);
 
         if (direction != Vector2.Zero)
         {

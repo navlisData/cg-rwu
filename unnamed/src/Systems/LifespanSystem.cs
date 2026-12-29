@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using unnamed.Components.General;
@@ -8,17 +7,11 @@ using unnamed.Resources;
 
 namespace unnamed.systems;
 
-public sealed class LifespanSystem()
-    : EntitySetSystem<DeltaTime>(
-        new QueryBuilder()
-            .With<Lifespan>()
-            .Build()
-    )
+public sealed partial class LifespanSystem : BaseSystem
 {
-    protected override void Update(ref DeltaTime dt, EntityHandle e)
+    [ForEach]
+    private static void Update(ref Lifespan lifespan, EntityHandle e, [Resource] in DeltaTime dt)
     {
-        ref Lifespan lifespan = ref e.Get<Lifespan>();
-
         lifespan.Current += dt;
         if (lifespan.Current > lifespan.Max)
         {

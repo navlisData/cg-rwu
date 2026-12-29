@@ -10,6 +10,8 @@
 
     <ItemGroup>
         <ProjectReference Include="..\engine\engine.csproj"/>
+        <ProjectReference Include="..\engine.codegen\engine.codegen.csproj" OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"/>
     </ItemGroup>
 
     <ItemGroup>

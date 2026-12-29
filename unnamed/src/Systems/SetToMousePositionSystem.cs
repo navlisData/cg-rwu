@@ -1,7 +1,6 @@
 using engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -11,16 +10,12 @@ using unnamed.Enums;
 
 namespace unnamed.systems;
 
-public sealed class SetToMousePositionSystem()
-    : EntitySetSystem<Input<GameAction>>(
-        new QueryBuilder()
-            .With<SetPositionToMouse>()
-            .With<UiTransform>()
-            .Build()
-    )
+public sealed partial class SetToMousePositionSystem : BaseSystem
 {
-    protected override void Update(ref Input<GameAction> input, EntityHandle e)
+    [ForEach]
+    [With<SetPositionToMouse>]
+    private static void Update(ref UiTransform transform, [Resource] in Input<GameAction> input)
     {
-        e.Get<UiTransform>().Offset = input.MousePosition;
+        transform.Offset = input.MousePosition;
     }
 }

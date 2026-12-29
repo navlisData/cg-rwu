@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -10,36 +9,25 @@ using unnamed.Components.Physics;
 
 namespace unnamed.systems;
 
-public sealed class WindSystem : BaseSystem
+public sealed partial class WindSystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<InfluencedByWind>()
-        .WithAny<Transform, UiTransform>()
-        .Build();
+    private const float WindSpeed = 0.1f;
 
-    private Vector2 windDirection = -Vector2.UnitY;
-    private float windSpeed = 0.1f;
+    private static readonly Vector2 WindDirection = -Vector2.UnitY;
 
-    public override void Run(World world)
+    [ForEach]
+    [WithAny<Transform, UiTransform>]
+    private static void Update(in InfluencedByWind wind, EntityHandle e)
     {
-        this.windDirection = this.windDirection;
-        this.windSpeed = this.windSpeed;
+        Vector2 movement = WindDirection * WindSpeed * wind.Drag;
 
-        foreach (Entity e in Query.AsEnumerator(world))
+        if (e.Has<Transform>())
         {
-            EntityHandle handle = world.Handle(e);
-            ref InfluencedByWind wind = ref handle.Get<InfluencedByWind>();
-
-            Vector2 movement = this.windDirection * this.windSpeed * wind.Drag;
-
-            if (handle.Has<Transform>())
-            {
-                handle.Get<Transform>().Position.Xy += movement;
-            }
-            else
-            {
-                handle.Get<UiTransform>().Offset += movement;
-            }
+            e.Get<Transform>().Position.Xy += movement;
+        }
+        else
+        {
+            e.Get<UiTransform>().Offset += movement;
         }
     }
 }

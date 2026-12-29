@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -14,33 +13,23 @@ using unnamed.Texture.DigitTextures;
 
 namespace unnamed.systems;
 
-public sealed class ScoreLayoutSystem : BaseSystem
+public sealed partial class ScoreLayoutSystem : BaseSystem
 {
     private const int RightOffset = 10;
     private const int TopOffset = 10;
     private const int DigitGap = -3;
 
-    private static readonly Query PlayerQuery = new QueryBuilder()
-        .With<ScoreDigits>()
-        .With<ScoreLayoutDirty>()
-        .With<Player>()
-        .Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<ScoreLayoutDirty>]
+    [With<Player>]
+    private static void Update(ref ScoreDigits scoreDigits, Entity player, World world,
+        [Resource] in DigitTextureDatabase digitTextures, [Resource] in PlayerScore score)
     {
-        if (!PlayerQuery.TrySingle(world, out Entity player))
-        {
-            return;
-        }
-
-        ref DigitTextureDatabase digitTextures = ref world.GetResource<DigitTextureDatabase>();
-        ref ScoreDigits scoreDigits = ref world.Get<ScoreDigits>(player);
-
-        int playerScore = Math.Max(0, world.GetResource<PlayerScore>().Value);
+        int playerScore = Math.Max(0, score.Value);
         int requiredDigitCount = CountDigits(playerScore);
 
-        EnsureExactDigitCount(ref scoreDigits, requiredDigitCount, world, ref digitTextures);
-        UpdateDigitValuesAndOffsets(ref scoreDigits, playerScore, requiredDigitCount, world, ref digitTextures);
+        EnsureExactDigitCount(ref scoreDigits, requiredDigitCount, world, in digitTextures);
+        UpdateDigitValuesAndOffsets(ref scoreDigits, playerScore, requiredDigitCount, world, in digitTextures);
 
         world.Commands.On(player).Remove<ScoreLayoutDirty>().Add<ScoreVisualDirty>();
     }
@@ -58,7 +47,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
         int score,
         int digitCount,
         World world,
-        ref DigitTextureDatabase digitTextures)
+        in DigitTextureDatabase digitTextures)
     {
         int divisor = GetHighestDecimalDivisor(digitCount);
 
@@ -72,7 +61,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
                 divisor /= 10;
             }
 
-            Entity digitEntity = ResolveOrCreateDigit(ref scoreDigits, slotIndex, world, ref digitTextures);
+            Entity digitEntity = ResolveOrCreateDigit(ref scoreDigits, slotIndex, world, in digitTextures);
             EntityHandle digitHandle = world.Handle(digitEntity);
 
             DigitTexture digitTexture = digitTextures.GetDigitTexture(digitValue);
@@ -126,7 +115,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
         ref ScoreDigits scoreDigits,
         int slotIndex,
         World world,
-        ref DigitTextureDatabase digitTextures)
+        in DigitTextureDatabase digitTextures)
     {
         Entity digitEntity = scoreDigits.digits[slotIndex];
         if (world.IsAlive(digitEntity))
@@ -157,7 +146,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
         ref ScoreDigits scoreDigits,
         int requiredDigitCount,
         World world,
-        ref DigitTextureDatabase digitTextures)
+        in DigitTextureDatabase digitTextures)
     {
         int currentDigitCount = scoreDigits.digits.Length;
         if (currentDigitCount == requiredDigitCount)

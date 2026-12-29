@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -14,32 +13,16 @@ using unnamed.Utils.Health;
 
 namespace unnamed.systems;
 
-public sealed class HealthHudSyncSystem : BaseSystem
+public sealed partial class HealthHudSyncSystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<EntityStats>()
-        .With<HudHearts>()
-        .With<HealthHudVisualDirty>()
-        .Build();
-
-    public override void Run(World world)
-    {
-        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
-
-        foreach (Entity e in Query.AsEnumerator(world))
-        {
-            Update(world, ref assetStore, world.Handle(e));
-        }
-    }
-
     /// <summary>
     ///     Updates heart sprites for a single entity when the visuals are marked dirty.
     /// </summary>
-    private static void Update(World world, ref AssetStore assetStore, EntityHandle e)
+    [ForEach]
+    [With<HealthHudVisualDirty>]
+    private static void Update(in EntityStats stats, in HudHearts hud, EntityHandle e, World world,
+        [Resource] in AssetStore assetStore)
     {
-        ref EntityStats stats = ref e.Get<EntityStats>();
-        ref HudHearts hud = ref e.Get<HudHearts>();
-
         int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);
 
         if (hud.hearts.Length < requiredSlots)

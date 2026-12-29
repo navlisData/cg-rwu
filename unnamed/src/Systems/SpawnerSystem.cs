@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -13,28 +12,13 @@ using unnamed.Resources;
 
 namespace unnamed.systems;
 
-public sealed class SpawnerSystem : BaseSystem
+public sealed partial class SpawnerSystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<Spawner>()
-        .WithAny<Transform, UiTransform>()
-        .Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [WithAny<Transform, UiTransform>]
+    private static void Update(ref Spawner spawner, EntityHandle e, World world, [Resource] in DeltaTime dt,
+        [Resource] in Map map)
     {
-        ref DeltaTime dt = ref world.GetResource<DeltaTime>();
-        ref Map map = ref world.GetResource<Map>();
-
-        foreach (Entity e in Query.AsEnumerator(world))
-        {
-            Update(world, ref dt, ref map, world.Handle(e));
-        }
-    }
-
-    private static void Update(World world, ref DeltaTime dt, ref Map map, EntityHandle e)
-    {
-        ref Spawner spawner = ref e.Get<Spawner>();
-
         spawner.SpawnTime += dt;
         if (spawner.SpawnTime < spawner.SpawnTimeMax)
         {

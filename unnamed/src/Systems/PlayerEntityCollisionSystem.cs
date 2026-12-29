@@ -20,7 +20,7 @@ using unnamed.Texture;
 
 namespace unnamed.systems;
 
-public class PlayerEntityCollisionSystem : BaseSystem
+public partial class PlayerEntityCollisionSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<CanCollideWithPlayer>()
@@ -28,24 +28,19 @@ public class PlayerEntityCollisionSystem : BaseSystem
         .Without<MarkedToDestroy>()
         .Build();
 
-    private static readonly Query PlayerQuery = new QueryBuilder()
-        .With<Player>().Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    private static void Update(EntityHandle player, World world, [Resource] in AssetStore assetStore,
+        [Resource] in ActionControlHandler<EnemyAction> actionHandler)
     {
-        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
-        ref ActionControlHandler<EnemyAction> ach = ref world.GetResource<ActionControlHandler<EnemyAction>>();
-
-        Entity player = PlayerQuery.Single(world);
-
         foreach (Entity e in Query.AsEnumerator(world))
         {
-            Update(ref ach, ref assetStore, world.Handle(player), world.Handle(e));
+            Collide(in actionHandler, in assetStore, player, world.Handle(e));
         }
     }
 
-    private static void Update(ref ActionControlHandler<EnemyAction> actionHandlerEntityHandle,
-        ref AssetStore assetStore, EntityHandle player, EntityHandle e)
+    private static void Collide(in ActionControlHandler<EnemyAction> actionHandlerEntityHandle,
+        in AssetStore assetStore, EntityHandle player, EntityHandle e)
     {
         Vector3 distance = player.Get<Transform>().Position - e.Get<Transform>().Position;
         float collisionRange = e.Get<CanCollideWithPlayer>().Range;
@@ -58,7 +53,7 @@ public class PlayerEntityCollisionSystem : BaseSystem
 
         if (e.Has<Enemy>())
         {
-            EnemyCollision(e, ref assetStore, ref actionHandlerEntityHandle);
+            EnemyCollision(e, in assetStore, in actionHandlerEntityHandle);
         }
         else
         {
@@ -66,8 +61,8 @@ public class PlayerEntityCollisionSystem : BaseSystem
         }
     }
 
-    private static void EnemyCollision(EntityHandle enemyHandle, ref AssetStore assetStore,
-        ref ActionControlHandler<EnemyAction> actionHandler)
+    private static void EnemyCollision(EntityHandle enemyHandle, in AssetStore assetStore,
+        in ActionControlHandler<EnemyAction> actionHandler)
     {
         ref EnemyActionState enemyState = ref enemyHandle.Get<EnemyActionState>();
         ref NonDirectionalCharacter nonDirectionalCharacter = ref enemyHandle.Get<NonDirectionalCharacter>();

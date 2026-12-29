@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -13,24 +12,14 @@ using unnamed.Texture.DigitTextures;
 
 namespace unnamed.systems;
 
-public sealed class ScoreSyncSystem : BaseSystem
+public sealed partial class ScoreSyncSystem : BaseSystem
 {
-    private static readonly Query PlayerQuery = new QueryBuilder()
-        .With<ScoreDigits>()
-        .With<Player>()
-        .With<ScoreVisualDirty>()
-        .Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    [With<ScoreVisualDirty>]
+    private static void Update(in ScoreDigits scoreDigits, Entity player, World world,
+        [Resource] in DigitTextureDatabase digitTextures)
     {
-        if (!PlayerQuery.TrySingle(world, out Entity player))
-        {
-            return;
-        }
-
-        ref DigitTextureDatabase digitTextures = ref world.GetResource<DigitTextureDatabase>();
-        ref ScoreDigits scoreDigits = ref world.Get<ScoreDigits>(player);
-
         foreach (Entity digitEntity in scoreDigits.digits)
         {
             if (!world.IsAlive(digitEntity))
