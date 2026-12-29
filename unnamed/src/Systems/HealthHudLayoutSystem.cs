@@ -1,7 +1,7 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
@@ -17,92 +17,35 @@ namespace unnamed.systems;
 
 public sealed partial class HealthHudLayoutSystem : BaseSystem
 {
+    private const int Gap = 8;
+    private const int Margin = 10;
+
     [ForEach]
     [With<Player>]
     [With<HealthHudLayoutDirty>]
-    private static void Update(in EntityStats stats, EntityHandle e, World world)
+    private static void Update(in EntityStats stats, ref HudHearts hud, EntityHandle e, WorldView world,
+        [Resource] in AssetStore assetStore)
     {
-        e.Ensure(new HudHearts { hearts = [] });
+        int requiredSlots = Math.Max(0, HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits));
 
-        ref HudHearts hud = ref e.Get<HudHearts>();
+        for (int i = hud.hearts.Length - 1; i >= requiredSlots; i--)
+        {
+            world.Commands.On(hud.hearts[i]).Destroy();
+        }
 
-        int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);
+        Array.Resize(ref hud.hearts, requiredSlots);
 
-        EnsureExactSlotCount(ref hud, requiredSlots, world);
-
-        const int gap = 8;
-        const int offset = 10;
+        StaticSprite emptyHeart = assetStore.Get(HeartStatus.Empty.GetAsset());
         for (int i = 0; i < requiredSlots; i++)
         {
-            Entity heart = ResolveOrCreateHeart(ref hud, i, world);
-            EntityHandle heartHandle = world.Handle(heart);
-
-            ref UiTransform transform = ref heartHandle.Get<UiTransform>();
-
-            float x = offset + (i * (transform.Size.X + gap));
-            float y = offset;
-
-            transform.Offset = new Vector2(x, y);
+            // Hearts never move, so only new slots need one.
+            if (!world.IsAlive(hud.hearts[i]))
+            {
+                Vector2 offset = new(Margin + (i * (emptyHeart.RectPx.Width + Gap)), Margin);
+                hud.hearts[i] = PrefabFactory.CreateHealthIndicator(world, emptyHeart, offset);
+            }
         }
 
         e.Commands.Remove<HealthHudLayoutDirty>().Add<HealthHudVisualDirty>();
-    }
-
-    /// <summary>
-    ///     Ensures <paramref name="hud" /> has exactly <paramref name="requiredSlots" /> references.
-    ///     Grows by creating new heart entities initialized as Empty, shrinks by destroying trailing entities.
-    /// </summary>
-    /// <param name="hud">HUD binding component.</param>
-    /// <param name="requiredSlots">Exact required slot count.</param>
-    /// <param name="world">World</param>
-    private static void EnsureExactSlotCount(ref HudHearts hud, int requiredSlots, World world)
-    {
-        requiredSlots = Math.Max(0, requiredSlots);
-
-        int current = hud.hearts.Length;
-        if (current == requiredSlots)
-        {
-            return;
-        }
-
-        // Shrink
-        if (current > requiredSlots)
-        {
-            for (int i = current - 1; i >= requiredSlots; i--)
-            {
-                world.DestroyEntity(hud.hearts[i]);
-            }
-
-            Array.Resize(ref hud.hearts, requiredSlots);
-            return;
-        }
-
-        // Grow
-        Array.Resize(ref hud.hearts, requiredSlots);
-        for (int i = current; i < requiredSlots; i++)
-        {
-            hud.hearts[i] = PrefabFactory.CreateHealthIndicator(world, HeartStatus.Empty);
-        }
-    }
-
-    /// <summary>
-    ///     Resolves a heart entity for the given slot, creating it if missing or unbound.
-    /// </summary>
-    /// <param name="hud">HUD binding component.</param>
-    /// <param name="slotIndex">Slot index to resolve or create.</param>
-    /// <param name="world">World</param>
-    /// <returns>the resolved/created heart entity.</returns>
-    private static Entity ResolveOrCreateHeart(ref HudHearts hud, int slotIndex, World world)
-    {
-        Entity heartEntity = hud.hearts[slotIndex];
-        if (world.IsAlive(heartEntity))
-        {
-            return heartEntity;
-        }
-
-        Entity heart = PrefabFactory.CreateHealthIndicator(world, HeartStatus.Empty);
-        hud.hearts[slotIndex] = heart;
-
-        return heart;
     }
 }

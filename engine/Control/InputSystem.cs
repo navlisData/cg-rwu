@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Systems;
 
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
@@ -12,7 +11,7 @@ namespace engine.Control;
 ///     use them.
 /// </summary>
 /// <typeparam name="TAction">Enum of everything the player can do.</typeparam>
-public sealed class InputSystem<TAction> : BaseSystem
+public sealed class InputSystem<TAction>
     where TAction : struct, Enum
 {
     private readonly Dictionary<MouseButton, TAction> buttons;
@@ -48,7 +47,7 @@ public sealed class InputSystem<TAction> : BaseSystem
         };
     }
 
-    public override void Run(World world)
+    public void Run(World world)
     {
         this.held.Clear();
         foreach ((Keys key, TAction action) in this.keys)

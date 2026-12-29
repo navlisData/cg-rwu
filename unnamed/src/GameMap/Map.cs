@@ -116,7 +116,7 @@ public struct Map
     /// <summary>
     ///     Retrieves the tile at a world position.
     /// </summary>
-    public readonly Tile? GetTileAt(World world, Vector2 position)
+    public readonly Tile? GetTileAt(WorldView world, Vector2 position)
     {
         (Vector2i chunkPos, Vector2i tilePos) = ToChunkAndTile(position);
 
@@ -135,7 +135,7 @@ public struct Map
     ///         Returns <c>true</c> for tiles that are empty or outside the current map
     ///     </remarks>
     /// </summary>
-    public readonly bool IsWallAt(World world, Vector2 position)
+    public readonly bool IsWallAt(WorldView world, Vector2 position)
     {
         Tile? tile = this.GetTileAt(world, position);
 
@@ -145,7 +145,7 @@ public struct Map
     /// <summary>
     ///     Returns <c>true</c> if the tile at the position is a path else <c>false</c>.
     /// </summary>
-    public readonly bool IsPathAt(World world, Vector2 position)
+    public readonly bool IsPathAt(WorldView world, Vector2 position)
     {
         Tile? tile = this.GetTileAt(world, position);
 

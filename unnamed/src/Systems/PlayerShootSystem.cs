@@ -28,7 +28,7 @@ public sealed partial class PlayerShootSystem : BaseSystem
 
     [ForEach]
     [With<Player>]
-    private static void Update(ref EntityStats stats, ref PlayerActionState state, in Transform transform, World world,
+    private static void Update(ref EntityStats stats, ref PlayerActionState state, in Transform transform, WorldView world,
         [Resource] in Input<GameAction> input, [Resource] in Events<GameAction> actions,
         [Resource] in ActionControlHandler<PlayerAction> actionHandler, [Resource] in AssetStore assetStore,
         [Resource] in Camera2D camera, [Resource] in DeltaTime dt)

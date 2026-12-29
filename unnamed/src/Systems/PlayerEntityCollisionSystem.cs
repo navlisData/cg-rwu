@@ -30,7 +30,7 @@ public partial class PlayerEntityCollisionSystem : BaseSystem
 
     [ForEach]
     [With<Player>]
-    private static void Update(EntityHandle player, World world, [Resource] in AssetStore assetStore,
+    private static void Update(EntityHandle player, WorldView world, [Resource] in AssetStore assetStore,
         [Resource] in ActionControlHandler<EnemyAction> actionHandler)
     {
         foreach (Entity e in Query.AsEnumerator(world))

@@ -20,7 +20,7 @@ public sealed class SystemScheduler<TState>
     /// </summary>
     /// <param name="run">The system callback to execute.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState> Add(Action<World> run)
+    public SystemScheduler<TState> Add(Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(run);
 
@@ -34,7 +34,7 @@ public sealed class SystemScheduler<TState>
     /// <param name="run">The system callback to execute.</param>
     /// <param name="canRun">The state predicate that decides whether the callback should run.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState> Add(Action<World> run, Func<TState, bool> canRun)
+    public SystemScheduler<TState> Add(Action<WorldView> run, Func<TState, bool> canRun)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(canRun);
@@ -49,7 +49,7 @@ public sealed class SystemScheduler<TState>
     /// <param name="run">The system callback to execute.</param>
     /// <param name="requiredState">The state in which the callback is allowed to run.</param>
     /// <returns>The current scheduler instance.</returns>
-    public SystemScheduler<TState> Add(Action<World> run, TState requiredState)
+    public SystemScheduler<TState> Add(Action<WorldView> run, TState requiredState)
     {
         ArgumentNullException.ThrowIfNull(run);
 
@@ -117,7 +117,7 @@ public sealed class SystemScheduler<TState>
         }
     }
 
-    private sealed record Entry(Action<World> Run, Func<TState, bool> CanRun);
+    private sealed record Entry(Action<WorldView> Run, Func<TState, bool> CanRun);
 
     private sealed record Hook(TState State, Action<World> Run);
 }

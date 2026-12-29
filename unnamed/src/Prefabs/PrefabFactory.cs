@@ -44,15 +44,13 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateHealthIndicator(World world, HeartStatus heartStatus)
+    public static Entity CreateHealthIndicator(WorldView world, StaticSprite frame, Vector2 offset)
     {
-        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
-        StaticSprite frame = assetStore.Get(heartStatus.GetAsset());
-
-        return world.Create()
+        return world.Commands.Create()
             .Add(new UiTransform
             {
                 Anchor = UiAnchor.TopLeft,
+                Offset = offset,
                 Size = new Vector2(frame.RectPx.Width, frame.RectPx.Height),
                 ScaleMode = UiScaleMode.Uniform
             })
@@ -60,12 +58,12 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateDigit(World world, Texture2D texture, int digitValue)
+    public static Entity CreateDigit(WorldView world, Texture2D texture, int digitValue, Vector2 offset)
     {
-        return world.Create()
+        return world.Commands.Create()
             .Add(new UiTransform
             {
-                Anchor = UiAnchor.TopRight, Size = texture.Size, ScaleMode = UiScaleMode.Uniform
+                Anchor = UiAnchor.TopRight, Offset = offset, Size = texture.Size, ScaleMode = UiScaleMode.Uniform
             })
             .Add(new ScoreDigit(digitValue))
             .Add(new StaticTextTexture(texture, Pivot.TopRight))
@@ -109,7 +107,7 @@ public static class PrefabFactory
             TextAlignment.Center);
     }
 
-    public static Entity CreateBullet(World world, Vector3 startPos, Velocity velocity, float rotation)
+    public static Entity CreateBullet(WorldView world, Vector3 startPos, Velocity velocity, float rotation)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
@@ -127,7 +125,7 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateCrossHairSpawner(World world, Func<World, Vector2, Entity> spawnCrosshair)
+    public static Entity CreateCrossHairSpawner(World world, Func<WorldView, Vector2, Entity> spawnCrosshair)
     {
         return world.Create()
             .Add(new SetPositionToMouse())
@@ -136,7 +134,7 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateCrossHair(World world, Vector2 position)
+    public static Entity CreateCrossHair(WorldView world, Vector2 position)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
         Color4 baseTint = new(0.95f, 0.61f, 0.07f, 0.25f);
@@ -152,7 +150,7 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateDrop(World world, DropType dropType, Vector3 position,
+    public static Entity CreateDrop(WorldView world, DropType dropType, Vector3 position,
         Entity player)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
@@ -171,7 +169,7 @@ public static class PrefabFactory
         return drop.ToEntity();
     }
 
-    public static Entity CreateExplosion(World world, Vector3 position, AssetRef<AnimationClip> animationClip)
+    public static Entity CreateExplosion(WorldView world, Vector3 position, AssetRef<AnimationClip> animationClip)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 

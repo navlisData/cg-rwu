@@ -26,7 +26,7 @@ internal sealed class UiRenderSystem(SpriteBatch batch) : BaseSystem
 
     private readonly List<Entity> elements = [];
 
-    public override void Run(World world)
+    public override void Run(WorldView world)
     {
         Vector2 viewport = world.GetResource<Camera2D>().Viewport;
         Vector2 stretch = world.GetResource<RenderSettings>().UiReferenceResolution is { } reference

@@ -18,7 +18,7 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
     [ForEach]
     [With<Player>]
     [With<ScoreDigits>]
-    private static void Update(Entity player, World world, [Resource] in Level level, [Resource] in DeltaTime dt,
+    private static void Update(Entity player, WorldView world, [Resource] in Level level, [Resource] in DeltaTime dt,
         [Resource] ref PlayerScoreDecayTimer decayTimer)
     {
         float tickIntervalSeconds = CalculateDecayTickIntervalSeconds(level);

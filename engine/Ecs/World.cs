@@ -32,7 +32,7 @@ public sealed class World
     }
 
     /// <summary>
-    ///     Queued changes. Systems should use them instead of changing entities directly.
+    ///     Queued changes, for everything that runs inside a system.
     /// </summary>
     public Commands Commands { get; }
 
@@ -81,13 +81,11 @@ public sealed class World
     }
 
     /// <summary>
-    ///     Creates a new entity and returns a convenience handle bound to this world.
+    ///     Creates a new entity and returns a builder to add its components.
     /// </summary>
-    /// <returns>A handle that can be used to add/remove/get components fluently.</returns>
-    public EntityHandle Create()
+    public EntityBuilder Create()
     {
-        Entity entity = this.CreateEntity();
-        return new EntityHandle(this, entity);
+        return new EntityBuilder(this, this.CreateEntity());
     }
 
     /// <summary>
