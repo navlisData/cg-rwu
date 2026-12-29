@@ -13,6 +13,9 @@ public enum TileShape
     /// Upper half of a wall that faces the viewer.
     WallUpper,
 
+    /// Front of a bridge. Covers half of the walls next to it.
+    Arch,
+
     /// Top of a wall.
     Roof
 }

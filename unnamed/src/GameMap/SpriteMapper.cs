@@ -50,6 +50,11 @@ public sealed class SpriteMapper(AssetStore assetStore)
         return this.GetSprite(tile.IsPath() ? GameAssets.MapTiles.Pathway : GameAssets.MapTiles.Grass);
     }
 
+    internal StaticSprite GetArch()
+    {
+        return this.GetSprite(GameAssets.Structures.Arch);
+    }
+
     internal StaticSprite GetStairs()
     {
         return this.GetSprite(GameAssets.Structures.Stairs);

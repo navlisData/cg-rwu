@@ -138,8 +138,9 @@ public struct Map
     public readonly bool TryStepTo(WorldView world, Vector3 position, out float height)
     {
         TileFlags flags = this.GetTileAt(world, position.Xy)?.Flags ?? TileFlags.None;
-        height = SurfaceHeight(flags, position.Y);
-        return (flags.IsWalkable() || flags.HasRoof()) && MathF.Abs(height - position.Z) <= MaxStepHeight;
+        height = SurfaceHeight(flags, position);
+        bool isSolid = !flags.IsWalkable() && !flags.IsBridge() && !flags.HasRoof();
+        return !isSolid && MathF.Abs(height - position.Z) <= MaxStepHeight;
     }
 
     /// <summary>
@@ -148,7 +149,7 @@ public struct Map
     public readonly bool CanFlyThrough(WorldView world, Vector3 position)
     {
         Tile? tile = this.GetTileAt(world, position.Xy);
-        return tile.HasValue && position.Z >= SurfaceHeight(tile.Value.Flags, position.Y);
+        return tile.HasValue && position.Z >= SurfaceHeight(tile.Value.Flags, position);
     }
 
     /// <summary>
@@ -177,15 +178,16 @@ public struct Map
         return !tile.HasValue || tile.Value.Flags.IsPath();
     }
 
-    private static float SurfaceHeight(TileFlags flags, float y)
+    private static float SurfaceHeight(TileFlags flags, Vector3 position)
     {
         if (flags.IsStairs())
         {
-            float row = y / TileSize;
+            float row = position.Y / TileSize;
             return (row - MathF.Floor(row)) * WallHeight;
         }
 
-        return flags.IsWalkable() ? 0f : WallHeight;
+        bool isInPassage = flags.IsBridge() && (FloorAt(position.Z) == 0 || !flags.HasRoof());
+        return flags.IsWalkable() || isInPassage ? 0f : WallHeight;
     }
 
     private static (Vector2i Chunk, Vector2i Tile) ToChunkAndTile(Vector2 position)
@@ -245,11 +247,19 @@ public struct Map
                 Vector2 position = tile.ToVector2() * TileSize;
 
                 // Characters can walk here and are hidden by the wall in front.
-                bool isObstacle = shape == TileShape.Roof && flags.IsWalkable();
+                bool isObstacle = shape == TileShape.Roof && map.IsWalkable(x, y, 0);
                 if (isObstacle)
                 {
                     Quad floor = Quad.Flat(new Vector3(position), new Vector2(TileSize));
                     sprites.Add(new PlacedSprite(spriteMapper.GetGround(flags), floor));
+                }
+
+                if (flags.IsBridge() && shape != TileShape.Roof)
+                {
+                    ground = spriteMapper.GetGround(flags);
+                    overlay = shape == TileShape.WallBase ? spriteMapper.GetArch() : null;
+                    shape = TileShape.Arch;
+                    isObstacle = true;
                 }
 
                 PlaceTile(sprites, position, ground, overlay, shape, isObstacle);
@@ -289,6 +299,8 @@ public struct Map
         sprites.Add(new PlacedSprite(overlay, shape switch
         {
             TileShape.WallBase => Quad.Standing(corner, size),
+            TileShape.Arch => Quad.Standing(corner - new Vector3(TileSize / 2f, 0f, 0f), 2f * size)
+                .TowardsViewer(0.01f),
             TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
             _ => floor.TowardsViewer(0.01f)
         }, isObstacle));

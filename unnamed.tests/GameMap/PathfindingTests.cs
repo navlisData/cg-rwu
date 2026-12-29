@@ -88,6 +88,25 @@ public sealed class PathfindingTests
     }
 
     [Fact]
+    public void WalksOverAndUnderBridges()
+    {
+        PathsToHere paths = Paths(
+            "...",
+            "#B#",
+            "#B#",
+            "...");
+        Vector3 up = new(0f, 0f, Map.WallHeight);
+
+        paths.MoveTo(Center(1, 3));
+        Assert.Equal(Center(1, 3), paths.NextPoint(Center(1, 0), HalfWidth));
+        Assert.Equal(float.PositiveInfinity, paths.DistanceFrom(Center(1, 1) + up));
+
+        paths.MoveTo(Center(2, 1) + up);
+        Assert.Equal(Center(2, 1) + up, paths.NextPoint(Center(0, 1) + up, HalfWidth));
+        Assert.Equal(float.PositiveInfinity, paths.DistanceFrom(Center(1, 1)));
+    }
+
+    [Fact]
     public void HasNoWayBetweenSeparateAreas()
     {
         PathsToHere paths = Paths(
@@ -119,7 +138,7 @@ public sealed class PathfindingTests
     }
 
     /// <summary>
-    ///     The last row is the bottom of the map, <c>#</c> is a wall and <c>S</c> are stairs.
+    ///     The last row is the bottom of the map, <c>#</c> is a wall, <c>S</c> are stairs and <c>B</c> is a bridge.
     /// </summary>
     private static NavigationGraph Graph(params string[] rows)
     {
@@ -131,6 +150,7 @@ public sealed class PathfindingTests
             {
                 '#' => TileFlags.None,
                 'S' => TileFlags.Walkable | TileFlags.Stairs,
+                'B' => TileFlags.Bridge,
                 _ => TileFlags.Walkable
             };
         }

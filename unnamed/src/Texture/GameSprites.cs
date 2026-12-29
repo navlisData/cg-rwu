@@ -185,6 +185,8 @@ public static class GameSprites
 
         assetStore.Register(GameAssets.Structures.Stairs,
             SpriteSlicer.FromRect(structureSpriteSheet, new Rectangle(32, 32, 64, 96), Pivot.BottomLeft));
+        assetStore.Register(GameAssets.Structures.Arch,
+            SpriteSlicer.FromRect(structureSpriteSheet, new Rectangle(416, 128, 64, 64), Pivot.BottomLeft));
     }
 
     private static void InitWallTiles(AssetStore assetStore)

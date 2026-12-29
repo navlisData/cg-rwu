@@ -146,6 +146,9 @@ public static class GameAssets
 
         public static readonly AssetRef<StaticSprite> Stairs =
             AssetRef<StaticSprite>.FromPath(Prefix + "Stairs");
+
+        public static readonly AssetRef<StaticSprite> Arch =
+            AssetRef<StaticSprite>.FromPath(Prefix + "Arch");
     }
 
     public static class WallTiles

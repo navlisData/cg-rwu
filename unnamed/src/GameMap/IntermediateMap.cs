@@ -56,7 +56,13 @@ public readonly struct IntermediateMap(TileFlags[,] map)
     public bool IsWalkable(int x, int y, int floor)
     {
         bool isInside = x >= 0 && x < this.Width && y >= 0 && y < this.Height;
-        return isInside && (floor == 0 ? this.map[x, y].IsWalkable() : this.IsBelowRoof(x, y));
+        if (!isInside)
+        {
+            return false;
+        }
+
+        TileFlags tile = this.map[x, y];
+        return floor == 0 ? tile.IsWalkable() || tile.IsBridge() : this.IsBelowRoof(x, y);
     }
 
     /// <summary>
