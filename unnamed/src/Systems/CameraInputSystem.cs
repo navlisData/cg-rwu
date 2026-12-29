@@ -25,8 +25,10 @@ public sealed class CameraInputSystem : BaseSystem
 
 #if DEBUG
         this.Rotate(ref camera, input);
+#endif
     }
 
+#if DEBUG
     private void Rotate(ref Camera2D camera, Input<GameAction> input)
     {
         bool cwDown = input.IsHeld(GameAction.RotateCameraCw);
