@@ -1,56 +1,36 @@
 namespace engine.Ecs.State;
 
 /// <summary>
-///     Enum wrapper which keeps track of state changes and allows mutable access
+///     The current state of the game and the one requested for the next frame.
 /// </summary>
 /// <param name="initial">Starting state</param>
 /// <typeparam name="TEnum">Underlying enum</typeparam>
-public struct State<TEnum>(TEnum initial) : IState<TEnum> where TEnum : Enum
+public struct State<TEnum>(TEnum initial) where TEnum : Enum
 {
     private TEnum next = initial;
     private TEnum current = initial;
 
     /// <summary>
-    ///     Queue a state change that will be executed after all systems
-    ///     Might be overwritten by a later system
+    ///     Requests a state change. The scheduler makes it after all systems have run. If there are several requests,
+    ///     the last one counts.
     /// </summary>
-    /// <param name="nextState"></param>
     public void QueueChange(TEnum nextState)
     {
         this.next = nextState;
     }
 
-    /// <summary>
-    ///     Returns the current state
-    /// </summary>
-    /// <returns></returns>
-    public TEnum Current()
+    public readonly TEnum Current()
     {
         return this.current;
     }
 
     /// <summary>
-    ///     Check if a state change is queued
+    ///     Makes the requested change. Returns <c>false</c> if there is none.
     /// </summary>
-    /// <param name="currentState"></param>
-    /// <param name="nextState"></param>
-    /// <returns></returns>
-    public bool HasChanged(out TEnum currentState, out TEnum nextState)
+    internal bool TryChange(out TEnum previous)
     {
-        currentState = this.current;
-        nextState = this.next;
-
-        return !this.next.Equals(this.current);
-    }
-
-    /// <summary>
-    ///     Resolves the queued state change
-    ///     USING IN A NORMAL SYSTEM MIGHT BRAKE STATE BEHAVIOR
-    ///     I originally wanted to enforce this but passing
-    ///     by ref somewhat breaks runtime polymorphism
-    /// </summary>
-    public void DoChange()
-    {
+        previous = this.current;
         this.current = this.next;
+        return !EqualityComparer<TEnum>.Default.Equals(previous, this.current);
     }
 }

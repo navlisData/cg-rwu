@@ -10,6 +10,11 @@ public class CommandsTests
 {
     private readonly World world = new();
 
+    public CommandsTests()
+    {
+        this.world.AddState(DayOfWeek.Monday);
+    }
+
     [Fact]
     public void ChangesAreAppliedLaterAndInOrder()
     {
@@ -100,8 +105,8 @@ public class CommandsTests
         SystemScheduler<DayOfWeek> working = new SystemScheduler<DayOfWeek>()
             .Add(w => w.Commands.On(second).Add(new A(2)));
 
-        Assert.Throws<InvalidOperationException>(() => failing.Run(DayOfWeek.Monday, this.world));
-        working.Run(DayOfWeek.Monday, this.world);
+        Assert.Throws<InvalidOperationException>(() => failing.Run(this.world));
+        working.Run(this.world);
 
         Assert.Equal((1, 2), (this.world.Get<A>(first).Value, this.world.Get<A>(second).Value));
     }
@@ -119,7 +124,7 @@ public class CommandsTests
                 counts.Add(QueryTests.Run(w, query).Count);
             })
             .Add(w => counts.Add(QueryTests.Run(w, query).Count))
-            .Run(DayOfWeek.Monday, this.world);
+            .Run(this.world);
 
         Assert.Equal([0, 1], counts);
     }
