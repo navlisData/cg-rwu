@@ -69,6 +69,25 @@ public sealed class PathfindingTests
     }
 
     [Fact]
+    public void WalksUpTheStairs()
+    {
+        PathsToHere paths = Paths(
+            "....",
+            "####",
+            "####",
+            ".SS.",
+            "....");
+        Vector3 roof = Center(0, 2) + new Vector3(0f, 0f, Map.WallHeight);
+        Vector3 stairs = Center(1, 1) + new Vector3(0f, 0f, Map.WallHeight / 2f);
+        paths.MoveTo(roof);
+
+        // The stairs can't be entered from the side.
+        Assert.Equal(Center(0, 0), paths.NextPoint(Center(0, 1), HalfWidth));
+        Assert.Equal(stairs, paths.NextPoint(Center(1, 0), HalfWidth));
+        Assert.Equal(roof + new Vector3(Map.TileSize, 0f, 0f), paths.NextPoint(stairs, HalfWidth));
+    }
+
+    [Fact]
     public void HasNoWayBetweenSeparateAreas()
     {
         PathsToHere paths = Paths(
@@ -100,7 +119,7 @@ public sealed class PathfindingTests
     }
 
     /// <summary>
-    ///     The last row is the bottom of the map, and <c>#</c> is a wall.
+    ///     The last row is the bottom of the map, <c>#</c> is a wall and <c>S</c> are stairs.
     /// </summary>
     private static NavigationGraph Graph(params string[] rows)
     {
@@ -108,7 +127,12 @@ public sealed class PathfindingTests
         for (int y = 0; y < rows.Length; y += 1)
         for (int x = 0; x < rows[0].Length; x += 1)
         {
-            map[x, y] = rows[rows.Length - 1 - y][x] == '#' ? TileFlags.None : TileFlags.Walkable;
+            map[x, y] = rows[rows.Length - 1 - y][x] switch
+            {
+                '#' => TileFlags.None,
+                'S' => TileFlags.Walkable | TileFlags.Stairs,
+                _ => TileFlags.Walkable
+            };
         }
 
         return new NavigationGraph(map, Vector2i.Zero);

@@ -18,6 +18,7 @@ public static class GameSprites
         InitExplosionSprites(assetStore);
         InitMapTiles(assetStore);
         InitWallTiles(assetStore);
+        InitStructures(assetStore);
         InitCrosshair(assetStore);
         InitCrosshair2(assetStore);
         InitPlayerHearts(assetStore);
@@ -175,6 +176,15 @@ public static class GameSprites
         TextureGrid grassTextureGrid = new(32, 32, Rows: 4, Columns: 4);
         SpriteSet grassTiles = SpriteSlicer.FromGrid(pivot, mapTileSpriteSheet, grassTextureGrid);
         assetStore.Register(GameAssets.MapTiles.Grass, grassTiles);
+    }
+
+    private static void InitStructures(AssetStore assetStore)
+    {
+        SpriteSheet structureSpriteSheet =
+            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "structures.png"));
+
+        assetStore.Register(GameAssets.Structures.Stairs,
+            SpriteSlicer.FromRect(structureSpriteSheet, new Rectangle(32, 32, 64, 96), Pivot.BottomLeft));
     }
 
     private static void InitWallTiles(AssetStore assetStore)

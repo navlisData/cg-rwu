@@ -8,7 +8,10 @@ public enum TileFlags
     Path = 1 << 1,
 
     /// Characters can stand on top of this wall.
-    Roof = 1 << 2
+    Roof = 1 << 2,
+
+    /// Leads up to the wall behind this tile. Stairs are two tiles wide.
+    Stairs = 1 << 3
 }
 
 public static class TileFlagsExtension
@@ -21,6 +24,11 @@ public static class TileFlagsExtension
     public static bool IsPath(this TileFlags tile)
     {
         return (tile & TileFlags.Path) == TileFlags.Path;
+    }
+
+    public static bool IsStairs(this TileFlags tile)
+    {
+        return (tile & TileFlags.Stairs) == TileFlags.Stairs;
     }
 
     public static bool HasRoof(this TileFlags tile)

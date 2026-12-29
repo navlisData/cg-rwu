@@ -50,6 +50,11 @@ public sealed class SpriteMapper(AssetStore assetStore)
         return this.GetSprite(tile.IsPath() ? GameAssets.MapTiles.Pathway : GameAssets.MapTiles.Grass);
     }
 
+    internal StaticSprite GetStairs()
+    {
+        return this.GetSprite(GameAssets.Structures.Stairs);
+    }
+
     private (StaticSprite, StaticSprite?, TileShape) GetWall(int x, int y, in IntermediateMap map)
     {
         if (!map.IsWallTopCenterOf(x, y) && !map.IsWallBottomCenterOf(x, y))

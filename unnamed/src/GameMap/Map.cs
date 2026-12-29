@@ -45,6 +45,11 @@ public struct Map
     /// </summary>
     public const int FloorCount = 2;
 
+    /// <summary>
+    ///     Characters climb the stairs step by step, but can't enter them from the side.
+    /// </summary>
+    private const float MaxStepHeight = 1f;
+
     private readonly Dictionary<Vector2i, Entity> chunks = [];
     private readonly List<Vector3> validPositions;
 
@@ -124,21 +129,34 @@ public struct Map
     }
 
     /// <summary>
-    ///     Returns <c>true</c> if a character can stand at the position.
+    ///     Finds the height a character has after a small step to the position.
     /// </summary>
-    public readonly bool CanStandAt(WorldView world, Vector3 position)
+    /// <param name="world">The world that contains the map's chunks.</param>
+    /// <param name="position">Where the character wants to go, at its current height.</param>
+    /// <param name="height">The height of the ground, roof or stairs at the position.</param>
+    /// <returns><c>false</c> if nobody can stand there, or if it is too far up or down.</returns>
+    public readonly bool TryStepTo(WorldView world, Vector3 position, out float height)
     {
         TileFlags flags = this.GetTileAt(world, position.Xy)?.Flags ?? TileFlags.None;
-        return FloorAt(position.Z) == 0 ? flags.IsWalkable() : flags.HasRoof();
+        height = SurfaceHeight(flags, position.Y);
+        return (flags.IsWalkable() || flags.HasRoof()) && MathF.Abs(height - position.Z) <= MaxStepHeight;
     }
 
     /// <summary>
-    ///     Returns <c>true</c> if something can fly through the position. Nothing is in the way above the walls.
+    ///     Returns <c>true</c> if something can fly through the position.
     /// </summary>
     public readonly bool CanFlyThrough(WorldView world, Vector3 position)
     {
         Tile? tile = this.GetTileAt(world, position.Xy);
-        return tile.HasValue && (FloorAt(position.Z) > 0 || tile.Value.Flags.IsWalkable());
+        return tile.HasValue && position.Z >= SurfaceHeight(tile.Value.Flags, position.Y);
+    }
+
+    /// <summary>
+    ///     Returns <c>true</c> if the tile at the position has stairs.
+    /// </summary>
+    public readonly bool IsStairsAt(WorldView world, Vector2 position)
+    {
+        return this.GetTileAt(world, position) is { } tile && tile.Flags.IsStairs();
     }
 
     /// <summary>
@@ -157,6 +175,17 @@ public struct Map
         Tile? tile = this.GetTileAt(world, position);
 
         return !tile.HasValue || tile.Value.Flags.IsPath();
+    }
+
+    private static float SurfaceHeight(TileFlags flags, float y)
+    {
+        if (flags.IsStairs())
+        {
+            float row = y / TileSize;
+            return (row - MathF.Floor(row)) * WallHeight;
+        }
+
+        return flags.IsWalkable() ? 0f : WallHeight;
     }
 
     private static (Vector2i Chunk, Vector2i Tile) ToChunkAndTile(Vector2 position)
@@ -225,6 +254,10 @@ public struct Map
 
                 PlaceTile(sprites, position, ground, overlay, shape, isObstacle);
                 PlaceWallSides(sprites, position, ground, x, y, map);
+                if (flags.IsStairs() && !map[x - 1, y].IsStairs())
+                {
+                    PlaceStairs(sprites, position, spriteMapper.GetStairs());
+                }
             }
 
             world.Add(chunk, new SpriteGroup([.. sprites]));
@@ -259,6 +292,13 @@ public struct Map
             TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
             _ => floor.TowardsViewer(0.01f)
         }, isObstacle));
+    }
+
+    private static void PlaceStairs(List<PlacedSprite> sprites, Vector2 position, StaticSprite sprite)
+    {
+        Quad slope = new(new Vector3(position.X, position.Y + TileSize, WallHeight), new Vector3(2f * TileSize, 0f, 0f),
+            new Vector3(0f, -TileSize, -WallHeight));
+        sprites.Add(new PlacedSprite(sprite, slope.TowardsViewer(0.01f)));
     }
 
     /// <summary>
@@ -330,7 +370,7 @@ public struct Map
     /// </param>
     /// <param name="spawnOnPaths">Whether path tiles are eligible too.</param>
     /// <remarks>
-    ///     Only tiles that are not walls are considered for spawning. Each tile is
+    ///     Only tiles that are not walls or stairs are considered for spawning. Each tile is
     ///     evaluated independently and there is no upper limit on the total number
     ///     of entities spawned.
     ///     <para>
@@ -353,7 +393,8 @@ public struct Map
                 Vector2i tile = (new Vector2i(mcX, mcY) * ChunkSize) + new Vector2i(mtX, mtY);
                 Vector2 center = (tile.ToVector2() + new Vector2(0.5f)) * TileSize;
 
-                if (this.IsWallAt(world, center) || (!spawnOnPaths && this.IsPathAt(world, center)))
+                if (this.IsWallAt(world, center) || this.IsStairsAt(world, center) ||
+                    (!spawnOnPaths && this.IsPathAt(world, center)))
                 {
                     continue;
                 }

@@ -140,6 +140,14 @@ public static class GameAssets
             AssetRef<SpriteSet>.FromPath(Prefix + "grass");
     }
 
+    public static class Structures
+    {
+        private const string Prefix = "structures/";
+
+        public static readonly AssetRef<StaticSprite> Stairs =
+            AssetRef<StaticSprite>.FromPath(Prefix + "Stairs");
+    }
+
     public static class WallTiles
     {
         private const string Prefix = "walls/";
