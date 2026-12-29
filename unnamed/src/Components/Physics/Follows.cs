@@ -8,7 +8,7 @@ public struct Follows
 {
     /// The target entity. The target is required to have a
     /// <see cref="Transform" />
-    /// component
+    /// and a <see cref="PathsToHere" /> component
     public Entity Target;
 
     /// <summary>

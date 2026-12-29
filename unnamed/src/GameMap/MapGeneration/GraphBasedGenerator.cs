@@ -4,10 +4,10 @@ using Unnamed.Enums;
 
 namespace Unnamed.GameMap.MapGeneration;
 
-public sealed class GraphBasedGenerator : IMapGenerator
+public sealed class GraphBasedGenerator(Random rng) : IMapGenerator
 {
     private const int ChunkSizeSquared = Map.ChunkSize * Map.ChunkSize;
-    private readonly Random rng = Random.Shared;
+    private readonly Random rng = rng;
     private readonly int roomMaxSize = 12;
     private readonly int roomMinSize = 6;
 

@@ -74,6 +74,7 @@ public sealed class Game : GameWindow
     private readonly LifespanSystem lifespanSystem;
     private readonly MoveSystem move;
 
+    private readonly PathfindingSystem pathfindingSystem;
     private readonly PlayerActionSystem playerActionSystem;
     private readonly PlayerAimSystem playerAimSystem;
     private readonly PlayerEntityCollisionSystem playerEntityCollisionSystem;
@@ -105,6 +106,7 @@ public sealed class Game : GameWindow
         // Rendering systems
         this.cameraSystem = new CameraSystem();
         this.followSystem = new FollowingSystem();
+        this.pathfindingSystem = new PathfindingSystem();
         this.spriteAnimationSystem = new SpriteAnimationSystem();
 
         // General systems
@@ -175,9 +177,9 @@ public sealed class Game : GameWindow
         this.world.AddResource(digitTextures);
 
         Map gameMap = new();
-        gameMap.GenerateMap(
+        NavigationGraph graph = gameMap.GenerateMap(
             this.world,
-            new GraphBasedGenerator(), new SpriteMapper(assetStore),
+            new GraphBasedGenerator(Random.Shared), new SpriteMapper(assetStore),
             new Vector2i(-2, -2),
             new Vector2i(2, 2));
 
@@ -189,7 +191,8 @@ public sealed class Game : GameWindow
         gameMap.NextValidPosition(out Vector3 playerStartPosition);
         Entity player = PrefabFactory.CreatePlayer(
             this.world,
-            playerStartPosition);
+            playerStartPosition,
+            graph);
 
         gameMap.SpawnEntitiesRandomlyOnMap(this.world, 10,
             pos => PrefabFactory.CreateEnemy(this.world, pos, player, level));
@@ -296,6 +299,7 @@ public sealed class Game : GameWindow
             .DuringGameplay(this.playerMoveSystem.Run)
             .DuringGameplay(this.playerShootSystem.Run)
             .DuringGameplay(this.playerActionSystem.Run)
+            .DuringGameplay(this.pathfindingSystem.Run)
             .DuringGameplay(this.followSystem.Run)
             .DuringGameplay(this.cameraSystem.Run)
             .DuringGameplay(this.enemyControlSystem.Run)
