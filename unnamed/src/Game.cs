@@ -16,7 +16,6 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Common.Input;
 using OpenTK.Windowing.Desktop;
-using OpenTK.Windowing.GraphicsLibraryFramework;
 
 using unnamed.Components.General;
 using unnamed.Components.UI;
@@ -69,11 +68,15 @@ public class Game : GameWindow
 
     // Health
     private readonly HealthHudSyncSystem healthSyncSystem;
+    private readonly InputSystem<GameAction> inputSystem;
     private readonly LifespanSystem lifespanSystem;
     private readonly MoveSystem move;
 
+    private readonly PlayerActionSystem playerActionSystem;
+    private readonly PlayerAimSystem playerAimSystem;
     private readonly PlayerEntityCollisionSystem playerEntityCollisionSystem;
-    private readonly PlayerInputSystem playerInput;
+    private readonly PlayerMoveSystem playerMoveSystem;
+    private readonly PlayerShootSystem playerShootSystem;
     private readonly PulseAnimationSystem pulseAnimationSystem;
     private readonly ScoreLayoutSystem scoreLayoutSystem;
     private readonly ScoreSyncSystem scoreSyncSystem;
@@ -107,9 +110,13 @@ public class Game : GameWindow
             new CharacterVisualSystem();
         this.enemyHealthBarSystem = new EnemyHealthBarSystem();
         this.move = new MoveSystem();
-        this.playerInput = new PlayerInputSystem(() => this.KeyboardState, () => this.MouseState);
-        this.setToMousePositionSystem = new SetToMousePositionSystem(() => this.MouseState);
-        this.cameraInputSystem = new CameraInputSystem(() => this.KeyboardState, () => this.MouseState);
+        this.inputSystem = new InputSystem<GameAction>(this, Controls.KeyBindings, Controls.MouseBindings);
+        this.playerAimSystem = new PlayerAimSystem();
+        this.playerMoveSystem = new PlayerMoveSystem();
+        this.playerShootSystem = new PlayerShootSystem();
+        this.playerActionSystem = new PlayerActionSystem();
+        this.setToMousePositionSystem = new SetToMousePositionSystem();
+        this.cameraInputSystem = new CameraInputSystem();
         this.destroyEntitySystem = new DestroyEntitySystem();
         this.enemyControlSystem = new EnemyControlSystem();
         this.entityCollisionDetectSystem = new EntityCollisionDetectSystem();
@@ -232,33 +239,25 @@ public class Game : GameWindow
         base.OnUpdateFrame(args);
         this.world.AddOrUpdateResource(new DeltaTime((float)args.Time));
         this.world.AddOrUpdateResource(new WindowSize(this.ClientSize));
-
-        if (this.KeyboardState.IsKeyDown(Keys.Escape))
-        {
-            this.Close();
-        }
+        this.inputSystem.Run(this.world);
 
         ref State<GameState> state = ref this.world.GetState<GameState>();
         GameState currentState = state.Current();
 
-        if (this.KeyboardState.IsKeyPressed(Keys.Space))
+        foreach (GameAction action in this.world.GetResource<Events<GameAction>>())
         {
-            if (currentState.Equals(GameState.Lost) || currentState.Equals(GameState.Won))
+            switch (action, currentState)
             {
-                state.QueueChange(GameState.InGame);
-            }
-        }
-
-        if (this.KeyboardState.IsKeyPressed(Keys.P) &&
-            (currentState.Equals(GameState.InGame) || currentState.Equals(GameState.Paused)))
-        {
-            if (currentState.Equals(GameState.Paused))
-            {
-                state.QueueChange(GameState.InGame);
-            }
-            else
-            {
-                state.QueueChange(GameState.Paused);
+                case (GameAction.Quit, _):
+                    this.Close();
+                    break;
+                case (GameAction.Continue, GameState.Lost or GameState.Won):
+                case (GameAction.Pause, GameState.Paused):
+                    state.QueueChange(GameState.InGame);
+                    break;
+                case (GameAction.Pause, GameState.InGame):
+                    state.QueueChange(GameState.Paused);
+                    break;
             }
         }
 
@@ -279,7 +278,13 @@ public class Game : GameWindow
             .DuringGameplay(this.cameraInputSystem.Run)
             .DuringGameplay(this.setToMousePositionSystem.Run)
             .DuringGameplay(this.healthLayoutSystem.Run)
-            .DuringGameplay(this.playerInput.Run)
+            .DuringGameplay(this.playerAimSystem.Run)
+#if DEBUG
+            .DuringGameplay(new DebugInputSystem().Run)
+#endif
+            .DuringGameplay(this.playerMoveSystem.Run)
+            .DuringGameplay(this.playerShootSystem.Run)
+            .DuringGameplay(this.playerActionSystem.Run)
             .DuringGameplay(this.followSystem.Run)
             .DuringGameplay(this.cameraSystem.Run)
             .DuringGameplay(this.enemyControlSystem.Run)

@@ -1,5 +1,4 @@
 using OpenTK.Mathematics;
-using OpenTK.Windowing.GraphicsLibraryFramework;
 
 using unnamed.Enums;
 
@@ -11,11 +10,11 @@ public static class MouseExtensions
     ///     Computes an 8-way (cardinal + diagonal) direction from the absolute mouse
     ///     position relative to the window center.
     /// </summary>
-    /// <param name="mouse">
-    ///     The current <see cref="MouseState" /> associated with the window.
+    /// <param name="mousePosition">
+    ///     Mouse position in window coordinates.
     /// </param>
     /// <param name="windowSize">
-    ///     Client area size in pixels (the same coordinate space as <see cref="MouseState.Position" />).
+    ///     Client area size in pixels (the same coordinate space as <paramref name="mousePosition" />).
     /// </param>
     /// <param name="currentDirection">
     ///     The direction to keep if the mouse is inside the dead zone (prevents jitter).
@@ -28,7 +27,7 @@ public static class MouseExtensions
     ///     <paramref name="currentDirection" /> while inside the dead zone.
     /// </returns>
     public static CharacterDirection Get8WayDirectionFromPosition(
-        this MouseState mouse,
+        this Vector2 mousePosition,
         Vector2 windowSize,
         CharacterDirection currentDirection,
         float deadZonePx = 50f)
@@ -37,7 +36,7 @@ public static class MouseExtensions
         Vector2 center = windowSize * 0.5f;
 
         // Vector from center to the mouse position.
-        Vector2 centerToMouse = mouse.Position - center;
+        Vector2 centerToMouse = mousePosition - center;
 
         // Dead zone check
         float deadZoneSq = deadZonePx * deadZonePx;

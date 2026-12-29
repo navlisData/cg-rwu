@@ -1,37 +1,36 @@
+using engine.Control;
+
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
 
-using OpenTK.Windowing.GraphicsLibraryFramework;
-
-using unnamed.Utils;
+using unnamed.Enums;
 
 namespace unnamed.systems;
 
-public sealed class CameraInputSystem(Func<KeyboardState> keyboardProvider, Func<MouseState> mouseProvider)
-    : BaseSystem
+public sealed class CameraInputSystem : BaseSystem
 {
-    private readonly Func<KeyboardState> keyboardStateProvider =
-        keyboardProvider ?? throw new ArgumentNullException(nameof(keyboardProvider));
-
-    private readonly Func<MouseState> mouseStateProvider =
-        mouseProvider ?? throw new ArgumentNullException(nameof(mouseProvider));
-
+#if DEBUG
     private bool rotationLocked;
+#endif
 
     public override void Run(World world)
     {
-        MouseState mouseState = this.mouseStateProvider();
-        KeyboardState keyboardState = this.keyboardStateProvider();
-
+        ref Input<GameAction> input = ref world.GetResource<Input<GameAction>>();
         ref Camera2D camera = ref world.GetResource<Camera2D>();
 
-        camera.Zoom *= (float)Math.Pow(1.1f, mouseState.ScrollDelta.Y);
+        camera.Zoom *= (float)Math.Pow(1.1f, input.Scroll);
         camera.Zoom = Math.Clamp(camera.Zoom, 0.01f, 5.0f);
 
-        bool cwDown = keyboardState.IsKeyDown(Controls.RotateCamCW);
-        bool ccwDown = keyboardState.IsKeyDown(Controls.RotateCamCCW);
+#if DEBUG
+        this.Rotate(ref camera, input);
+    }
+
+    private void Rotate(ref Camera2D camera, Input<GameAction> input)
+    {
+        bool cwDown = input.IsHeld(GameAction.RotateCameraCw);
+        bool ccwDown = input.IsHeld(GameAction.RotateCameraCcw);
         bool resetChordDown = cwDown && ccwDown;
 
         if (resetChordDown)
@@ -53,4 +52,5 @@ public sealed class CameraInputSystem(Func<KeyboardState> keyboardProvider, Func
         float direction = (cwDown ? 0.1f : 0f) + (ccwDown ? -0.1f : 0f);
         camera.Rotation += direction;
     }
+#endif
 }
