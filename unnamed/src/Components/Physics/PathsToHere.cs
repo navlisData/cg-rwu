@@ -15,7 +15,7 @@ public struct PathsToHere
     private readonly int[] next;
     private readonly PriorityQueue<int, float> open = new();
 
-    private Vector2 target;
+    private Vector3 target;
     private int targetNode = -1;
 
     public PathsToHere(NavigationGraph graph)
@@ -29,7 +29,7 @@ public struct PathsToHere
     /// <summary>
     ///     Searches again only if the entity has reached another tile.
     /// </summary>
-    public void MoveTo(Vector2 position)
+    public void MoveTo(Vector3 position)
     {
         this.target = position;
         if (!this.graph.TryGetNode(position, out int node) || node == this.targetNode)
@@ -44,7 +44,7 @@ public struct PathsToHere
     /// <summary>
     ///     The walking distance to the entity, or infinity if there is no way.
     /// </summary>
-    public readonly float DistanceFrom(Vector2 position)
+    public readonly float DistanceFrom(Vector3 position)
     {
         // Distances between tiles ignore where on the tile something is.
         return this.graph.TryGetNode(position, out int node)
@@ -52,16 +52,16 @@ public struct PathsToHere
             : float.PositiveInfinity;
     }
 
-    public readonly float StraightDistanceFrom(Vector2 position)
+    public readonly float StraightDistanceFrom(Vector3 position)
     {
-        return Vector2.Distance(position, this.target);
+        return Vector3.Distance(position, this.target);
     }
 
     /// <summary>
     ///     Returns the furthest point on the way to the entity that can be reached in a straight line.
     ///     The entity must be reachable from the position.
     /// </summary>
-    public readonly Vector2 NextPoint(Vector2 position, float halfWidth)
+    public readonly Vector3 NextPoint(Vector3 position, float halfWidth)
     {
         if (this.graph.IsClear(position, this.target, halfWidth) ||
             !this.graph.TryGetNode(position, out int node) || node == this.targetNode)

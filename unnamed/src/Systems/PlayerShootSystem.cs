@@ -55,7 +55,7 @@ public sealed partial class PlayerShootSystem : BaseSystem
         }
 
         Vector3 position = transform.Position;
-        Vector2 target = camera.ScreenToGround(input.MousePosition);
+        Vector2 target = camera.ScreenToGround(input.MousePosition, position.Z);
         Vector2 direction = Vector2.NormalizeFast(target - position.Xy);
 
         PrefabFactory.CreateBullet(world, position + new Vector3(0f, 0f, 2f),

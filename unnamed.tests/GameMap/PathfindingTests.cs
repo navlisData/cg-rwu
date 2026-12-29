@@ -23,11 +23,14 @@ public sealed class PathfindingTests
             NavigationGraph graph = new(map, (-32, -32));
             PathsToHere paths = new(graph);
 
-            paths.MoveTo((rooms[0] + new Vector2(-31.5f)) * Map.TileSize);
+            paths.MoveTo(new Vector3((rooms[0] + new Vector2(-31.5f)) * Map.TileSize));
 
             for (int node = 0; node < graph.NodeCount; node += 1)
             {
-                Assert.True(!graph.IsWalkable(node) || float.IsFinite(paths.DistanceFrom(graph.CenterOf(node))),
+                Vector3 center = graph.CenterOf(node);
+                // Very temporary fix for our stair-less situation
+                bool isOnGround = Map.FloorAt(center.Z) == 0;
+                Assert.True(!isOnGround || !graph.IsWalkable(node) || float.IsFinite(paths.DistanceFrom(center)),
                     $"Tile {node} can't be reached with seed {seed}");
             }
         }
@@ -59,7 +62,7 @@ public sealed class PathfindingTests
             "......",
             "......",
             "......");
-        Vector2 player = Center(5, 1) + new Vector2(1f, 0.5f);
+        Vector3 player = Center(5, 1) + new Vector3(1f, 0.5f, 0f);
         paths.MoveTo(player);
 
         Assert.Equal(player, paths.NextPoint(Center(0, 0), HalfWidth));
@@ -87,8 +90,8 @@ public sealed class PathfindingTests
             "..");
         float x = Map.TileSize + distanceToWall;
 
-        Assert.Equal(expected, graph.IsClear(new Vector2(x, 1f), new Vector2(x, 11f), HalfWidth));
-        Assert.Equal(expected, graph.IsClear(new Vector2(x, 11f), new Vector2(x, 1f), HalfWidth));
+        Assert.Equal(expected, graph.IsClear(new Vector3(x, 1f, 0f), new Vector3(x, 11f, 0f), HalfWidth));
+        Assert.Equal(expected, graph.IsClear(new Vector3(x, 11f, 0f), new Vector3(x, 1f, 0f), HalfWidth));
     }
 
     private static PathsToHere Paths(params string[] rows)
@@ -111,8 +114,8 @@ public sealed class PathfindingTests
         return new NavigationGraph(map, Vector2i.Zero);
     }
 
-    private static Vector2 Center(int x, int y)
+    private static Vector3 Center(int x, int y)
     {
-        return new Vector2(x + 0.5f, y + 0.5f) * Map.TileSize;
+        return new Vector3(x + 0.5f, y + 0.5f, 0f) * Map.TileSize;
     }
 }

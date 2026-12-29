@@ -1,11 +1,9 @@
 using OpenTK.Mathematics;
 
-using Unnamed.Enums;
-
 namespace Unnamed.GameMap;
 
 /// <summary>
-///     The walkable tiles of a level and the steps between them.
+///     The walkable tiles of all floors and the steps between them.
 /// </summary>
 public sealed class NavigationGraph
 {
@@ -22,14 +20,15 @@ public sealed class NavigationGraph
         this.bottomLeftTile = bottomLeftTile;
         this.width = map.Width;
         this.height = map.Height;
-        this.steps = new Step[]?[this.width * this.height];
+        this.steps = new Step[]?[this.width * this.height * Map.FloorCount];
 
+        for (int floor = 0; floor < Map.FloorCount; floor += 1)
         for (int y = 0; y < this.height; y += 1)
         for (int x = 0; x < this.width; x += 1)
         {
-            if (map[x, y].IsWalkable())
+            if (map.IsWalkable(x, y, floor))
             {
-                this.steps[x + (y * this.width)] = this.FindSteps(map, x, y);
+                this.steps[this.ToNode(x, y, floor)] = this.FindSteps(map, x, y, floor);
             }
         }
     }
@@ -52,28 +51,32 @@ public sealed class NavigationGraph
     /// <summary>
     ///     Finds the walkable tile at a world position.
     /// </summary>
-    public bool TryGetNode(Vector2 position, out int node)
+    public bool TryGetNode(Vector3 position, out int node)
     {
-        return this.TryGetNode(ToTile(position), out node);
+        return this.TryGetNode(ToTile(position.Xy), Map.FloorAt(position.Z), out node);
     }
 
-    public Vector2 CenterOf(int node)
+    public Vector3 CenterOf(int node)
     {
-        Vector2i tile = this.bottomLeftTile + new Vector2i(node % this.width, node / this.width);
-        return (tile.ToVector2() + new Vector2(0.5f)) * Map.TileSize;
+        (int floor, int onFloor) = Math.DivRem(node, this.width * this.height);
+        Vector2i tile = this.bottomLeftTile + new Vector2i(onFloor % this.width, onFloor / this.width);
+        return new Vector3((tile.ToVector2() + new Vector2(0.5f)) * Map.TileSize) { Z = floor * Map.WallHeight };
     }
 
     /// <summary>
-    ///     Returns <c>true</c> if something of the given width can move in a straight line without touching a wall.
+    ///     Returns <c>true</c> if something of the given width can move in a straight line without leaving the floor.
     /// </summary>
-    public bool IsClear(Vector2 from, Vector2 to, float halfWidth)
+    public bool IsClear(Vector3 from, Vector3 to, float halfWidth)
     {
+        int floor = Map.FloorAt(from.Z);
         Vector2 side = new(halfWidth, 0f);
-        return this.IsClear(from - side, to - side) && this.IsClear(from + side, to + side);
+        return floor == Map.FloorAt(to.Z) &&
+               this.IsClear(from.Xy - side, to.Xy - side, floor) &&
+               this.IsClear(from.Xy + side, to.Xy + side, floor);
     }
 
     // Visits every tile on the line, see Amanatides and Woo, "A Fast Voxel Traversal Algorithm for Ray Tracing".
-    private bool IsClear(Vector2 from, Vector2 to)
+    private bool IsClear(Vector2 from, Vector2 to, int floor)
     {
         Vector2i tile = ToTile(from);
         Vector2i end = ToTile(to);
@@ -85,7 +88,7 @@ public sealed class NavigationGraph
             TimeToBorder(from.Y, delta.Y, tile.Y));
 
         int remaining = Math.Abs(end.X - tile.X) + Math.Abs(end.Y - tile.Y);
-        while (this.TryGetNode(tile, out _))
+        while (this.TryGetNode(tile, floor, out _))
         {
             if (remaining == 0)
             {
@@ -119,26 +122,33 @@ public sealed class NavigationGraph
         }
     }
 
-    private Step[] FindSteps(in IntermediateMap map, int x, int y)
+    private Step[] FindSteps(in IntermediateMap map, int x, int y, int floor)
     {
         List<Step> found = [];
         foreach (Vector2i d in Directions)
         {
             // Diagonal steps must not cut the corner of a wall.
-            if (map[x + d.X, y + d.Y].IsWalkable() && map[x + d.X, y].IsWalkable() && map[x, y + d.Y].IsWalkable())
+            if (map.IsWalkable(x + d.X, y + d.Y, floor) && map.IsWalkable(x + d.X, y, floor) &&
+                map.IsWalkable(x, y + d.Y, floor))
             {
-                found.Add(new Step(x + d.X + ((y + d.Y) * this.width), d.EuclideanLength * Map.TileSize));
+                found.Add(new Step(this.ToNode(x + d.X, y + d.Y, floor), d.EuclideanLength * Map.TileSize));
             }
         }
 
         return [.. found];
     }
 
-    private bool TryGetNode(Vector2i tile, out int node)
+    private bool TryGetNode(Vector2i tile, int floor, out int node)
     {
         Vector2i local = tile - this.bottomLeftTile;
-        node = local.X + (local.Y * this.width);
-        return local.X >= 0 && local.X < this.width && local.Y >= 0 && local.Y < this.height && this.IsWalkable(node);
+        node = this.ToNode(local.X, local.Y, floor);
+        return local.X >= 0 && local.X < this.width && local.Y >= 0 && local.Y < this.height &&
+               floor is >= 0 and < Map.FloorCount && this.IsWalkable(node);
+    }
+
+    private int ToNode(int x, int y, int floor)
+    {
+        return x + (this.width * (y + (this.height * floor)));
     }
 
     private static Vector2i ToTile(Vector2 position)

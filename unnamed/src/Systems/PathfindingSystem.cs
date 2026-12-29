@@ -11,6 +11,6 @@ public sealed partial class PathfindingSystem : BaseSystem
     [ForEach]
     private static void Update(in Transform transform, ref PathsToHere paths)
     {
-        paths.MoveTo(transform.Position.Xy);
+        paths.MoveTo(transform.Position);
     }
 }

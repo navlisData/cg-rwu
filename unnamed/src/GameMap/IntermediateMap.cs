@@ -47,6 +47,29 @@ public readonly struct IntermediateMap(TileFlags[,] map)
         return new IntermediateMap(map);
     }
 
+    /// <summary>
+    ///     Returns <c>true</c> if a character can stand on this tile.
+    /// </summary>
+    /// <param name="x">Column of the tile.</param>
+    /// <param name="y">Row of the tile.</param>
+    /// <param name="floor">0 for the ground and 1 for the top of the walls.</param>
+    public bool IsWalkable(int x, int y, int floor)
+    {
+        bool isInside = x >= 0 && x < this.Width && y >= 0 && y < this.Height;
+        return isInside && (floor == 0 ? this.map[x, y].IsWalkable() : this.IsBelowRoof(x, y));
+    }
+
+    /// <summary>
+    ///     Determines if there is a roof above the wall at (x, y).
+    ///     <remarks>
+    ///         The tile furthest back in a wall has none, because the roof in front hides it.
+    ///     </remarks>
+    /// </summary>
+    public bool IsBelowRoof(int x, int y)
+    {
+        return this.IsWallAtPosition(x, y) && this.IsWallTopCenterOf(x, y);
+    }
+
     private bool IsWallAtPosition(int x, int y)
     {
         try

@@ -23,6 +23,8 @@ public sealed partial class MoveSystem : BaseSystem
         Vector2 delta = velocity.Direction * velocity.Speed * dt;
 
         Vector2 position = transform.Position.Xy;
+        float height = transform.Position.Z;
+        bool isProjectile = e.Has<Projectile>();
         Vector2 newPosition = position + delta;
 
         if (CanMoveTo(in map, newPosition))
@@ -53,8 +55,11 @@ public sealed partial class MoveSystem : BaseSystem
 
         bool CanMoveTo(in Map map, Vector2 pos)
         {
-            return !map.IsWallAt(world, pos + halfWidth) &&
-                   !map.IsWallAt(world, pos - halfWidth);
+            Vector3 left = new(pos - halfWidth) { Z = height };
+            Vector3 right = new(pos + halfWidth) { Z = height };
+            return isProjectile
+                ? map.CanFlyThrough(world, left) && map.CanFlyThrough(world, right)
+                : map.CanStandAt(world, left) && map.CanStandAt(world, right);
         }
     }
 

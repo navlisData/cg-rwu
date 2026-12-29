@@ -75,7 +75,7 @@ public sealed partial class HandleCollisionSystem : BaseSystem
                         // One more tile, so that small movements of the target don't end the chase right away.
                         ref Follows follows = ref e.Get<Follows>();
                         follows.FollowRadius = Map.TileSize +
-                            world.Get<PathsToHere>(follows.Target).DistanceFrom(e.Get<Transform>().Position.Xy);
+                            world.Get<PathsToHere>(follows.Target).DistanceFrom(e.Get<Transform>().Position);
                     }
                 }
             }

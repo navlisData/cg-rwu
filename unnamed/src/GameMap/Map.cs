@@ -40,6 +40,11 @@ public struct Map
     /// </summary>
     public const float PixelsPerUnit = 32 / TileSize;
 
+    /// <summary>
+    ///     The ground and the top of the walls.
+    /// </summary>
+    public const int FloorCount = 2;
+
     private readonly Dictionary<Vector2i, Entity> chunks = [];
     private readonly List<Vector3> validPositions;
 
@@ -119,6 +124,32 @@ public struct Map
     }
 
     /// <summary>
+    ///     Returns <c>true</c> if a character can stand at the position.
+    /// </summary>
+    public readonly bool CanStandAt(WorldView world, Vector3 position)
+    {
+        TileFlags flags = this.GetTileAt(world, position.Xy)?.Flags ?? TileFlags.None;
+        return FloorAt(position.Z) == 0 ? flags.IsWalkable() : flags.HasRoof();
+    }
+
+    /// <summary>
+    ///     Returns <c>true</c> if something can fly through the position. Nothing is in the way above the walls.
+    /// </summary>
+    public readonly bool CanFlyThrough(WorldView world, Vector3 position)
+    {
+        Tile? tile = this.GetTileAt(world, position.Xy);
+        return tile.HasValue && (FloorAt(position.Z) > 0 || tile.Value.Flags.IsWalkable());
+    }
+
+    /// <summary>
+    ///     Returns the number of the floor that is closest to a height.
+    /// </summary>
+    public static int FloorAt(float height)
+    {
+        return (int)MathF.Round(height / WallHeight);
+    }
+
+    /// <summary>
     ///     Returns <c>true</c> if the tile at the position is a path else <c>false</c>.
     /// </summary>
     public readonly bool IsPathAt(WorldView world, Vector2 position)
@@ -177,7 +208,8 @@ public struct Map
 
                 TileFlags flags = map[x, y];
 
-                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile(flags);
+                TileFlags roof = map.IsWalkable(x, y, 1) ? TileFlags.Roof : TileFlags.None;
+                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile(flags | roof);
 
                 (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
                 Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
@@ -235,7 +267,7 @@ public struct Map
     private static void PlaceWallSides(List<PlacedSprite> sprites, Vector2 position, StaticSprite sprite, int x, int y,
         in IntermediateMap map)
     {
-        if (!IsBelowRoof(x, y, map))
+        if (!map.IsBelowRoof(x, y))
         {
             return;
         }
@@ -245,23 +277,15 @@ public struct Map
         Quad left = new(new Vector3(position.X + inset, position.Y, WallHeight), new Vector3(0f, TileSize, 0f),
             new Vector3(0f, 0f, -WallHeight));
 
-        if (!IsBelowRoof(x - 1, y, map))
+        if (!map.IsBelowRoof(x - 1, y))
         {
             sprites.Add(new PlacedSprite(sprite, left));
         }
 
-        if (!IsBelowRoof(x + 1, y, map))
+        if (!map.IsBelowRoof(x + 1, y))
         {
             Vector3 toRight = new(TileSize - (2f * inset), 0f, 0f);
             sprites.Add(new PlacedSprite(sprite, left with { Origin = left.Origin + toRight }));
-        }
-
-        return;
-
-        // The tile furthest back in a wall is not raised, because the roof in front hides it.
-        static bool IsBelowRoof(int x, int y, in IntermediateMap map)
-        {
-            return map[x, y].IsWall() && map.IsWallTopCenterOf(x, y);
         }
     }
 
