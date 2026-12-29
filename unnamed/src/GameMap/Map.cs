@@ -116,19 +116,6 @@ public struct Map
     }
 
     /// <summary>
-    ///     Returns <c>true</c> if the tile at the position is a wall else <c>false</c>.
-    ///     <remarks>
-    ///         Returns <c>true</c> for tiles that are empty or outside the current map
-    ///     </remarks>
-    /// </summary>
-    public readonly bool IsWallAt(WorldView world, Vector2 position)
-    {
-        Tile? tile = this.GetTileAt(world, position);
-
-        return !tile.HasValue || tile.Value.Flags.IsWall();
-    }
-
-    /// <summary>
     ///     Finds the height a character has after a small step to the position.
     /// </summary>
     /// <param name="world">The world that contains the map's chunks.</param>
@@ -218,10 +205,12 @@ public struct Map
         IntermediateMap map = new TileFlags[widthTiles, heightTiles];
 
         this.validPositions.Clear();
-        List<Vector2i> rooms = mapGenerator.GenerateMap(map);
+        List<Vector2i> positions = mapGenerator.GenerateMap(map);
         this.validPositions
-            .AddRange(rooms.Select(p => new Vector3((bottomLeftTile + p).ToVector2() * TileSize))
-                .OrderBy(_ => Random.Shared.Next()));
+            .AddRange(positions.Select(p => new Vector3((bottomLeftTile + p).ToVector2() * TileSize)
+            {
+                Z = map.IsWalkable(p.X, p.Y, 0) ? 0f : WallHeight
+            }));
 
         for (int cy = minChunk.Y - 1, my = -1; cy <= maxChunk.Y + 1; cy += 1, my += 1)
         for (int cx = minChunk.X - 1, mx = -1; cx <= maxChunk.X + 1; cx += 1, mx += 1)
@@ -240,7 +229,7 @@ public struct Map
                 TileFlags flags = map[x, y];
 
                 TileFlags roof = map.IsWalkable(x, y, 1) ? TileFlags.Roof : TileFlags.None;
-                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile(flags | roof);
+                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile((flags & ~TileFlags.Roof) | roof);
 
                 (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
                 Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
@@ -342,9 +331,8 @@ public struct Map
     }
 
     /// <summary>
-    ///     Retrieves the next available valid position, if one exists. Valid Positions are initially randomized, and the exact
-    ///     specifics of the Position (e.g. if they are rooms) depend on the <see cref="IMapGenerator" /> used to generate the
-    ///     Map
+    ///     Retrieves the next available valid position, if one exists. What the positions are, such as centers of
+    ///     rooms, depends on the <see cref="IMapGenerator" /> used to generate the Map.
     /// </summary>
     /// <param name="validPosition">
     ///     When the method returns, contains the next valid position if available.
@@ -369,7 +357,7 @@ public struct Map
 
     /// <summary>
     ///     Iterates over all chunks within the current world bounds and attempts to
-    ///     spawn entities at random non-wall tile positions.
+    ///     spawn entities at random tiles of all floors.
     /// </summary>
     /// <param name="world">The world that contains the map's chunks.</param>
     /// <param name="spawnOdds">
@@ -382,7 +370,7 @@ public struct Map
     /// </param>
     /// <param name="spawnOnPaths">Whether path tiles are eligible too.</param>
     /// <remarks>
-    ///     Only tiles that are not walls or stairs are considered for spawning. Each tile is
+    ///     Only tiles that characters can stand on are considered for spawning, except for stairs. Each tile is
     ///     evaluated independently and there is no upper limit on the total number
     ///     of entities spawned.
     ///     <para>
@@ -396,6 +384,7 @@ public struct Map
     {
         Random rng = Random.Shared;
 
+        for (int floor = 0; floor < FloorCount; floor += 1)
         for (int mcY = this.CurrentWorldBounds.Down; mcY <= this.CurrentWorldBounds.Up; mcY++)
         for (int mcX = this.CurrentWorldBounds.Left; mcX <= this.CurrentWorldBounds.Right; mcX++)
         {
@@ -403,17 +392,17 @@ public struct Map
             for (int mtX = 0; mtX < ChunkSize; mtX++)
             {
                 Vector2i tile = (new Vector2i(mcX, mcY) * ChunkSize) + new Vector2i(mtX, mtY);
-                Vector2 center = (tile.ToVector2() + new Vector2(0.5f)) * TileSize;
+                Vector3 center = new((tile.ToVector2() + new Vector2(0.5f)) * TileSize) { Z = floor * WallHeight };
 
-                if (this.IsWallAt(world, center) || this.IsStairsAt(world, center) ||
-                    (!spawnOnPaths && this.IsPathAt(world, center)))
+                // Stairs are halfway between the floors.
+                if (!this.TryStepTo(world, center, out _) || (!spawnOnPaths && this.IsPathAt(world, center.Xy)))
                 {
                     continue;
                 }
 
                 if (rng.Next(spawnOdds) == 0)
                 {
-                    spawnEntity(new Vector3(center));
+                    spawnEntity(center);
                 }
             }
         }

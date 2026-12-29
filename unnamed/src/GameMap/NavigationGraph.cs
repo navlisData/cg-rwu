@@ -52,6 +52,35 @@ public sealed class NavigationGraph
     }
 
     /// <summary>
+    ///     Returns <c>true</c> if there is a way between all walkable tiles.
+    /// </summary>
+    public bool IsConnected()
+    {
+        bool[] visited = new bool[this.NodeCount];
+        Stack<int> open = new();
+        int start = Array.FindIndex(this.steps, s => s is not null);
+        if (start >= 0)
+        {
+            visited[start] = true;
+            open.Push(start);
+        }
+
+        while (open.TryPop(out int node))
+        {
+            foreach (Step step in this.StepsFrom(node))
+            {
+                if (!visited[step.To])
+                {
+                    visited[step.To] = true;
+                    open.Push(step.To);
+                }
+            }
+        }
+
+        return !this.steps.Where((s, node) => s is not null && !visited[node]).Any();
+    }
+
+    /// <summary>
     ///     Finds the walkable tile at a world position.
     /// </summary>
     public bool TryGetNode(Vector3 position, out int node)

@@ -19,20 +19,12 @@ public sealed class PathfindingTests
         for (int seed = 0; seed < 100; seed += 1)
         {
             IntermediateMap map = new TileFlags[80, 80];
-            List<Vector2i> rooms = new GraphBasedGenerator(new Random(seed)).GenerateMap(map);
-            NavigationGraph graph = new(map, (-32, -32));
-            PathsToHere paths = new(graph);
+            List<Vector2i> positions = new GraphBasedGenerator(new Random(seed)).GenerateMap(map);
+            Vector2i portal = positions[0];
 
-            paths.MoveTo(new Vector3((rooms[0] + new Vector2(-31.5f)) * Map.TileSize));
-
-            for (int node = 0; node < graph.NodeCount; node += 1)
-            {
-                Vector3 center = graph.CenterOf(node);
-                // Very temporary fix for our stair-less situation
-                bool isOnGround = Map.FloorAt(center.Z) == 0;
-                Assert.True(!isOnGround || !graph.IsWalkable(node) || float.IsFinite(paths.DistanceFrom(center)),
-                    $"Tile {node} can't be reached with seed {seed}");
-            }
+            Assert.True(new NavigationGraph(map, Vector2i.Zero).IsConnected(), $"Seed {seed}");
+            Assert.True(map.IsWalkable(portal.X, portal.Y, 1), $"The portal is not upstairs with seed {seed}");
+            Assert.True(positions.Count > 1, $"No place for the player with seed {seed}");
         }
     }
 
@@ -148,9 +140,9 @@ public sealed class PathfindingTests
         {
             map[x, y] = rows[rows.Length - 1 - y][x] switch
             {
-                '#' => TileFlags.None,
+                '#' => TileFlags.Roof,
                 'S' => TileFlags.Walkable | TileFlags.Stairs,
-                'B' => TileFlags.Bridge,
+                'B' => TileFlags.Roof | TileFlags.Bridge,
                 _ => TileFlags.Walkable
             };
         }

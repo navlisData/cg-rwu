@@ -7,7 +7,7 @@ public enum TileFlags
     Walkable = 1 << 0,
     Path = 1 << 1,
 
-    /// Characters can stand on top of this wall.
+    /// Characters can stand on top of this wall, unless it is the last row at the back.
     Roof = 1 << 2,
 
     /// Leads up to the wall behind this tile. Stairs are two tiles wide.
