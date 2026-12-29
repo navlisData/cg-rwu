@@ -6,7 +6,7 @@ using StbTrueTypeSharp;
 
 using static StbTrueTypeSharp.StbTrueType;
 
-namespace engine.TextureProcessing.Text;
+namespace Engine.TextureProcessing.Text;
 
 public sealed class StaticTextTextureFactory
 {

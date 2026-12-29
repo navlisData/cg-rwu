@@ -3,7 +3,7 @@ using Engine.Ecs.Querying;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 public class QueryTests
 {

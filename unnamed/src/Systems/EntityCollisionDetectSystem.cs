@@ -2,19 +2,19 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.Components.Physics;
-using unnamed.Components.Tags;
-using unnamed.Prefabs;
-using unnamed.Resources;
-using unnamed.Utils.Health;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Tags;
+using Unnamed.Prefabs;
+using Unnamed.Resources;
+using Unnamed.Utils.Health;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public partial class EntityCollisionDetectSystem : BaseSystem
 {

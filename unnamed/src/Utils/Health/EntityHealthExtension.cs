@@ -1,9 +1,9 @@
 using Engine.Ecs;
 
-using unnamed.Components.General;
-using unnamed.Components.Tags;
+using Unnamed.Components.General;
+using Unnamed.Components.Tags;
 
-namespace unnamed.Utils.Health;
+namespace Unnamed.Utils.Health;
 
 /// <summary>
 ///     Health mutation helpers for entities addressed via <see cref="EntityHandle"/>.

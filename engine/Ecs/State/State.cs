@@ -1,4 +1,4 @@
-namespace engine.Ecs.State;
+namespace Engine.Ecs.State;
 
 /// <summary>
 ///     The current state of the game and the one requested for the next frame.

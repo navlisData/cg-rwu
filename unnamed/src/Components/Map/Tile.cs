@@ -1,5 +1,5 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Components.Map;
+namespace Unnamed.Components.Map;
 
 public readonly record struct Tile(TileFlags Flags);

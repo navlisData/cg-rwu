@@ -1,7 +1,7 @@
-using unnamed.Components.Drops;
-using unnamed.Enums;
+using Unnamed.Components.Drops;
+using Unnamed.Enums;
 
-namespace unnamed.Utils.Loot;
+namespace Unnamed.Utils.Loot;
 
 public static class LootTableProvider
 {

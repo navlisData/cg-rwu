@@ -1,4 +1,4 @@
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 internal record struct A(int Value);
 

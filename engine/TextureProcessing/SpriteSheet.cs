@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 public readonly record struct SpriteSheetId(int Value);
 

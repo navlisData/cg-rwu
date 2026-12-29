@@ -1,4 +1,4 @@
-namespace unnamed.Components.General;
+namespace Unnamed.Components.General;
 
 public struct Invincible
 {

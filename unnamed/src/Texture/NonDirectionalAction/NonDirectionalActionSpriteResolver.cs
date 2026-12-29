@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Texture.NonDirectionalAction;
+namespace Unnamed.Texture.NonDirectionalAction;
 
 /// <summary>
 /// Resolves visuals for a non-directional action enum.

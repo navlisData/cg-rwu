@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct AnimatedSprite(
     int currentFrameIndex,

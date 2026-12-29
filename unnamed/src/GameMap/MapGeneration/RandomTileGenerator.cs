@@ -1,8 +1,8 @@
 using OpenTK.Mathematics;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.GameMap.MapGeneration;
+namespace Unnamed.GameMap.MapGeneration;
 
 public class RandomTileGenerator : IMapGenerator
 {

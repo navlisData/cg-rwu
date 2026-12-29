@@ -1,19 +1,19 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Components.UI;
-using unnamed.Enums;
-using unnamed.Prefabs;
-using unnamed.Utils.Health;
+using Unnamed.Components.General;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Components.UI;
+using Unnamed.Enums;
+using Unnamed.Prefabs;
+using Unnamed.Utils.Health;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class HealthHudLayoutSystem : BaseSystem
 {

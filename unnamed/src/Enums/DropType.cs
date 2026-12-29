@@ -1,11 +1,11 @@
 using Engine.Ecs;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Components.Drops;
-using unnamed.Texture;
+using Unnamed.Components.Drops;
+using Unnamed.Texture;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum DropType : byte
 {

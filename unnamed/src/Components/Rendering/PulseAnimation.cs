@@ -1,8 +1,8 @@
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct PulseAnimation
 {

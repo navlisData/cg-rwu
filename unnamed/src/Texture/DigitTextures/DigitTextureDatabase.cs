@@ -1,9 +1,9 @@
-using engine.TextureProcessing;
-using engine.TextureProcessing.Text;
+using Engine.TextureProcessing;
+using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
-namespace unnamed.Texture.DigitTextures;
+namespace Unnamed.Texture.DigitTextures;
 
 public readonly struct DigitTextureDatabase
 {

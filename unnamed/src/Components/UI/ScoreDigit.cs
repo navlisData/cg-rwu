@@ -1,4 +1,4 @@
-namespace unnamed.Components.UI;
+namespace Unnamed.Components.UI;
 
 public struct ScoreDigit
 {

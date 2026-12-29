@@ -3,7 +3,7 @@ using Engine.Ecs.Querying;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 /// <summary>
 ///     Applies random operations to a world and to a simple model of it, which must always agree.

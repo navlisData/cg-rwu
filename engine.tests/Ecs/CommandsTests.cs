@@ -4,7 +4,7 @@ using Engine.Ecs.Systems;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 public class CommandsTests
 {

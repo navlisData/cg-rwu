@@ -1,14 +1,14 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using unnamed.Components.Tags;
-using unnamed.Enums;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class SetToMousePositionSystem : BaseSystem
 {

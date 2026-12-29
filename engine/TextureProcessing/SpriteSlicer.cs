@@ -2,7 +2,7 @@ using System.Drawing;
 
 using OpenTK.Mathematics;
 
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 /// <summary>
 ///     Describes a regular grid layout over a texture to slice sprites from.

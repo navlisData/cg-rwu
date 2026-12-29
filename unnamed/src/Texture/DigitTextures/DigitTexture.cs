@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Texture.DigitTextures;
+namespace Unnamed.Texture.DigitTextures;
 
 public readonly struct DigitTexture
 {

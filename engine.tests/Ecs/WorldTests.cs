@@ -2,7 +2,7 @@ using Engine.Ecs;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 public class WorldTests
 {

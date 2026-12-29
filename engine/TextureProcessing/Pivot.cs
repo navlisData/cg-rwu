@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 /// <summary>
 ///     Defines a normalized pivot inside the element itself.

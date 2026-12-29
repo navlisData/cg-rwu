@@ -1,6 +1,6 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Texture.NonDirectionalAction;
+namespace Unnamed.Texture.NonDirectionalAction;
 
 /// <summary>
 ///     Stores non-directional sprite resolvers by character type.

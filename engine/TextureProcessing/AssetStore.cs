@@ -1,4 +1,4 @@
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 public readonly struct AssetStore()
 {

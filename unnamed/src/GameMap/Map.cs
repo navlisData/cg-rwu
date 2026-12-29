@@ -2,17 +2,17 @@ using System.Diagnostics;
 
 using Engine.Ecs;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Map;
-using unnamed.Enums;
-using unnamed.GameMap.MapGeneration;
+using Unnamed.Components.Map;
+using Unnamed.Enums;
+using Unnamed.GameMap.MapGeneration;
 
-namespace unnamed.GameMap;
+namespace Unnamed.GameMap;
 
 /// <summary>
 ///     Central manager for spatial world data. Owns chunk entities, handles tile lookup,

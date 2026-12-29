@@ -1,6 +1,6 @@
-using engine.Control;
+using Engine.Control;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum EnemyAction : byte
 {

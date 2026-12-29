@@ -2,15 +2,15 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Physics;
-using unnamed.Components.Tags;
+using Unnamed.Components.General;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Tags;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Shows the health of enemies while they are moving.

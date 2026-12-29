@@ -1,12 +1,12 @@
 using Engine.Ecs;
 
-using engine.Ecs.State;
+using Engine.Ecs.State;
 
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
 
-namespace unnamed.Utils;
+namespace Unnamed.Utils;
 
 public static class PlayerScoreExtension
 {

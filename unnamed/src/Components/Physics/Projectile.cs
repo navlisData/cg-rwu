@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Components.Physics;
+namespace Unnamed.Components.Physics;
 
 public struct Projectile
 {

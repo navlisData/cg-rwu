@@ -1,4 +1,4 @@
-namespace unnamed.Components.Physics;
+namespace Unnamed.Components.Physics;
 
 public struct InfluencedByWind(float drag)
 {

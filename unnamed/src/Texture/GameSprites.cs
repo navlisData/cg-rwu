@@ -1,12 +1,12 @@
 using System.Drawing;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Texture;
+namespace Unnamed.Texture;
 
 public static class GameSprites
 {

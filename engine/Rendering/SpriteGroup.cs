@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Many solid sprites that never move and are culled together, such as the tiles of a map chunk.

@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Texture.DirectedAction;
+namespace Unnamed.Texture.DirectedAction;
 
 public sealed class DirectedActionDirectedSpriteResolver<TAction> : IDirectedSpriteResolver
     where TAction : struct, Enum

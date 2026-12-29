@@ -1,4 +1,4 @@
-namespace unnamed.Resources;
+namespace Unnamed.Resources;
 
 public struct DeltaTime(float value)
 {

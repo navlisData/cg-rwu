@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Texture;
+using Unnamed.Texture;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum HeartStatus : byte
 {

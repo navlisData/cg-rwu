@@ -3,7 +3,7 @@ using OpenTK.Mathematics;
 
 using StbImageSharp;
 
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 public sealed class Texture2D : IDisposable
 {

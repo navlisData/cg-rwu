@@ -1,4 +1,4 @@
-namespace unnamed.Components.Drops;
+namespace Unnamed.Components.Drops;
 
 public struct LootTable
 {

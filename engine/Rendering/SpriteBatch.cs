@@ -3,12 +3,12 @@ using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Draws textured quads in submission order. Consecutive quads that share a texture are sent to the GPU

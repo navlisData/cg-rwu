@@ -1,9 +1,9 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Systems.SystemScheduler;
+namespace Unnamed.Systems.SystemScheduler;
 
 public static class GameSchedulerExtensions
 {

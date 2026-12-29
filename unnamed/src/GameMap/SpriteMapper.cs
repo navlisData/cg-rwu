@@ -1,11 +1,11 @@
 using System.Diagnostics;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Enums;
-using unnamed.Texture;
+using Unnamed.Enums;
+using Unnamed.Texture;
 
-namespace unnamed.GameMap;
+namespace Unnamed.GameMap;
 
 public class SpriteMapper(AssetStore assetStore)
 {

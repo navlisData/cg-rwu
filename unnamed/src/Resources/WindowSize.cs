@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace unnamed.Resources;
+namespace Unnamed.Resources;
 
 public struct WindowSize(Vector2i value)
 {

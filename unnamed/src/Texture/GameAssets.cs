@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Texture;
+namespace Unnamed.Texture;
 
 public static class GameAssets
 {

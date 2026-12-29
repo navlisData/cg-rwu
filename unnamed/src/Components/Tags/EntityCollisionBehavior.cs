@@ -1,4 +1,4 @@
-namespace unnamed.Components.Tags;
+namespace Unnamed.Components.Tags;
 
 [Flags]
 public enum EntityCollisionBehavior

@@ -1,13 +1,13 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Physics;
+using Unnamed.Components.Physics;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 public sealed partial class FollowingSystem : BaseSystem
 {
@@ -26,7 +26,8 @@ public sealed partial class FollowingSystem : BaseSystem
 
         e.Commands.Add(new Velocity
         {
-            Direction = Vector2.NormalizeFast(positionDifference), Speed = follows.Speed
+            Direction = Vector2.NormalizeFast(positionDifference),
+            Speed = follows.Speed
         });
     }
 }

@@ -1,6 +1,6 @@
 using Engine.Ecs;
 
-namespace unnamed.Components.UI;
+namespace Unnamed.Components.UI;
 
 public struct ScoreDigits
 {

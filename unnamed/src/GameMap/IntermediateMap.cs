@@ -1,6 +1,6 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.GameMap;
+namespace Unnamed.GameMap;
 
 /// <summary>
 ///     Represents a 2D tile map for intermediate processing.

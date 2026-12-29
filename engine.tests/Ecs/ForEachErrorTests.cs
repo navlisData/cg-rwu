@@ -1,13 +1,13 @@
 using System.Collections.Immutable;
 
-using engine.codegen;
+using Engine.Codegen;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
 public class ForEachErrorTests
 {

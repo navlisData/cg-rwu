@@ -1,6 +1,6 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Utils.Health;
+namespace Unnamed.Utils.Health;
 
 /// <summary>
 ///     Converts health units to discrete heart slot status.

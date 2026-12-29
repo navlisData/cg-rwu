@@ -1,24 +1,24 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.Components.Physics;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Texture;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Texture;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public partial class PlayerEntityCollisionSystem : BaseSystem
 {

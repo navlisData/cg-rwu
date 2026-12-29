@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Texture.NonDirectionalAction;
+namespace Unnamed.Texture.NonDirectionalAction;
 
 /// <summary>
 /// Resolves a visual representation for a given action index without any directional context.

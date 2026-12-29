@@ -1,4 +1,4 @@
-namespace engine.Control;
+namespace Engine.Control;
 
 /// <summary>
 ///     Handles selection and timing of actions based on a priority function.

@@ -1,4 +1,4 @@
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct FadeAnimation(bool repeating, float interval, FadeAnimationType startType)
 {

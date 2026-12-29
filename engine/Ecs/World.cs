@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 using Engine.Ecs.Pools;
 
-using engine.Ecs.State;
+using Engine.Ecs.State;
 
 namespace Engine.Ecs;
 

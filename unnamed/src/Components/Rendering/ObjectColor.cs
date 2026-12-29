@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct ObjectColor
 {

@@ -1,8 +1,8 @@
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Utils;
+namespace Unnamed.Utils;
 
 public static class Controls
 {

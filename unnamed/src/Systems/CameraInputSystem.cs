@@ -1,13 +1,13 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed class CameraInputSystem : BaseSystem
 {

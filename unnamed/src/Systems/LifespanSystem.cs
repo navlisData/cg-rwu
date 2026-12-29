@@ -1,11 +1,11 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.Resources;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.Resources;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class LifespanSystem : BaseSystem
 {

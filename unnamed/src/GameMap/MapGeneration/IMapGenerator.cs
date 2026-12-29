@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace unnamed.GameMap.MapGeneration;
+namespace Unnamed.GameMap.MapGeneration;
 
 public interface IMapGenerator
 {

@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Places an entity on the screen instead of in the world.

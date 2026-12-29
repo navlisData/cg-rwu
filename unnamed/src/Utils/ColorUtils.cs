@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace unnamed.Utils;
+namespace Unnamed.Utils;
 
 public static class ColorUtils
 {

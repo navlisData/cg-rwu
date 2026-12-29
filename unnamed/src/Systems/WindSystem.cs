@@ -1,13 +1,13 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Physics;
+using Unnamed.Components.Physics;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class WindSystem : BaseSystem
 {

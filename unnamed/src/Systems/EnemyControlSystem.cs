@@ -1,16 +1,16 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.General;
-using unnamed.Components.Physics;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
+using Unnamed.Components.General;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class EnemyControlSystem : BaseSystem
 {

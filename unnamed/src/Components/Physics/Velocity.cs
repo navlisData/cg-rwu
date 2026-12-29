@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace unnamed.Components.Physics;
+namespace Unnamed.Components.Physics;
 
 public struct Velocity(Vector2 direction, float speed)
 {

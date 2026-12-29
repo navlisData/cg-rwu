@@ -6,7 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <RootNamespace>engine</RootNamespace>
+        <RootNamespace>Engine</RootNamespace>
         <IsPublishable>false</IsPublishable>
     </PropertyGroup>
 

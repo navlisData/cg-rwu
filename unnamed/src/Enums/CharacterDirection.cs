@@ -1,4 +1,4 @@
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum CharacterDirection
 {

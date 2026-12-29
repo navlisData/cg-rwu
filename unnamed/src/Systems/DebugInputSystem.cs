@@ -2,11 +2,11 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Utils.Health;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Utils.Health;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Changes the player's health with keys, to test the health bar.

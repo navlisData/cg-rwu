@@ -1,8 +1,8 @@
 using OpenTK.Mathematics;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Utils;
+namespace Unnamed.Utils;
 
 public static class MouseExtensions
 {

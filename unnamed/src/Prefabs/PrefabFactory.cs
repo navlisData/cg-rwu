@@ -1,23 +1,23 @@
 using Engine.Ecs;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
-using engine.TextureProcessing.Text;
+using Engine.TextureProcessing;
+using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.Components.Physics;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Components.UI;
-using unnamed.Enums;
-using unnamed.Texture;
-using unnamed.Utils;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Components.UI;
+using Unnamed.Enums;
+using Unnamed.Texture;
+using Unnamed.Utils;
 
-namespace unnamed.Prefabs;
+namespace Unnamed.Prefabs;
 
 public static class PrefabFactory
 {
@@ -32,7 +32,8 @@ public static class PrefabFactory
             .Add(new Sprite(assetStore.FirstAnimationFrame(GameAssets.Player.Run.South)))
             .Add(new AlignedCharacter
             {
-                CharacterDirection = CharacterDirection.South, CharacterType = CharacterType.Player
+                CharacterDirection = CharacterDirection.South,
+                CharacterType = CharacterType.Player
             })
             .Add(new Character())
             .Add(new PlayerActionState())
@@ -63,7 +64,10 @@ public static class PrefabFactory
         return world.Commands.Create()
             .Add(new UiTransform
             {
-                Anchor = UiAnchor.TopRight, Offset = offset, Size = texture.Size, ScaleMode = UiScaleMode.Uniform
+                Anchor = UiAnchor.TopRight,
+                Offset = offset,
+                Size = texture.Size,
+                ScaleMode = UiScaleMode.Uniform
             })
             .Add(new ScoreDigit(digitValue))
             .Add(new StaticTextTexture(texture, Pivot.TopRight))
@@ -96,7 +100,10 @@ public static class PrefabFactory
             .Add(new StaticTextTexture(titleTexture, textPivot))
             .Add(new UiTransform
             {
-                Anchor = anchor, Offset = offset, Size = titleTexture.Size, ScaleMode = UiScaleMode.Uniform
+                Anchor = anchor,
+                Offset = offset,
+                Size = titleTexture.Size,
+                ScaleMode = UiScaleMode.Uniform
             })
             .ToEntity();
     }

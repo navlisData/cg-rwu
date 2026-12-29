@@ -1,8 +1,8 @@
 using Engine.Ecs;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-namespace unnamed.Components.Physics;
+namespace Unnamed.Components.Physics;
 
 public struct Follows
 {

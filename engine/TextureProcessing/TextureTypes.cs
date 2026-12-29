@@ -2,7 +2,7 @@ using System.Drawing;
 
 using OpenTK.Mathematics;
 
-namespace engine.TextureProcessing;
+namespace Engine.TextureProcessing;
 
 public sealed class StaticSprite
 {

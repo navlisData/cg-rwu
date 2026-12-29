@@ -1,4 +1,4 @@
-namespace unnamed.Texture;
+namespace Unnamed.Texture;
 
 /// <summary>
 /// Provides validated conversions between numeric action indices and enum values.
