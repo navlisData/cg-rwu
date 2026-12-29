@@ -24,9 +24,13 @@ public struct EntityStats
         this.ScoreReward = scoreReward;
     }
 
-    public void SetHitpoints(int value) => this.Hitpoints = value;
+    public void SetHitpoints(int value)
+    {
+        this.Hitpoints = value;
+    }
 
-    public void SetMaxHealthUnits(int value) => this.MaxHealthUnits = value;
-
-    public void SetAbsoluteMaxHealthUnits(int value) => this.AbsoluteMaxHealthUnits = value;
+    public void SetMaxHealthUnits(int value)
+    {
+        this.MaxHealthUnits = value;
+    }
 }

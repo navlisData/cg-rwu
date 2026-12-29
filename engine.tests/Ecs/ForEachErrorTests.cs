@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Engine.Tests.Ecs;
 
-public class ForEachErrorTests
+public sealed class ForEachErrorTests
 {
     private static readonly MetadataReference[] References =
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)

@@ -20,11 +20,14 @@ public static class PlayerActionExtensions
     /// </summary>
     /// <param name="action">The action to evaluate.</param>
     /// <returns>The priority value for <paramref name="action"/>.</returns>
-    public static byte Priority(this PlayerAction action) => action switch
+    public static byte Priority(this PlayerAction action)
     {
-        PlayerAction.Idle => 0,
-        PlayerAction.Move => 0,
-        PlayerAction.Shoot => 5,
-        _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
-    };
+        return action switch
+        {
+            PlayerAction.Idle => 0,
+            PlayerAction.Move => 0,
+            PlayerAction.Shoot => 5,
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
+        };
+    }
 }

@@ -1,17 +1,12 @@
 namespace Unnamed.Components.Drops;
 
-public struct UpdateHealthDrop
+/// <summary>
+///     Changes the health of the player who picks it up.
+/// </summary>
+/// <param name="deltaUnits">The health delta in units.</param>
+public readonly struct UpdateHealthDrop(int deltaUnits)
 {
-    public int HealthDeltaUnits { get; }
-
-    /// <summary>
-    ///     Creates an UpdateHealthDrop component.
-    /// </summary>
-    /// <param name="deltaUnits">The health delta in units.</param>
-    public UpdateHealthDrop(int deltaUnits)
-    {
-        HealthDeltaUnits = deltaUnits;
-    }
+    public int HealthDeltaUnits { get; } = deltaUnits;
 
     /// <summary>
     ///     Default delta used when an explicit value is not provided.

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Engine.Tests.Ecs;
 
-public class QueryTests
+public sealed class QueryTests
 {
     private static readonly Query All = new QueryBuilder().With<A>().Build();
 

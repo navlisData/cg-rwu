@@ -4,7 +4,7 @@ using Unnamed.Enums;
 
 namespace Unnamed.GameMap.MapGeneration;
 
-public class GraphBasedGenerator : IMapGenerator
+public sealed class GraphBasedGenerator : IMapGenerator
 {
     private const int ChunkSizeSquared = Map.ChunkSize * Map.ChunkSize;
     private readonly Random rng = Random.Shared;
@@ -20,8 +20,8 @@ public class GraphBasedGenerator : IMapGenerator
 
         int roomTries = (int)(this.roomTriesPerChunk * width * height / ChunkSizeSquared);
 
-        List<Rect> rooms = new();
-        List<Vector2i> centers = new();
+        List<Rect> rooms = [];
+        List<Vector2i> centers = [];
 
         for (int i = 0; i < roomTries; i += 1)
         {
@@ -145,7 +145,7 @@ public class GraphBasedGenerator : IMapGenerator
         return false;
     }
 
-    private class Rect(int x, int y, int w, int h)
+    private sealed class Rect(int x, int y, int w, int h)
     {
         public readonly int X1 = x;
         public readonly int X2 = x + w;

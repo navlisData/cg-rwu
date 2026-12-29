@@ -28,7 +28,7 @@ public sealed class Texture2D : IDisposable
 
         StbImage.stbi_set_flip_vertically_on_load(1);
 
-        using var stream = File.OpenRead(imagePath);
+        using FileStream stream = File.OpenRead(imagePath);
         ImageResult image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
 
         this.Width = image.Width;

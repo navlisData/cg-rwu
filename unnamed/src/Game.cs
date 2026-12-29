@@ -34,7 +34,7 @@ using Unnamed.Utils;
 
 namespace Unnamed;
 
-public class Game : GameWindow
+public sealed class Game : GameWindow
 {
     private static readonly Vector2i ReferenceUiResolution = (500, 500);
 
@@ -236,7 +236,7 @@ public class Game : GameWindow
             PrefabFactory.CreateCrossHair);
         return;
 
-        float ShiftInTile()
+        static float ShiftInTile()
         {
             return (Random.Shared.NextSingle() * Map.TileSize) - (Map.TileSize / 2);
         }

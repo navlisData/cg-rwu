@@ -16,8 +16,8 @@ namespace Engine.Ecs;
 /// </remarks>
 public sealed class World
 {
-    private readonly List<int> freeIds = new();
-    private readonly Dictionary<Type, object> resources = new();
+    private readonly List<int> freeIds = [];
+    private readonly Dictionary<Type, object> resources = [];
     private int nextId;
 
     /// Indexed by <see cref="ComponentId" />, <c>null</c> for components that this world has not used yet.
@@ -461,7 +461,7 @@ public sealed class World
     }
 
 
-    private class BoxedRes<T>(T value)
+    private sealed class BoxedRes<T>(T value)
         where T : struct
     {
         public T Value = value;

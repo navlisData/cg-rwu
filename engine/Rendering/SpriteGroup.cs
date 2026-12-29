@@ -28,5 +28,7 @@ public readonly struct SpriteGroup
     }
 }
 
+/// <param name="Sprite">The image to draw.</param>
+/// <param name="Quad">Where it is in the world.</param>
 /// <param name="IsObstacle">Whether it can hide things that <see cref="SeeThrough" /> should reveal.</param>
 public readonly record struct PlacedSprite(StaticSprite Sprite, Quad Quad, bool IsObstacle = false);

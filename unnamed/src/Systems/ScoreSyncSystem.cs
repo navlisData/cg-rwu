@@ -20,7 +20,7 @@ public sealed partial class ScoreSyncSystem : BaseSystem
     private static void Update(in ScoreDigits scoreDigits, Entity player, WorldView world,
         [Resource] in DigitTextureDatabase digitTextures)
     {
-        foreach (Entity digitEntity in scoreDigits.digits)
+        foreach (Entity digitEntity in scoreDigits.Digits)
         {
             if (!world.IsAlive(digitEntity))
             {

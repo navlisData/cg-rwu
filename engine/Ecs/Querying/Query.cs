@@ -2,7 +2,7 @@ namespace Engine.Ecs.Querying;
 
 /// <summary>
 ///     Immutable description of a component-filter query (required and excluded component types).
-///     Use <see cref="AsEnumerator(World)" /> to iterate matching entities allocation-free.
+///     Use <see cref="AsEnumerator(WorldView)" /> to iterate matching entities allocation-free.
 /// </summary>
 /// <remarks>
 ///     Not thread-safe. Structural changes to the world (adds/removes) during enumeration

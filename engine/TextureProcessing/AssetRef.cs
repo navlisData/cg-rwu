@@ -14,7 +14,9 @@ public readonly record struct AssetRef<T>(ulong Id)
     ///     normalization and validation rules.
     /// </param>
     public static AssetRef<T> FromPath(string path)
-        => new(Hash64.FromString(AssetPath.Canonicalize(path)));
+    {
+        return new(Hash64.FromString(AssetPath.Canonicalize(path)));
+    }
 }
 
 internal static class AssetPath
@@ -50,13 +52,14 @@ internal static class AssetPath
     /// </exception>
     public static string Canonicalize(string raw)
     {
-        if (raw is null)
-            throw new ArgumentNullException(nameof(raw));
+        ArgumentNullException.ThrowIfNull(raw);
 
-        var trimmedPath = raw.Trim().ToLowerInvariant();
+        string trimmedPath = raw.Trim().ToLowerInvariant();
 
         if (trimmedPath.Length == 0)
+        {
             throw new ArgumentException("Asset path must not be empty.", nameof(raw));
+        }
 
         if (!SegmentPathRegex.IsMatch(trimmedPath))
         {
@@ -92,8 +95,7 @@ internal static class Hash64
     /// </exception>
     public static ulong FromString(string s)
     {
-        if (s is null)
-            throw new ArgumentNullException(nameof(s));
+        ArgumentNullException.ThrowIfNull(s);
 
         const ulong offset = 14695981039346656037UL; // FNV-1a offset basis
         const ulong prime = 1099511628211UL; // FNV-1a prime

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Engine.Tests.Ecs;
 
-public class WorldTests
+public sealed class WorldTests
 {
     [Fact]
     public void DefaultEntityIsNeverAlive()

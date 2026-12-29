@@ -4,7 +4,7 @@ using Unnamed.Enums;
 
 namespace Unnamed.GameMap.MapGeneration;
 
-public class RandomTileGenerator : IMapGenerator
+public sealed class RandomTileGenerator : IMapGenerator
 {
     private readonly Random rng = Random.Shared;
 

@@ -28,21 +28,21 @@ public sealed partial class HealthHudLayoutSystem : BaseSystem
     {
         int requiredSlots = Math.Max(0, HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits));
 
-        for (int i = hud.hearts.Length - 1; i >= requiredSlots; i--)
+        for (int i = hud.Hearts.Length - 1; i >= requiredSlots; i--)
         {
-            world.Commands.On(hud.hearts[i]).Destroy();
+            world.Commands.On(hud.Hearts[i]).Destroy();
         }
 
-        Array.Resize(ref hud.hearts, requiredSlots);
+        Array.Resize(ref hud.Hearts, requiredSlots);
 
         StaticSprite emptyHeart = assetStore.Get(HeartStatus.Empty.GetAsset());
         for (int i = 0; i < requiredSlots; i++)
         {
             // Hearts never move, so only new slots need one.
-            if (!world.IsAlive(hud.hearts[i]))
+            if (!world.IsAlive(hud.Hearts[i]))
             {
                 Vector2 offset = new(Margin + (i * (emptyHeart.RectPx.Width + Gap)), Margin);
-                hud.hearts[i] = PrefabFactory.CreateHealthIndicator(world, emptyHeart, offset);
+                hud.Hearts[i] = PrefabFactory.CreateHealthIndicator(world, emptyHeart, offset);
             }
         }
 

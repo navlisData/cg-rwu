@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Engine.Tests.Ecs;
 
-public class CommandsTests
+public sealed class CommandsTests
 {
     private readonly World world = new();
 

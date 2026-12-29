@@ -6,13 +6,13 @@ public readonly struct AssetStore()
     ///     Maps a sprite sheet image path to its stable <see cref="SpriteSheetId" />.
     ///     Prevents constructing duplicate sheets for the same PNG path.
     /// </summary>
-    private readonly Dictionary<string, SpriteSheetId> pathToSheetId = new();
+    private readonly Dictionary<string, SpriteSheetId> pathToSheetId = [];
 
     /// <summary>
     ///     Maps a sprite sheet id to the registered asset keys that use it.
     ///     Useful for tracking usage and cleanup.
     /// </summary>
-    private readonly Dictionary<SpriteSheetId, List<SheetKey>> sheetItemsBySpriteSheet = new();
+    private readonly Dictionary<SpriteSheetId, List<SheetKey>> sheetItemsBySpriteSheet = [];
 
     /// <summary>
     ///     Storage for loaded textures; the index equals <see cref="SpriteSheetId.Value" />.
@@ -20,15 +20,16 @@ public readonly struct AssetStore()
     /// </summary>
     private readonly List<Texture2D> textures = [];
 
-    private readonly Dictionary<ulong, StaticSprite> spritesByHash = new();
-    private readonly Dictionary<ulong, SpriteSet> spriteSetByHash = new();
-    private readonly Dictionary<ulong, AnimationClip> animationSetByHash = new();
+    private readonly Dictionary<ulong, StaticSprite> spritesByHash = [];
+    private readonly Dictionary<ulong, SpriteSet> spriteSetByHash = [];
+    private readonly Dictionary<ulong, AnimationClip> animationSetByHash = [];
 
     /// <summary>
     ///     Loads (or returns a cached) sprite sheet for the given texture path.
     /// </summary>
     /// <param name="texturePath">Absolute or relative file path to the image.</param>
     /// <param name="generateMipmaps">Whether to generate mipmaps for the GL texture.</param>
+    /// <param name="isTranslucent">Whether the image has partly transparent pixels, which need blending.</param>
     /// <returns>A <see cref="SpriteSheet" /> containing the assigned id and pixel size.</returns>
     public SpriteSheet LoadSpriteSheet(string texturePath, bool generateMipmaps = false, bool isTranslucent = false)
     {
@@ -76,7 +77,7 @@ public readonly struct AssetStore()
     {
         if (!this.sheetItemsBySpriteSheet.TryGetValue(id, out List<SheetKey>? list))
         {
-            this.sheetItemsBySpriteSheet[id] = list = new List<SheetKey>();
+            this.sheetItemsBySpriteSheet[id] = list = [];
         }
 
         return list;

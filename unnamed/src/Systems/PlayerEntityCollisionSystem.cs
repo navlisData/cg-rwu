@@ -20,7 +20,7 @@ using Unnamed.Texture;
 
 namespace Unnamed.Systems;
 
-public partial class PlayerEntityCollisionSystem : BaseSystem
+public sealed partial class PlayerEntityCollisionSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<CanCollideWithPlayer>()

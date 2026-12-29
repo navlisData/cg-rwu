@@ -25,7 +25,7 @@ using Unnamed.Utils.Loot;
 
 namespace Unnamed.Systems;
 
-public partial class HandleCollisionSystem : BaseSystem
+public sealed partial class HandleCollisionSystem : BaseSystem
 {
     private static readonly Query PlayerQuery = new QueryBuilder()
         .With<Player>()

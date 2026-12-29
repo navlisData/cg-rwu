@@ -1,17 +1,12 @@
 namespace Unnamed.Components.Drops;
 
-public struct MaxHealthDrop
+/// <summary>
+///     Changes the maximum health of the player who picks it up.
+/// </summary>
+/// <param name="deltaUnits">The health delta in units.</param>
+public readonly struct MaxHealthDrop(int deltaUnits)
 {
-    public int MaxHealthDeltaUnits { get; }
-
-    /// <summary>
-    ///     Creates an MaxHealthDrop component.
-    /// </summary>
-    /// <param name="deltaUnits">The health delta in units.</param>
-    public MaxHealthDrop(int deltaUnits)
-    {
-        MaxHealthDeltaUnits = deltaUnits;
-    }
+    public int MaxHealthDeltaUnits { get; } = deltaUnits;
 
     /// <summary>
     ///     Default delta used when an explicit value is not provided.

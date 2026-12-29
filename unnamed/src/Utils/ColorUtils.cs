@@ -31,13 +31,13 @@ public static class ColorUtils
         centerBias = Math.Max(0.01f, centerBias);
         sharedAmount = Math.Clamp(sharedAmount, 0f, 1f);
 
-        var sharedOffset = NextSignedBiasedValue(centerBias) * strength * sharedAmount;
-        var channelStrength = strength * (1f - sharedAmount);
+        float sharedOffset = NextSignedBiasedValue(centerBias) * strength * sharedAmount;
+        float channelStrength = strength * (1f - sharedAmount);
 
         return new Color4(
-            Math.Clamp(baseColor.R + sharedOffset + NextSignedBiasedValue(centerBias) * channelStrength, 0f, 1f),
-            Math.Clamp(baseColor.G + sharedOffset + NextSignedBiasedValue(centerBias) * channelStrength, 0f, 1f),
-            Math.Clamp(baseColor.B + sharedOffset + NextSignedBiasedValue(centerBias) * channelStrength, 0f, 1f),
+            Math.Clamp(baseColor.R + sharedOffset + (NextSignedBiasedValue(centerBias) * channelStrength), 0f, 1f),
+            Math.Clamp(baseColor.G + sharedOffset + (NextSignedBiasedValue(centerBias) * channelStrength), 0f, 1f),
+            Math.Clamp(baseColor.B + sharedOffset + (NextSignedBiasedValue(centerBias) * channelStrength), 0f, 1f),
             baseColor.A);
     }
 
@@ -51,8 +51,8 @@ public static class ColorUtils
     /// <returns>A signed biased random value between -1.0f and 1.0f.</returns>
     private static float NextSignedBiasedValue(float centerBias)
     {
-        var magnitude = MathF.Pow((float)Random.Shared.NextDouble(), centerBias);
-        var sign = Random.Shared.Next(2) == 0 ? -1f : 1f;
+        float magnitude = MathF.Pow((float)Random.Shared.NextDouble(), centerBias);
+        float sign = Random.Shared.Next(2) == 0 ? -1f : 1f;
 
         return magnitude * sign;
     }

@@ -8,7 +8,7 @@ namespace Engine.Tests.Ecs;
 /// <summary>
 ///     Applies random operations to a world and to a simple model of it, which must always agree.
 /// </summary>
-public class RandomOperationsTests
+public sealed class RandomOperationsTests
 {
     private static readonly Query Both = new QueryBuilder().With<A>().With<B>().Build();
     private static readonly Query OnlyA = new QueryBuilder().With<A>().Without<B>().Build();

@@ -25,7 +25,7 @@ public sealed partial class HealthHudSyncSystem : BaseSystem
     {
         int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);
 
-        if (hud.hearts.Length < requiredSlots)
+        if (hud.Hearts.Length < requiredSlots)
         {
             // Layout is out of date; request a layout refresh and retry on the next update.
             e.Commands.Add<HealthHudLayoutDirty>();
@@ -34,7 +34,7 @@ public sealed partial class HealthHudSyncSystem : BaseSystem
 
         for (int i = 0; i < requiredSlots; i++)
         {
-            EntityHandle heartHandle = world.Handle(hud.hearts[i]);
+            EntityHandle heartHandle = world.Handle(hud.Hearts[i]);
 
             if (!heartHandle.IsAlive())
             {

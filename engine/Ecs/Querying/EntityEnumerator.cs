@@ -74,7 +74,7 @@ public ref struct EntityEnumerator
     /// <summary>
     ///     Returns the enumerator itself. Enables <c>foreach</c> over the query.
     /// </summary>
-    public EntityEnumerator GetEnumerator()
+    public readonly EntityEnumerator GetEnumerator()
     {
         return this;
     }
@@ -149,7 +149,7 @@ public ref struct EntityEnumerator
         return true;
     }
 
-    private bool Has(int id, ComponentId component)
+    private readonly bool Has(int id, ComponentId component)
     {
         return this.world.FindPool(component)?.Has(id) ?? false;
     }

@@ -40,7 +40,7 @@ public struct Map
     /// </summary>
     public const float PixelsPerUnit = 32 / TileSize;
 
-    private readonly Dictionary<Vector2i, Entity> chunks = new();
+    private readonly Dictionary<Vector2i, Entity> chunks = [];
     private readonly List<Vector3> validPositions;
 
     private int validPositionsIndex;
@@ -87,30 +87,6 @@ public struct Map
         }
 
         return chunk;
-    }
-
-    /// <summary>
-    ///     Returns the chunk entity for the given chunk position if it exists.
-    /// </summary>
-    public readonly Entity? GetChunk(Vector2i chunkPos)
-    {
-        if (this.chunks.TryGetValue(chunkPos, out Entity chunk))
-        {
-            return chunk;
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    ///     Destroys a chunk and its ECS entity, freeing its resources.
-    /// </summary>
-    public void RemoveChunk(World world, Vector2i chunkPos)
-    {
-        if (this.chunks.Remove(chunkPos, out Entity chunk))
-        {
-            world.DestroyEntity(chunk);
-        }
     }
 
     /// <summary>
@@ -288,7 +264,7 @@ public struct Map
 
     /// <summary>
     ///     Retrieves the next available valid position, if one exists. Valid Positions are initially randomized, and the exact
-    ///     specifics of the Position (e.g. if they are rooms) depend on the <see cref="MapGenerator" /> used to generate the
+    ///     specifics of the Position (e.g. if they are rooms) depend on the <see cref="IMapGenerator" /> used to generate the
     ///     Map
     /// </summary>
     /// <param name="validPosition">
@@ -316,6 +292,7 @@ public struct Map
     ///     Iterates over all chunks within the current world bounds and attempts to
     ///     spawn entities at random non-wall tile positions.
     /// </summary>
+    /// <param name="world">The world that contains the map's chunks.</param>
     /// <param name="spawnOdds">
     ///     The inverse probability of spawning an entity at a given tile. A value of N
     ///     means a 1-in-N chance per eligible tile.
@@ -324,6 +301,7 @@ public struct Map
     ///     A factory function that creates an <see cref="Entity" /> for the given
     ///     position.
     /// </param>
+    /// <param name="spawnOnPaths">Whether path tiles are eligible too.</param>
     /// <remarks>
     ///     Only tiles that are not walls are considered for spawning. Each tile is
     ///     evaluated independently and there is no upper limit on the total number
@@ -334,7 +312,7 @@ public struct Map
     ///         to place the entity within the tile bounds.
     ///     </para>
     /// </remarks>
-    public void SpawnEntitiesRandomlyOnMap(World world, int spawnOdds, Func<Vector3, Entity> spawnEntity,
+    public readonly void SpawnEntitiesRandomlyOnMap(World world, int spawnOdds, Func<Vector3, Entity> spawnEntity,
         bool spawnOnPaths = true)
     {
         Random rng = Random.Shared;

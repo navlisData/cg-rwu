@@ -58,7 +58,7 @@ public readonly struct DigitTextureDatabase
 
     public DigitTexture GetDigitTexture(int digit)
     {
-        if (digit < 0 || digit >= DigitCount)
+        if (digit is < 0 or >= DigitCount)
         {
             throw new ArgumentOutOfRangeException(nameof(digit), $"Digit must be between 0 and {DigitCount - 1}.");
         }

@@ -10,9 +10,9 @@ namespace Engine.Ecs.Querying;
 /// </remarks>
 public sealed class QueryBuilder
 {
-    private readonly List<ComponentId> with = new();
-    private readonly List<ComponentId[]> withAny = new();
-    private readonly List<ComponentId> without = new();
+    private readonly List<ComponentId> with = [];
+    private readonly List<ComponentId[]> withAny = [];
+    private readonly List<ComponentId> without = [];
 
     /// <summary>
     ///     Adds a required component type constraint. Entities must have <typeparamref name="T" />.
@@ -51,6 +51,6 @@ public sealed class QueryBuilder
     /// <returns>A <see cref="Query" /> capturing the current With/Without sets.</returns>
     public Query Build()
     {
-        return new Query(this.with.ToArray(), this.without.ToArray(), this.withAny.ToArray());
+        return new Query([.. this.with], [.. this.without], [.. this.withAny]);
     }
 }

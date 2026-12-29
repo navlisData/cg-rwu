@@ -11,7 +11,7 @@ public sealed class SystemScheduler<TState>
     where TState : struct, Enum
 {
     private static readonly Func<TState, bool> Always = static _ => true;
-    private readonly List<Entry> entries = new();
+    private readonly List<Entry> entries = [];
     private readonly List<Hook> enterHooks = [];
     private readonly List<Hook> exitHooks = [];
 

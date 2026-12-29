@@ -81,7 +81,7 @@ public static class EntityHealthExtension
     /// <returns><c>true</c> if max hitpoints (or clamped current hitpoints) changed; otherwise <c>false</c>.</returns>
     public static bool AddMaxHealthUnits(this in EntityHandle handle, int deltaMaxHealthUnits, bool clampCurrent = true)
     {
-        ref var entityStats = ref handle.Get<EntityStats>();
+        ref EntityStats entityStats = ref handle.Get<EntityStats>();
         return handle.SetMaxHealthUnits(entityStats.MaxHealthUnits + deltaMaxHealthUnits, clampCurrent);
     }
 

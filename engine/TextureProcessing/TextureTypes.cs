@@ -28,7 +28,10 @@ public sealed class AnimationClip
     /// Calculates the animation duration using the clip's configured <see cref="Fps"/>.
     /// </summary>
     /// <returns>The duration in seconds.</returns>
-    public float AnimationDuration() => AnimationDuration(Fps);
+    public float AnimationDuration()
+    {
+        return this.AnimationDuration(this.Fps);
+    }
 
     /// <summary>
     /// Calculates the animation duration using a specified frames-per-second value.
@@ -39,9 +42,11 @@ public sealed class AnimationClip
     public float AnimationDuration(float fps)
     {
         if (fps <= 0f)
+        {
             throw new ArgumentOutOfRangeException(nameof(fps), fps, "FPS must be greater than 0.");
+        }
 
-        return Frames.Count / fps;
+        return this.Frames.Count / fps;
     }
 }
 
@@ -60,9 +65,13 @@ public abstract record VisualType
 
     public sealed record AnimationSpriteKey(AssetRef<AnimationClip> Key) : VisualType;
 
-    public static implicit operator VisualType(AssetRef<StaticSprite> key) =>
-        new StaticSpriteKey(key);
+    public static implicit operator VisualType(AssetRef<StaticSprite> key)
+    {
+        return new StaticSpriteKey(key);
+    }
 
-    public static implicit operator VisualType(AssetRef<AnimationClip> key) =>
-        new AnimationSpriteKey(key);
+    public static implicit operator VisualType(AssetRef<AnimationClip> key)
+    {
+        return new AnimationSpriteKey(key);
+    }
 }

@@ -28,12 +28,12 @@ public sealed partial class ScoreLayoutSystem : BaseSystem
         int remainingScore = Math.Max(0, score.Value);
         int digitCount = CountDigits(remainingScore);
 
-        for (int i = scoreDigits.digits.Length - 1; i >= digitCount; i--)
+        for (int i = scoreDigits.Digits.Length - 1; i >= digitCount; i--)
         {
-            world.Commands.On(scoreDigits.digits[i]).Destroy();
+            world.Commands.On(scoreDigits.Digits[i]).Destroy();
         }
 
-        Array.Resize(ref scoreDigits.digits, digitCount);
+        Array.Resize(ref scoreDigits.Digits, digitCount);
 
         int divisor = GetHighestDecimalDivisor(digitCount);
         for (int i = 0; i < digitCount; i++)
@@ -45,7 +45,7 @@ public sealed partial class ScoreLayoutSystem : BaseSystem
             DigitTexture texture = digitTextures.GetDigitTexture(value);
             Vector2 offset = CalculateDigitOffset(digitCount - 1 - i, texture, RightOffset, TopOffset, DigitGap);
 
-            ref Entity digit = ref scoreDigits.digits[i];
+            ref Entity digit = ref scoreDigits.Digits[i];
             if (!world.IsAlive(digit))
             {
                 digit = PrefabFactory.CreateDigit(world, texture.Texture, value, offset);

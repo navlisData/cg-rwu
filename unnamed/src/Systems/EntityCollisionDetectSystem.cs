@@ -16,7 +16,7 @@ using Unnamed.Utils.Health;
 
 namespace Unnamed.Systems;
 
-public partial class EntityCollisionDetectSystem : BaseSystem
+public sealed partial class EntityCollisionDetectSystem : BaseSystem
 {
     private static readonly Query EnemyQuery = new QueryBuilder()
         .With<Enemy>().With<EntityStats>().Build();

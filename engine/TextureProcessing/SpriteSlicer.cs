@@ -37,18 +37,21 @@ public readonly record struct TextureGrid(
     /// <returns>The computed number of columns and rows.</returns>
     public (int cols, int rows) Resolve(int texW, int texH)
     {
-        if (Columns > 0 && Rows > 0) return (Columns, Rows);
+        if (this.Columns > 0 && this.Rows > 0)
+        {
+            return (this.Columns, this.Rows);
+        }
 
-        int cols = Columns > 0
-            ? Columns
-            : (texW - OffsetX >= CellW
-                ? 1 + (texW - OffsetX - CellW) / (CellW + GapX)
+        int cols = this.Columns > 0
+            ? this.Columns
+            : (texW - this.OffsetX >= this.CellW
+                ? 1 + ((texW - this.OffsetX - this.CellW) / (this.CellW + this.GapX))
                 : 0);
 
-        int rows = Rows > 0
-            ? Rows
-            : (texH - OffsetY >= CellH
-                ? 1 + (texH - OffsetY - CellH) / (CellH + GapY)
+        int rows = this.Rows > 0
+            ? this.Rows
+            : (texH - this.OffsetY >= this.CellH
+                ? 1 + ((texH - this.OffsetY - this.CellH) / (this.CellH + this.GapY))
                 : 0);
 
         return (Math.Max(cols, 0), Math.Max(rows, 0));
@@ -85,18 +88,21 @@ public static class SpriteSlicer
     public static SpriteSet FromGrid(Vector2 pivot, SpriteSheet spriteSheet, TextureGrid textureGrid,
         IEnumerable<int>? indices = null)
     {
-        var (cols, rows) = textureGrid.Resolve(spriteSheet.Size.X, spriteSheet.Size.Y);
-        if (cols == 0 || rows == 0) return new SpriteSet();
+        (int cols, int rows) = textureGrid.Resolve(spriteSheet.Size.X, spriteSheet.Size.Y);
+        if (cols == 0 || rows == 0)
+        {
+            return [];
+        }
 
         IEnumerable<int> all = indices ?? Enumerable.Range(0, cols * rows);
 
         IEnumerable<StaticSprite> Make()
         {
-            foreach (var i in all)
+            foreach (int i in all)
             {
                 int cx = i % cols, cy = i / cols;
-                int x = textureGrid.OffsetX + cx * (textureGrid.CellW + textureGrid.GapX);
-                int y = textureGrid.OffsetY + cy * (textureGrid.CellH + textureGrid.GapY);
+                int x = textureGrid.OffsetX + (cx * (textureGrid.CellW + textureGrid.GapX));
+                int y = textureGrid.OffsetY + (cy * (textureGrid.CellH + textureGrid.GapY));
                 yield return FromRect(spriteSheet, new Rectangle(x, y, textureGrid.CellW, textureGrid.CellH), pivot);
             }
         }
@@ -119,7 +125,7 @@ public static class SpriteSlicer
     public static AnimationClip ClipFromGrid(SpriteSheet spriteSheet, TextureGrid textureGrid, int frameCount,
         float fps, Vector2 pivot, byte priority = 0, bool loop = true, int startIndex = 0)
     {
-        var set = FromGrid(pivot, spriteSheet, textureGrid, Enumerable.Range(startIndex, frameCount));
+        SpriteSet set = FromGrid(pivot, spriteSheet, textureGrid, Enumerable.Range(startIndex, frameCount));
         return new AnimationClip { Frames = set, Fps = fps, Loop = loop, Priority = priority };
     }
 }

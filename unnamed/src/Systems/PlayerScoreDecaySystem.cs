@@ -32,7 +32,7 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
 
         int elapsedTicks = (int)(decayTimer.ElapsedSeconds / tickIntervalSeconds);
         decayTimer.ElapsedSeconds -= elapsedTicks * tickIntervalSeconds;
-        world.DecreasePlayerScore(player, (elapsedTicks * PlayerScoreConstants.ScoreLossPerTick));
+        world.DecreasePlayerScore(player, elapsedTicks * PlayerScoreConstants.ScoreLossPerTick);
     }
 
     private static float CalculateDecayTickIntervalSeconds(int level)

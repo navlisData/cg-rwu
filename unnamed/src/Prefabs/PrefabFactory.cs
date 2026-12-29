@@ -38,9 +38,9 @@ public static class PrefabFactory
             .Add(new Character())
             .Add(new PlayerActionState())
             .Add(new EntityStats(10, 16) { MaxAttackCooldown = 1f })
-            .Add(new HudHearts { hearts = [] })
+            .Add(new HudHearts { Hearts = [] })
             .Add(new HealthHudLayoutDirty())
-            .Add(new ScoreDigits { digits = [] })
+            .Add(new ScoreDigits { Digits = [] })
             .Add(new ScoreLayoutDirty())
             .ToEntity();
     }
