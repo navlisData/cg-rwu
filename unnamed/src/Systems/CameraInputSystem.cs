@@ -15,7 +15,7 @@ public sealed class CameraInputSystem : BaseSystem
     private bool rotationLocked;
 #endif
 
-    public override void Run(World world)
+    public override void Run(WorldView world)
     {
         ref Input<GameAction> input = ref world.GetResource<Input<GameAction>>();
         ref Camera2D camera = ref world.GetResource<Camera2D>();

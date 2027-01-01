@@ -61,7 +61,7 @@ public class QueryTests
         Assert.Empty(Run(world, All));
     }
 
-    internal static List<Entity> Run(World world, Query query)
+    internal static List<Entity> Run(WorldView world, Query query)
     {
         List<Entity> result = [];
         foreach (Entity e in query.AsEnumerator(world))

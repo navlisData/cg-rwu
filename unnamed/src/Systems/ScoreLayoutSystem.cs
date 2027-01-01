@@ -22,68 +22,43 @@ public sealed partial class ScoreLayoutSystem : BaseSystem
     [ForEach]
     [With<ScoreLayoutDirty>]
     [With<Player>]
-    private static void Update(ref ScoreDigits scoreDigits, Entity player, World world,
+    private static void Update(ref ScoreDigits scoreDigits, EntityHandle player, WorldView world,
         [Resource] in DigitTextureDatabase digitTextures, [Resource] in PlayerScore score)
     {
-        int playerScore = Math.Max(0, score.Value);
-        int requiredDigitCount = CountDigits(playerScore);
+        int remainingScore = Math.Max(0, score.Value);
+        int digitCount = CountDigits(remainingScore);
 
-        EnsureExactDigitCount(ref scoreDigits, requiredDigitCount, world, in digitTextures);
-        UpdateDigitValuesAndOffsets(ref scoreDigits, playerScore, requiredDigitCount, world, in digitTextures);
-
-        world.Commands.On(player).Remove<ScoreLayoutDirty>().Add<ScoreVisualDirty>();
-    }
-
-    /// <summary>
-    ///     Updates digit values, texture-dependent layout offsets, and texture-dependent reference sizes.
-    /// </summary>
-    /// <param name="scoreDigits">Score digit binding component.</param>
-    /// <param name="score">Current non-negative score value.</param>
-    /// <param name="digitCount">Amount of digits required to display the score.</param>
-    /// <param name="world">World containing the digit entities.</param>
-    /// <param name="digitTextures">Precomputed digit texture database.</param>
-    private static void UpdateDigitValuesAndOffsets(
-        ref ScoreDigits scoreDigits,
-        int score,
-        int digitCount,
-        World world,
-        in DigitTextureDatabase digitTextures)
-    {
-        int divisor = GetHighestDecimalDivisor(digitCount);
-
-        for (int slotIndex = 0; slotIndex < digitCount; slotIndex++)
+        for (int i = scoreDigits.digits.Length - 1; i >= digitCount; i--)
         {
-            int digitValue = score / divisor;
-            score %= divisor;
+            world.Commands.On(scoreDigits.digits[i]).Destroy();
+        }
 
-            if (divisor > 1)
+        Array.Resize(ref scoreDigits.digits, digitCount);
+
+        int divisor = GetHighestDecimalDivisor(digitCount);
+        for (int i = 0; i < digitCount; i++)
+        {
+            int value = remainingScore / divisor;
+            remainingScore %= divisor;
+            divisor = Math.Max(1, divisor / 10);
+
+            DigitTexture texture = digitTextures.GetDigitTexture(value);
+            Vector2 offset = CalculateDigitOffset(digitCount - 1 - i, texture, RightOffset, TopOffset, DigitGap);
+
+            ref Entity digit = ref scoreDigits.digits[i];
+            if (!world.IsAlive(digit))
             {
-                divisor /= 10;
+                digit = PrefabFactory.CreateDigit(world, texture.Texture, value, offset);
+                continue;
             }
 
-            Entity digitEntity = ResolveOrCreateDigit(ref scoreDigits, slotIndex, world, in digitTextures);
-            EntityHandle digitHandle = world.Handle(digitEntity);
-
-            DigitTexture digitTexture = digitTextures.GetDigitTexture(digitValue);
-
-            digitHandle.Ensure<ScoreDigit>();
-
-            ref UiTransform transform = ref digitHandle.Get<UiTransform>();
-            ref ScoreDigit scoreDigit = ref digitHandle.Get<ScoreDigit>();
-
-            int indexFromRight = digitCount - 1 - slotIndex;
-
-            transform.Offset = CalculateDigitOffset(
-                indexFromRight,
-                digitTexture,
-                RightOffset,
-                TopOffset,
-                DigitGap);
-
-            transform.Size = digitTexture.Texture.Size;
-
-            scoreDigit = new ScoreDigit(digitValue);
+            ref UiTransform transform = ref world.Get<UiTransform>(digit);
+            transform.Offset = offset;
+            transform.Size = texture.Texture.Size;
+            world.Get<ScoreDigit>(digit) = new ScoreDigit(value);
         }
+
+        player.Commands.Remove<ScoreLayoutDirty>().Add<ScoreVisualDirty>();
     }
 
     private static Vector2 CalculateDigitOffset(
@@ -101,82 +76,6 @@ public sealed partial class ScoreLayoutSystem : BaseSystem
         return new Vector2(
             -distanceFromRight,
             distanceFromTop);
-    }
-
-    /// <summary>
-    ///     Resolves an existing digit entity or creates a replacement if the stored reference is no longer alive.
-    /// </summary>
-    /// <param name="scoreDigits">Score digit binding component.</param>
-    /// <param name="slotIndex">Digit slot index to resolve.</param>
-    /// <param name="world">World containing the digit entities.</param>
-    /// <param name="digitTextures">Precomputed digit texture database.</param>
-    /// <returns>The resolved or newly created digit entity.</returns>
-    private static Entity ResolveOrCreateDigit(
-        ref ScoreDigits scoreDigits,
-        int slotIndex,
-        World world,
-        in DigitTextureDatabase digitTextures)
-    {
-        Entity digitEntity = scoreDigits.digits[slotIndex];
-        if (world.IsAlive(digitEntity))
-        {
-            return digitEntity;
-        }
-
-        DigitTexture initialDigitTexture = digitTextures.GetDigitTexture(0);
-
-        Entity replacement = PrefabFactory.CreateDigit(
-            world,
-            initialDigitTexture.Texture,
-            0);
-
-        scoreDigits.digits[slotIndex] = replacement;
-
-        return replacement;
-    }
-
-    /// <summary>
-    ///     Ensures the score HUD has exactly the required amount of digit entities.
-    /// </summary>
-    /// <param name="scoreDigits">Score digit binding component.</param>
-    /// <param name="requiredDigitCount">Required digit entity count.</param>
-    /// <param name="world">World containing the digit entities.</param>
-    /// <param name="digitTextures">Precomputed digit texture database.</param>
-    private static void EnsureExactDigitCount(
-        ref ScoreDigits scoreDigits,
-        int requiredDigitCount,
-        World world,
-        in DigitTextureDatabase digitTextures)
-    {
-        int currentDigitCount = scoreDigits.digits.Length;
-        if (currentDigitCount == requiredDigitCount)
-        {
-            return;
-        }
-
-        // Shrink
-        if (currentDigitCount > requiredDigitCount)
-        {
-            for (int i = currentDigitCount - 1; i >= requiredDigitCount; i--)
-            {
-                world.DestroyEntity(scoreDigits.digits[i]);
-            }
-
-            Array.Resize(ref scoreDigits.digits, requiredDigitCount);
-            return;
-        }
-
-        // Grow
-        Array.Resize(ref scoreDigits.digits, requiredDigitCount);
-
-        DigitTexture initialDigitTexture = digitTextures.GetDigitTexture(0);
-        for (int i = currentDigitCount; i < requiredDigitCount; i++)
-        {
-            scoreDigits.digits[i] = PrefabFactory.CreateDigit(
-                world,
-                initialDigitTexture.Texture,
-                0);
-        }
     }
 
     /// <summary>

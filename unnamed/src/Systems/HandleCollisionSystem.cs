@@ -37,7 +37,7 @@ public partial class HandleCollisionSystem : BaseSystem
         .Build();
 
     [ForEach]
-    private static void Update(in Collided collided, EntityHandle e, World world, [Resource] in DeltaTime dt,
+    private static void Update(in Collided collided, EntityHandle e, WorldView world, [Resource] in DeltaTime dt,
         [Resource] in ActionControlHandler<EnemyAction> actionHandler, [Resource] in AssetStore assetStore,
         [Resource] ref State<GameState> gameState)
     {
@@ -124,7 +124,7 @@ public partial class HandleCollisionSystem : BaseSystem
     }
 
     private static void HandleWinCountdown(EntityHandle handle, float dt, ref State<GameState> gameState,
-        World world)
+        WorldView world)
     {
         ref TriggerStageEnd stageEnd = ref handle.Get<TriggerStageEnd>();
         ref Entity player = ref handle.Get<Collided>().CollidedWith;

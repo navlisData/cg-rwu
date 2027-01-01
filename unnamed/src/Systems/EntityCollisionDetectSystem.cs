@@ -23,7 +23,7 @@ public partial class EntityCollisionDetectSystem : BaseSystem
 
     [ForEach]
     private static void Update(in Projectile projectileInfo, in EntityCollisionBehavior collisionBehavior,
-        in Transform transform, EntityHandle projectile, World world, [Resource] in DeltaTime dt)
+        in Transform transform, EntityHandle projectile, WorldView world, [Resource] in DeltaTime dt)
     {
         Vector3 projectilePos = transform.Position;
 

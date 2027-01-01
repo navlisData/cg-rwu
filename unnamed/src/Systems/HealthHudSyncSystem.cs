@@ -20,7 +20,7 @@ public sealed partial class HealthHudSyncSystem : BaseSystem
     /// </summary>
     [ForEach]
     [With<HealthHudVisualDirty>]
-    private static void Update(in EntityStats stats, in HudHearts hud, EntityHandle e, World world,
+    private static void Update(in EntityStats stats, in HudHearts hud, EntityHandle e, WorldView world,
         [Resource] in AssetStore assetStore)
     {
         int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);

@@ -54,7 +54,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         this.white.Dispose();
     }
 
-    public override void Run(World world)
+    public override void Run(WorldView world)
     {
         Camera2D camera = world.GetResource<Camera2D>();
         Matrix4 viewProjection = camera.ViewProjection;
@@ -117,7 +117,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         }
     }
 
-    private void CollectSolid(World world, in AssetStore assets, SolidItems target, SolidItems obstacleTarget,
+    private void CollectSolid(WorldView world, in AssetStore assets, SolidItems target, SolidItems obstacleTarget,
         QuadFilter isNeeded)
     {
         foreach (Entity e in GroupQuery.AsEnumerator(world))
@@ -155,7 +155,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         }
     }
 
-    private void CollectBlended(World world, in AssetStore assets)
+    private void CollectBlended(WorldView world, in AssetStore assets)
     {
         foreach (Entity e in SpriteQuery.AsEnumerator(world))
         {
@@ -185,7 +185,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         }
     }
 
-    private void CollectGauges(World world)
+    private void CollectGauges(WorldView world)
     {
         foreach (Entity e in GaugeQuery.AsEnumerator(world))
         {
@@ -215,7 +215,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         this.translucent.Add(new BlendedItem(texture, item, (-item.Quad.Origin.Y, id)));
     }
 
-    private static SpriteBatch.Cutout? FindCutout(World world)
+    private static SpriteBatch.Cutout? FindCutout(WorldView world)
     {
         if (!world.TryGetResource(out SeeThrough seeThrough))
         {
@@ -240,7 +240,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
     }
 
     // shortcut: assumes the ground is at height 0, use the height of the floor below once there are several.
-    private static Quad Place(World world, Entity e, in Sprite sprite)
+    private static Quad Place(WorldView world, Entity e, in Sprite sprite)
     {
         Quad quad = world.Get<Transform>(e).ToQuad(sprite.Frame.Pivot, sprite.IsFlat);
         if (sprite.IsFlat)

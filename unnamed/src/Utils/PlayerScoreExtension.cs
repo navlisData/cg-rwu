@@ -10,7 +10,7 @@ namespace unnamed.Utils;
 
 public static class PlayerScoreExtension
 {
-    public static void SetPlayerScore(this World world, in Entity player, int scorePoints)
+    public static void SetPlayerScore(this WorldView world, in Entity player, int scorePoints)
     {
         ref PlayerScore score = ref world.GetResource<PlayerScore>();
         score.Value = scorePoints;
@@ -23,13 +23,13 @@ public static class PlayerScoreExtension
         }
     }
 
-    public static void DecreasePlayerScore(this World world, in Entity player, int score)
+    public static void DecreasePlayerScore(this WorldView world, in Entity player, int score)
     {
         int newScore = Math.Max(0, world.GetResource<PlayerScore>().Value - score);
         SetPlayerScore(world, player, newScore);
     }
 
-    public static void IncreasePlayerScore(this World world, in Entity player, int score)
+    public static void IncreasePlayerScore(this WorldView world, in Entity player, int score)
     {
         int newScore = world.GetResource<PlayerScore>().Value + score;
         SetPlayerScore(world, player, newScore);

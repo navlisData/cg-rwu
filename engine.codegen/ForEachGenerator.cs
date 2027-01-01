@@ -88,7 +88,7 @@ public sealed class ForEachGenerator : IIncrementalGenerator
             {
                 Ecs + "Entity" => "entity",
                 Ecs + "EntityHandle" => "world.Handle(entity)",
-                Ecs + "World" => "world",
+                Ecs + "WorldView" => "world",
                 _ => null
             };
             bool isResource = Has(parameter, "ResourceAttribute");
@@ -119,7 +119,7 @@ public sealed class ForEachGenerator : IIncrementalGenerator
             {
                 return Error(parameter,
                     $"'{parameter.Name}' must be a component struct with 'ref' or 'in', a [Resource] struct, or an " +
-                    "Entity, EntityHandle or World without modifier or attribute");
+                    "Entity, EntityHandle or WorldView without modifier or attribute");
             }
         }
 
@@ -154,7 +154,7 @@ public sealed class ForEachGenerator : IIncrementalGenerator
         source.Append($$"""
                     .Build();
 
-                public override void Run({{Ecs}}World world)
+                public override void Run({{Ecs}}WorldView world)
                 {
 
             """);

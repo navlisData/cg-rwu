@@ -69,7 +69,7 @@ public sealed partial class ParameterSystem : BaseSystem
     public List<Entity> Visited { get; } = [];
 
     [ForEach]
-    private void Update(World world, [Resource] in Factor factor, ref A a, Entity entity, [Resource] ref Sum sum, in B b,
+    private void Update(WorldView world, [Resource] in Factor factor, ref A a, Entity entity, [Resource] ref Sum sum, in B b,
         EntityHandle handle)
     {
         a.Value += b.Value * factor.Value;

@@ -16,7 +16,7 @@ public sealed partial class SpawnerSystem : BaseSystem
 {
     [ForEach]
     [WithAny<Transform, UiTransform>]
-    private static void Update(ref Spawner spawner, EntityHandle e, World world, [Resource] in DeltaTime dt,
+    private static void Update(ref Spawner spawner, EntityHandle e, WorldView world, [Resource] in DeltaTime dt,
         [Resource] in Map map)
     {
         spawner.SpawnTime += dt;

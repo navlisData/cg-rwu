@@ -15,7 +15,7 @@ public static class GameSchedulerExtensions
     /// <returns>The current scheduler instance.</returns>
     public static SystemScheduler<GameState> Always(
         this SystemScheduler<GameState> scheduler,
-        Action<World> run)
+        Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(run);
@@ -31,7 +31,7 @@ public static class GameSchedulerExtensions
     /// <returns>The current scheduler instance.</returns>
     public static SystemScheduler<GameState> DuringGameplay(
         this SystemScheduler<GameState> scheduler,
-        Action<World> run)
+        Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(run);
@@ -47,7 +47,7 @@ public static class GameSchedulerExtensions
     /// <returns>The current scheduler instance.</returns>
     public static SystemScheduler<GameState> WhilePaused(
         this SystemScheduler<GameState> scheduler,
-        Action<World> run)
+        Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(run);
@@ -63,7 +63,7 @@ public static class GameSchedulerExtensions
     /// <returns>The current scheduler instance.</returns>
     public static SystemScheduler<GameState> WhenWon(
         this SystemScheduler<GameState> scheduler,
-        Action<World> run)
+        Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(run);
@@ -79,7 +79,7 @@ public static class GameSchedulerExtensions
     /// <returns>The current scheduler instance.</returns>
     public static SystemScheduler<GameState> WhenLost(
         this SystemScheduler<GameState> scheduler,
-        Action<World> run)
+        Action<WorldView> run)
     {
         ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(run);

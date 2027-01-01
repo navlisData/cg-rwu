@@ -9,7 +9,7 @@ namespace Engine.Ecs.Systems;
 ///     <list type="bullet">
 ///         <item><c>ref T</c> or <c>in T</c>: a component the entity must have, to change or only to read</item>
 ///         <item><see cref="ResourceAttribute">[Resource]</see>: a resource</item>
-///         <item><see cref="Entity" />, <see cref="EntityHandle" /> or <see cref="World" /></item>
+///         <item><see cref="Entity" />, <see cref="EntityHandle" /> or <see cref="WorldView" /></item>
 ///     </list>
 ///     The class has to be <c>partial</c> and derive from <see cref="BaseSystem" />.
 /// </remarks>

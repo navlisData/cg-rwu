@@ -31,9 +31,9 @@ public sealed class Query
     ///     Returns a stack-only enumerator over entities matching this query in the given world.
     /// </summary>
     /// <param name="world">The ECS world to enumerate.</param>
-    public EntityEnumerator AsEnumerator(World world)
+    public EntityEnumerator AsEnumerator(WorldView world)
     {
-        return new EntityEnumerator(world, this.with, this.without, this.withAny);
+        return new EntityEnumerator(world.World, this.with, this.without, this.withAny);
     }
 
     /// <summary>
@@ -49,7 +49,7 @@ public sealed class Query
     /// <exception cref="InvalidOperationException">
     ///     Thrown when no entities match the query, or when more than one entity matches.
     /// </exception>
-    public Entity Single(World world)
+    public Entity Single(WorldView world)
     {
         EntityEnumerator e = this.AsEnumerator(world);
 
@@ -83,7 +83,7 @@ public sealed class Query
     /// <returns>
     ///     <see langword="true" /> if exactly one entity matches the query; otherwise <see langword="false" />.
     /// </returns>
-    public bool TrySingle(World world, out Entity entity)
+    public bool TrySingle(WorldView world, out Entity entity)
     {
         EntityEnumerator e = this.AsEnumerator(world);
 

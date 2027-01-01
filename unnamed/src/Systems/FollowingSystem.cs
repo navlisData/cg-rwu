@@ -12,7 +12,7 @@ namespace unnamed.Systems;
 public sealed partial class FollowingSystem : BaseSystem
 {
     [ForEach]
-    private static void Update(in Follows follows, in Transform transform, EntityHandle e, World world)
+    private static void Update(in Follows follows, in Transform transform, EntityHandle e, WorldView world)
     {
         Vector3 targetPosition = world.Get<Transform>(follows.Target).Position;
         Vector2 positionDifference = (targetPosition - transform.Position).Xy;

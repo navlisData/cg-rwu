@@ -21,7 +21,7 @@ public sealed partial class DestroyEntitySystem : BaseSystem
     private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
 
     [ForEach]
-    private static void Update(ref MarkedToDestroy mark, EntityHandle e, World world, [Resource] in DeltaTime dt)
+    private static void Update(ref MarkedToDestroy mark, EntityHandle e, WorldView world, [Resource] in DeltaTime dt)
     {
         mark.RemainingLifetime -= dt;
         if (mark.RemainingLifetime > 0f)
@@ -37,7 +37,7 @@ public sealed partial class DestroyEntitySystem : BaseSystem
         e.Commands.Destroy();
     }
 
-    private static void DropLoot(EntityHandle handle, Entity player, World world)
+    private static void DropLoot(EntityHandle handle, Entity player, WorldView world)
     {
         ref LootTable lootTable = ref handle.Get<LootTable>();
         Vector3 position = handle.Get<Transform>().Position;

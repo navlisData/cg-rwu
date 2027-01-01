@@ -11,12 +11,12 @@ public struct Spawner(
     int spawnOdds,
     int spawnAmount,
     float spawnRadius,
-    Func<World, Vector3, Entity>? spawnEntity,
-    Func<World, Vector2, Entity>? spawnEntityA,
+    Func<WorldView, Vector3, Entity>? spawnEntity,
+    Func<WorldView, Vector2, Entity>? spawnEntityA,
     TileFlags? allowedSpawnLocations)
 {
-    public readonly Func<World, Vector3, Entity>? SpawnEntity = spawnEntity;
-    public readonly Func<World, Vector2, Entity>? SpawnEntityA = spawnEntityA;
+    public readonly Func<WorldView, Vector3, Entity>? SpawnEntity = spawnEntity;
+    public readonly Func<WorldView, Vector2, Entity>? SpawnEntityA = spawnEntityA;
     public readonly float SpawnTimeMax = spawnTimeMax;
     public readonly int SpawnOdds = spawnOdds;
     public readonly int SpawnAmount = spawnAmount;

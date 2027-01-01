@@ -16,7 +16,7 @@ namespace unnamed.systems;
 public sealed partial class MoveSystem : BaseSystem
 {
     [ForEach]
-    private static void Update(ref Transform transform, in Velocity velocity, EntityHandle e, World world,
+    private static void Update(ref Transform transform, in Velocity velocity, EntityHandle e, WorldView world,
         [Resource] in DeltaTime dt, [Resource] in Map map)
     {
         Vector2 halfWidth = new(transform.Size.X / 2, 0);
@@ -58,7 +58,7 @@ public sealed partial class MoveSystem : BaseSystem
         }
     }
 
-    private static bool HandleWallCollision(EntityHandle handle, Vector3 position, Vector2 offset, World world)
+    private static bool HandleWallCollision(EntityHandle handle, Vector3 position, Vector2 offset, WorldView world)
     {
         if (!handle.Has<Projectile>())
         {
