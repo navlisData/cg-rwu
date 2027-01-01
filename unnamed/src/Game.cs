@@ -80,6 +80,7 @@ public sealed class Game : GameWindow
     private readonly PlayerEntityCollisionSystem playerEntityCollisionSystem;
     private readonly PlayerMoveSystem playerMoveSystem;
     private readonly PlayerShootSystem playerShootSystem;
+    private readonly PortalSystem portalSystem;
     private readonly PulseAnimationSystem pulseAnimationSystem;
     private readonly ScoreLayoutSystem scoreLayoutSystem;
     private readonly ScoreSyncSystem scoreSyncSystem;
@@ -129,6 +130,7 @@ public sealed class Game : GameWindow
         this.handleCollisionSystem = new HandleCollisionSystem();
         this.healthSyncSystem = new HealthHudSyncSystem();
         this.healthLayoutSystem = new HealthHudLayoutSystem();
+        this.portalSystem = new PortalSystem();
         this.pulseAnimationSystem = new PulseAnimationSystem();
         this.scoreLayoutSystem = new ScoreLayoutSystem();
         this.scoreSyncSystem = new ScoreSyncSystem();
@@ -310,6 +312,7 @@ public sealed class Game : GameWindow
             .DuringGameplay(this.move.Run)
             .DuringGameplay(this.entityCollisionDetectSystem.Run)
             .DuringGameplay(this.playerEntityCollisionSystem.Run)
+            .DuringGameplay(this.portalSystem.Run)
             .DuringGameplay(this.handleCollisionSystem.Run)
             .DuringGameplay(this.enemyHealthBarSystem.Run)
             .DuringGameplay(this.healthSyncSystem.Run)

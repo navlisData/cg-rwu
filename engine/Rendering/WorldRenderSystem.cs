@@ -175,7 +175,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
             Item item = new(sprite.Frame.RectPx, quad, sprite.Tint ?? Color4.Black, sprite.Tint.HasValue ? 1f : 0f);
             if (sprite.IsFlat)
             {
-                // Flat sprites lie next to each other, so any fixed order works.
+                // Flat sprites all lie at the same depth, so newer ones go on top of older ones.
                 this.flat.Add(new BlendedItem(texture, item, (0f, e.Id)));
             }
             else

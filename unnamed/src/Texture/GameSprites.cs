@@ -314,6 +314,10 @@ public static class GameSprites
 
         assetStore.Register(GameAssets.Props.Portal,
             SpriteSlicer.FromRect(propsSpritesheet, new Rectangle(353, 269, 94, 72), Pivot.Center));
+
+        TextureGrid runeTextureGrid = new(5, 5, 330, 266, 2, 2, 2, 2);
+        assetStore.Register(GameAssets.Props.PortalRunes,
+            SpriteSlicer.FromGrid(Pivot.Center, propsSpritesheet, runeTextureGrid, [1, 3, 2, 0]));
     }
 
     private static void InitFallback(AssetStore assetStore)
