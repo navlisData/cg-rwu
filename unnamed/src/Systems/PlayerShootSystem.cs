@@ -1,7 +1,6 @@
 using engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -23,30 +22,26 @@ namespace unnamed.Systems;
 /// <summary>
 ///     Shoots at the mouse position.
 /// </summary>
-public sealed class PlayerShootSystem : BaseSystem
+public sealed partial class PlayerShootSystem : BaseSystem
 {
     private const float BulletSpeed = 7.5f;
 
-    private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    private static void Update(ref EntityStats stats, ref PlayerActionState state, in Transform transform, World world,
+        [Resource] in Input<GameAction> input, [Resource] in Events<GameAction> actions,
+        [Resource] in ActionControlHandler<PlayerAction> actionHandler, [Resource] in AssetStore assetStore,
+        [Resource] in Camera2D camera, [Resource] in DeltaTime dt)
     {
-        if (!PlayerQuery.TrySingle(world, out Entity player))
+        stats.AttackCooldown -= dt;
+
+        if (!actions.Contains(GameAction.Shoot) || stats.AttackCooldown > 0f)
         {
             return;
         }
 
-        ref EntityStats stats = ref world.Get<EntityStats>(player);
-        stats.AttackCooldown -= world.GetResource<DeltaTime>();
-
-        if (!world.GetResource<Events<GameAction>>().Contains(GameAction.Shoot) || stats.AttackCooldown > 0f)
-        {
-            return;
-        }
-
-        AnimationClip clip = world.GetResource<AssetStore>().Get(GameAssets.Player.Attack.East);
-        ref PlayerActionState state = ref world.Get<PlayerActionState>(player);
-        world.GetResource<ActionControlHandler<PlayerAction>>().TryUpdateAction(
+        AnimationClip clip = assetStore.Get(GameAssets.Player.Attack.East);
+        actionHandler.TryUpdateAction(
             ref state.CurrentAction,
             ref state.RemainingTime,
             PlayerAction.Shoot,
@@ -59,9 +54,8 @@ public sealed class PlayerShootSystem : BaseSystem
             return;
         }
 
-        Vector3 position = world.Get<Transform>(player).Position;
-        Vector2 target = world.GetResource<Camera2D>()
-            .ScreenToGround(world.GetResource<Input<GameAction>>().MousePosition);
+        Vector3 position = transform.Position;
+        Vector2 target = camera.ScreenToGround(input.MousePosition);
         Vector2 direction = Vector2.NormalizeFast(target - position.Xy);
 
         PrefabFactory.CreateBullet(world, position + new Vector3(0f, 0f, 2f),

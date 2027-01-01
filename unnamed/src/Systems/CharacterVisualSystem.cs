@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -13,17 +12,15 @@ using unnamed.Texture.NonDirectionalAction;
 
 namespace unnamed.systems;
 
-public sealed class CharacterVisualSystem()
-    : EntitySetSystem<AssetStore, DirectedActionDatabase, NonDirectionalActionDatabase>(
-        new QueryBuilder()
-            .With<Character>()
-            .WithAny<AlignedCharacter, NonDirectionalCharacter>()
-            .Without<Hidden>()
-            .Build()
-    )
+public sealed partial class CharacterVisualSystem : BaseSystem
 {
-    protected override void Update(ref AssetStore assetStore, ref DirectedActionDatabase directedActionDatabase,
-        ref NonDirectionalActionDatabase nonDirectionalActionDatabase, EntityHandle e)
+    [ForEach]
+    [With<Character>]
+    [WithAny<AlignedCharacter, NonDirectionalCharacter>]
+    [Without<Hidden>]
+    private static void Update(EntityHandle e, [Resource] in AssetStore assetStore,
+        [Resource] in DirectedActionDatabase directedActionDatabase,
+        [Resource] in NonDirectionalActionDatabase nonDirectionalActionDatabase)
     {
         VisualType resolvedType;
         if (e.Has<AlignedCharacter>())

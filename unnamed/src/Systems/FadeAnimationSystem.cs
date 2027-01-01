@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -11,17 +10,11 @@ using unnamed.Resources;
 
 namespace unnamed.Systems;
 
-public sealed class FadeAnimationSystem() : EntitySetSystem<DeltaTime>(new QueryBuilder()
-    .With<FadeAnimation>()
-    .With<Sprite>()
-    .Build()
-)
+public sealed partial class FadeAnimationSystem : BaseSystem
 {
-    protected override void Update(ref DeltaTime dt, EntityHandle e)
+    [ForEach]
+    private static void Update(ref FadeAnimation fade, ref Sprite sprite, EntityHandle e, [Resource] in DeltaTime dt)
     {
-        ref FadeAnimation fade = ref e.Get<FadeAnimation>();
-        ref Sprite sprite = ref e.Get<Sprite>();
-
         if (!sprite.Tint.HasValue)
         {
             e.Commands.Remove<FadeAnimation>();

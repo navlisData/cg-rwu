@@ -1,7 +1,6 @@
 using engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using unnamed.Components.General;
@@ -15,26 +14,21 @@ namespace unnamed.Systems;
 /// <summary>
 ///     Shows the player's current action and ends it when its time is up.
 /// </summary>
-public sealed class PlayerActionSystem : BaseSystem
+public sealed partial class PlayerActionSystem : BaseSystem
 {
-    private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
-
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    private static void Update(ref PlayerActionState state, ref AlignedCharacter character,
+        [Resource] in ActionControlHandler<PlayerAction> actionHandler, [Resource] in DeltaTime dt)
     {
-        if (!PlayerQuery.TrySingle(world, out Entity player))
-        {
-            return;
-        }
-
-        ref PlayerActionState state = ref world.Get<PlayerActionState>(player);
         if (state.CurrentAction is { } action)
         {
-            world.Get<AlignedCharacter>(player).ActionIndex = (byte)action;
+            character.ActionIndex = (byte)action;
         }
 
-        world.GetResource<ActionControlHandler<PlayerAction>>().Sync(
+        actionHandler.Sync(
             ref state.CurrentAction,
             ref state.RemainingTime,
-            world.GetResource<DeltaTime>());
+            dt);
     }
 }

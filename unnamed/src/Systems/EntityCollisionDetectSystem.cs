@@ -16,70 +16,56 @@ using unnamed.Utils.Health;
 
 namespace unnamed.systems;
 
-public class EntityCollisionDetectSystem : BaseSystem
+public partial class EntityCollisionDetectSystem : BaseSystem
 {
-    private static readonly Query ProjectileQuery = new QueryBuilder()
-        .With<Projectile>()
-        .With<EntityCollisionBehavior>()
-        .With<Transform>()
-        .Build();
-
     private static readonly Query EnemyQuery = new QueryBuilder()
         .With<Enemy>().With<EntityStats>().Build();
 
-    public override void Run(World world)
+    [ForEach]
+    private static void Update(in Projectile projectileInfo, in EntityCollisionBehavior collisionBehavior,
+        in Transform transform, EntityHandle projectile, World world, [Resource] in DeltaTime dt)
     {
-        ref DeltaTime dt = ref world.GetResource<DeltaTime>();
+        Vector3 projectilePos = transform.Position;
 
-        foreach (Entity e in ProjectileQuery.AsEnumerator(world))
+        if (projectile.Has<CollisionCooldown>())
         {
-            EntityHandle projectile = world.Handle(e);
-
-            Vector3 projectilePos = projectile.Get<Transform>().Position;
-            ref EntityCollisionBehavior collisionBehavior = ref projectile.Get<EntityCollisionBehavior>();
-            ref Projectile projectileInfo = ref projectile.Get<Projectile>();
-
-            if (projectile.Has<CollisionCooldown>())
+            ref CollisionCooldown cooldown = ref projectile.Get<CollisionCooldown>();
+            cooldown.RemainingTime -= dt;
+            if (cooldown.RemainingTime > 0f)
             {
-                projectile.Get<CollisionCooldown>().RemainingTime -= dt;
-                if (projectile.Get<CollisionCooldown>().RemainingTime <= 0f)
-                {
-                    projectile.Commands.Remove<CollisionCooldown>();
-                }
-                else
-                {
-                    continue;
-                }
+                return;
             }
 
-            foreach (Entity enemy in EnemyQuery.AsEnumerator(world))
+            projectile.Commands.Remove<CollisionCooldown>();
+        }
+
+        foreach (Entity enemy in EnemyQuery.AsEnumerator(world))
+        {
+            EntityHandle enemyHandle = world.Handle(enemy);
+
+            Vector3 distance = enemyHandle.Get<Transform>().Position - projectilePos;
+
+            if (!(distance.Xy.LengthFast <= 1f))
             {
-                EntityHandle enemyHandle = world.Handle(enemy);
-
-                Vector3 distance = enemyHandle.Get<Transform>().Position - projectilePos;
-
-                if (!(distance.Xy.LengthFast <= 1f))
-                {
-                    continue;
-                }
-
-                if (collisionBehavior.Explode())
-                {
-                    PrefabFactory.CreateExplosion(world, projectilePos, projectileInfo.ExplosionAnimation);
-                }
-
-                if (collisionBehavior.DestroySelf())
-                {
-                    projectile.Commands.Add(new MarkedToDestroy());
-                }
-                else
-                {
-                    projectile.Commands.Add(new CollisionCooldown(0.5f));
-                }
-
-                enemyHandle.Commands.Add(new Collided());
-                enemyHandle.AddDamage(projectileInfo.Damage);
+                continue;
             }
+
+            if (collisionBehavior.Explode())
+            {
+                PrefabFactory.CreateExplosion(world, projectilePos, projectileInfo.ExplosionAnimation);
+            }
+
+            if (collisionBehavior.DestroySelf())
+            {
+                projectile.Commands.Add(new MarkedToDestroy());
+            }
+            else
+            {
+                projectile.Commands.Add(new CollisionCooldown(0.5f));
+            }
+
+            enemyHandle.Commands.Add(new Collided());
+            enemyHandle.AddDamage(projectileInfo.Damage);
         }
     }
 }

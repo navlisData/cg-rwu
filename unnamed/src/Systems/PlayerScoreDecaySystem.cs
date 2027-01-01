@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using unnamed.Components.General;
@@ -10,27 +9,19 @@ using unnamed.Utils;
 
 namespace unnamed.systems;
 
-public sealed class PlayerScoreDecaySystem()
-    : BaseSystem
+public sealed partial class PlayerScoreDecaySystem : BaseSystem
 {
-    private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().With<ScoreDigits>().Build();
-
     private const float BaseDecayTickIntervalSeconds = 3f;
     private const float MinimumDecayTickIntervalSeconds = 1.2f;
     private const float DecayTickIntervalFactor = 0.80f;
 
-    public override void Run(World world)
+    [ForEach]
+    [With<Player>]
+    [With<ScoreDigits>]
+    private static void Update(Entity player, World world, [Resource] in Level level, [Resource] in DeltaTime dt,
+        [Resource] ref PlayerScoreDecayTimer decayTimer)
     {
-        int level = world.GetResource<Level>().Value;
         float tickIntervalSeconds = CalculateDecayTickIntervalSeconds(level);
-
-        if (!PlayerQuery.TrySingle(world, out Entity player))
-        {
-            return;
-        }
-
-        ref DeltaTime dt = ref world.GetResource<DeltaTime>();
-        ref PlayerScoreDecayTimer decayTimer = ref world.GetResource<PlayerScoreDecayTimer>();
 
         decayTimer.ElapsedSeconds += dt;
 

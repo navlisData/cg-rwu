@@ -16,38 +16,25 @@ using unnamed.Utils.Loot;
 
 namespace unnamed.systems;
 
-public sealed class DestroyEntitySystem : BaseSystem
+public sealed partial class DestroyEntitySystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<MarkedToDestroy>()
-        .Build();
-
     private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
 
-    public override void Run(World world)
+    [ForEach]
+    private static void Update(ref MarkedToDestroy mark, EntityHandle e, World world, [Resource] in DeltaTime dt)
     {
-        ref DeltaTime dt = ref world.GetResource<DeltaTime>();
-        Entity player = PlayerQuery.Single(world);
-
-        foreach (Entity e in Query.AsEnumerator(world))
+        mark.RemainingLifetime -= dt;
+        if (mark.RemainingLifetime > 0f)
         {
-            EntityHandle handle = world.Handle(e);
-
-            ref MarkedToDestroy mtd = ref handle.Get<MarkedToDestroy>();
-            mtd.RemainingLifetime -= dt;
-
-            if (mtd.RemainingLifetime > 0f)
-            {
-                continue;
-            }
-
-            if (handle.Has<LootTable>())
-            {
-                DropLoot(handle, player, world);
-            }
-
-            handle.Commands.Destroy();
+            return;
         }
+
+        if (e.Has<LootTable>())
+        {
+            DropLoot(e, PlayerQuery.Single(world), world);
+        }
+
+        e.Commands.Destroy();
     }
 
     private static void DropLoot(EntityHandle handle, Entity player, World world)

@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -16,27 +15,15 @@ using unnamed.Utils.Health;
 
 namespace unnamed.systems;
 
-public sealed class HealthHudLayoutSystem : BaseSystem
+public sealed partial class HealthHudLayoutSystem : BaseSystem
 {
-    private static readonly Query Query = new QueryBuilder()
-        .With<EntityStats>()
-        .With<Player>()
-        .With<HealthHudLayoutDirty>()
-        .Build();
-
-    public override void Run(World world)
-    {
-        foreach (Entity e in Query.AsEnumerator(world))
-        {
-            Update(world, world.Handle(e));
-        }
-    }
-
-    private static void Update(World world, EntityHandle e)
+    [ForEach]
+    [With<Player>]
+    [With<HealthHudLayoutDirty>]
+    private static void Update(in EntityStats stats, EntityHandle e, World world)
     {
         e.Ensure(new HudHearts { hearts = [] });
 
-        ref EntityStats stats = ref e.Get<EntityStats>();
         ref HudHearts hud = ref e.Get<HudHearts>();
 
         int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);

@@ -1,7 +1,6 @@
 using engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using unnamed.Components.General;
@@ -13,21 +12,13 @@ using unnamed.Resources;
 
 namespace unnamed.systems;
 
-public sealed class EnemyControlSystem()
-    : EntitySetSystem<DeltaTime, ActionControlHandler<EnemyAction>>(
-        new QueryBuilder()
-            .With<Enemy>()
-            .With<NonDirectionalCharacter>()
-            .With<EnemyActionState>()
-            .Build()
-    )
+public sealed partial class EnemyControlSystem : BaseSystem
 {
-    protected override void Update(ref DeltaTime dt, ref ActionControlHandler<EnemyAction> actionHandler,
-        EntityHandle e)
+    [ForEach]
+    [With<Enemy>]
+    private static void Update(ref NonDirectionalCharacter nonDirectionalCharacter, ref EnemyActionState enemyState,
+        EntityHandle e, [Resource] in DeltaTime dt, [Resource] in ActionControlHandler<EnemyAction> actionHandler)
     {
-        ref NonDirectionalCharacter nonDirectionalCharacter = ref e.Get<NonDirectionalCharacter>();
-        ref EnemyActionState enemyState = ref e.Get<EnemyActionState>();
-
         EnemyAction action = e.Has<Velocity>()
             ? EnemyAction.Move
             : EnemyAction.Idle;

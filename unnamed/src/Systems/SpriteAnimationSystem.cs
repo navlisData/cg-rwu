@@ -1,5 +1,4 @@
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
 using engine.Rendering;
@@ -11,16 +10,11 @@ using unnamed.Resources;
 
 namespace unnamed.Systems;
 
-public sealed class SpriteAnimationSystem() : EntitySetSystem<DeltaTime>(
-    new QueryBuilder()
-        .With<AnimatedSprite>()
-        .Build()
-)
+public sealed partial class SpriteAnimationSystem : BaseSystem
 {
-    protected override void Update(ref DeltaTime dt, EntityHandle e)
+    [ForEach]
+    private static void Update(ref AnimatedSprite animatedSprite, EntityHandle e, [Resource] in DeltaTime dt)
     {
-        ref AnimatedSprite animatedSprite = ref e.Get<AnimatedSprite>();
-
         bool updated = HandleAnimationRequest(ref animatedSprite);
         if (animatedSprite.AnimationClip is null)
         {
