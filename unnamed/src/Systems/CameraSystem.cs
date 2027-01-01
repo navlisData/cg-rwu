@@ -20,18 +20,16 @@ public sealed class CameraSystem : BaseSystem
         ref DeltaTime dt = ref world.GetResource<DeltaTime>();
 
         Entity player = PlayerQuery.Single(world);
-        Position playerPos = world.Get<Position>(player);
+        Vector2 playerPos = world.Get<Transform>(player).Position.Xy;
 
-        camera.Position = Position.Lerp(camera.Position, playerPos, 5f * dt.Value);
-
-        Vector2 cameraPos = camera.Position.ToWorldPosition();
+        camera.Position = Vector2.Lerp(camera.Position, playerPos, 5f * dt.Value);
 
         float halfHeight = camera.OrthographicSize * 0.5f / camera.Zoom;
         float aspectRatio = camera.Viewport.X / (float)camera.Viewport.Y;
         float halfWidth = halfHeight * aspectRatio;
 
         camera.View =
-            Matrix4.CreateTranslation(-cameraPos.X, -cameraPos.Y, 0f) *
+            Matrix4.CreateTranslation(-camera.Position.X, -camera.Position.Y, 0f) *
             Matrix4.CreateRotationZ(-camera.Rotation);
 
         camera.Projection = Matrix4.CreateOrthographicOffCenter(

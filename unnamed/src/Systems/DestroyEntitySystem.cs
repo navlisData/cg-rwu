@@ -2,6 +2,8 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using OpenTK.Mathematics;
+
 using unnamed.Components.Drops;
 using unnamed.Components.Map;
 using unnamed.Components.Physics;
@@ -50,7 +52,7 @@ public sealed class DestroyEntitySystem : BaseSystem
     private static void DropLoot(EntityHandle handle, Entity player, World world)
     {
         ref LootTable lootTable = ref handle.Get<LootTable>();
-        ref Position position = ref handle.Get<Position>();
+        Vector3 position = handle.Get<Transform>().Position;
 
         Span<DropType> drops = stackalloc DropType[lootTable.DropCount];
         int count = LootApi.Roll(lootTable, Random.Shared, drops);

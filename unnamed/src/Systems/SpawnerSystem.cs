@@ -17,7 +17,7 @@ public sealed class SpawnerSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<Spawner>()
-        .WithAny<Position, AbsolutePosition>()
+        .WithAny<Transform, AbsolutePosition>()
         .Build();
 
     public override void Run(World world)
@@ -43,9 +43,9 @@ public sealed class SpawnerSystem : BaseSystem
 
         Random rng = Random.Shared;
 
-        if (e.Has<Position>())
+        if (e.Has<Transform>())
         {
-            Position position = e.Get<Position>();
+            Vector3 position = e.Get<Transform>().Position;
 
             if (spawner.SpawnEntity == null)
             {
@@ -61,11 +61,11 @@ public sealed class SpawnerSystem : BaseSystem
 
                 Vector2 variance = new((rng.NextSingle() * 2 * spawner.SpawnRadius) - spawner.SpawnRadius,
                     (rng.NextSingle() * 2 * spawner.SpawnRadius) - spawner.SpawnRadius);
-                position += variance;
+                position.Xy += variance;
 
                 if (spawner.AllowedSpawnLocations.HasValue)
                 {
-                    Tile? tile = map.GetTileAt(world, position);
+                    Tile? tile = map.GetTileAt(world, position.Xy);
                     if (!tile.HasValue || !((spawner.AllowedSpawnLocations & tile.Value.Flags) > 0))
                     {
                         continue;

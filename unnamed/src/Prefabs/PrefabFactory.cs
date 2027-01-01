@@ -19,15 +19,14 @@ namespace unnamed.Prefabs;
 
 public static class PrefabFactory
 {
-    public static Entity CreatePlayer(World world, Position startPos)
+    public static Entity CreatePlayer(World world, Vector3 startPos)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
             .Add(new Player())
-            .Add(startPos)
             .Add(new Velocity())
-            .Add(new Transform { Size = new Vector2(1f, 1f), Scale = 5f })
+            .Add(new Transform { Position = startPos, Size = new Vector2(1f, 1f), Scale = 5f })
             .Add(new Sprite(assetStore.FirstAnimationFrame(GameAssets.Player.Run.South)))
             .Add(new AlignedCharacter
             {
@@ -73,13 +72,12 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateEnemy(World world, Position startPos, Entity target, int level)
+    public static Entity CreateEnemy(World world, Vector3 startPos, Entity target, int level)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
-            .Add(startPos)
-            .Add(new Transform { Size = new Vector2(1f, 1f), Scale = 3 })
+            .Add(new Transform { Position = startPos, Size = new Vector2(1f, 1f), Scale = 3 })
             .Add(new Sprite(assetStore.FirstAnimationFrame(GameAssets.Enemy.Slime1.Idle)))
             .Add(new NonDirectionalCharacter { CharacterType = CharacterType.Enemy })
             .Add(new VisibleEntity())
@@ -114,13 +112,12 @@ public static class PrefabFactory
             TextAlignment.Center);
     }
 
-    public static Entity CreateBullet(World world, Position startPos, Velocity velocity, float rotation, float height)
+    public static Entity CreateBullet(World world, Vector3 startPos, Velocity velocity, float rotation)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
-            .Add(startPos)
-            .Add(new Transform { Size = new Vector2(2f, 1f), Scale = 2.4f, Rotation = rotation, Height = height })
+            .Add(new Transform { Position = startPos, Size = new Vector2(2f, 1f), Scale = 2.4f, Rotation = rotation })
             .Add(new AnimatedSprite(0, null, assetStore.Get(GameAssets.Projectile.Fireball), 0, Pivot.Center))
             .Add(velocity)
             .Add(new Projectile
@@ -161,16 +158,15 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateDrop(World world, DropType dropType, Position position,
+    public static Entity CreateDrop(World world, DropType dropType, Vector3 position,
         Entity player)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
         StaticSprite frame = assetStore.Get(dropType.GetAsset());
-        Transform transform = new() { Size = new Vector2(1f, 1f), Scale = 1.5f };
+        Transform transform = new() { Position = position, Size = new Vector2(1f, 1f), Scale = 1.5f };
 
         EntityHandle dropHandle = world.Create()
             .Add(new VisibleEntity())
-            .Add(position)
             .Add(dropType)
             .Add(new PulseAnimation(transform, 1.45f, 1.65f, 0.8f))
             .Add(new CanCollideWithPlayer { Range = 0.5f })
@@ -182,27 +178,24 @@ public static class PrefabFactory
         return dropHandle.ToEntity();
     }
 
-    public static Entity CreateExplosion(World world, Position position, float height,
-        AssetRef<AnimationClip> animationClip)
+    public static Entity CreateExplosion(World world, Vector3 position, AssetRef<AnimationClip> animationClip)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
-            .Add(position)
-            .Add(new Transform { Size = new Vector2(1f, 1f), Scale = 5f, Height = height })
+            .Add(new Transform { Position = position, Size = new Vector2(1f, 1f), Scale = 5f })
             .Add(new Projectile())
             .Add(new MarkedToDestroy { RemainingLifetime = assetStore.Get(animationClip).AnimationDuration() })
             .Add(new AnimatedSprite(0, assetStore.Get(animationClip), null, 0, Pivot.Center))
             .ToEntity();
     }
 
-    public static Entity CreatePortal(World world, Position pos)
+    public static Entity CreatePortal(World world, Vector3 pos)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
-            .Add(pos)
-            .Add(new Transform { Size = new Vector2(1f, 1f), Scale = 16f })
+            .Add(new Transform { Position = pos, Size = new Vector2(1f, 1f), Scale = 16f })
             .Add(new Sprite(assetStore.Get(GameAssets.Props.Portal)))
             .Add(new Prop())
             .Add(new CanCollideWithPlayer { Range = 2f })
@@ -210,11 +203,10 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateMapDeco(World world, Position pos, Vector2 size, StaticSprite asset)
+    public static Entity CreateMapDeco(World world, Vector3 pos, Vector2 size, StaticSprite asset)
     {
         return world.Create()
-            .Add(pos)
-            .Add(new Transform { Size = size, Scale = 2f })
+            .Add(new Transform { Position = pos, Size = size, Scale = 2f })
             .Add(new Sprite(asset))
             .Add(new Prop())
             .ToEntity();

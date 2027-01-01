@@ -1,7 +1,5 @@
 using OpenTK.Mathematics;
 
-using unnamed.Components.Physics;
-
 namespace unnamed.Resources;
 
 public struct Camera2D
@@ -25,5 +23,5 @@ public struct Camera2D
     public Matrix4 ViewProjection;
 
     /// In World camera position
-    public Position Position;
+    public Vector2 Position;
 }

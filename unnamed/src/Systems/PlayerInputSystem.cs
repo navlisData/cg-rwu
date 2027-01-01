@@ -52,7 +52,7 @@ public sealed class PlayerInputSystem(Func<KeyboardState> keyboardProvider, Func
         MouseState mouseState = this.mouseStateProvider();
 
         ref Velocity velocity = ref player.Get<Velocity>();
-        ref Position playerPosition = ref player.Get<Position>();
+        Vector3 playerPosition = player.Get<Transform>().Position;
         ref PlayerActionState playerState = ref player.Get<PlayerActionState>();
         ref AlignedCharacter alignedCharacter = ref player.Get<AlignedCharacter>();
 
@@ -165,12 +165,10 @@ public sealed class PlayerInputSystem(Func<KeyboardState> keyboardProvider, Func
                         camera2D.ViewProjection);
 
                 Vector2 bulletDirection =
-                    -Vector2.NormalizeFast(playerPosition.ToWorldPosition() -
-                                           new Vector2(mousePositionWorld.X, mousePositionWorld.Y));
+                    Vector2.NormalizeFast(mousePositionWorld - playerPosition.Xy);
 
-                PrefabFactory.CreateBullet(world, playerPosition,
-                    new Velocity(bulletDirection, 7.5f), (float)MathHelper.Atan2(bulletDirection.Y, bulletDirection.X),
-                    2);
+                PrefabFactory.CreateBullet(world, playerPosition + new Vector3(0f, 0f, 2f),
+                    new Velocity(bulletDirection, 7.5f), (float)MathHelper.Atan2(bulletDirection.Y, bulletDirection.X));
 
                 entityStats.AttackCooldown = entityStats.MaxAttackCooldown;
 

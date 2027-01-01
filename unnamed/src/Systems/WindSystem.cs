@@ -13,7 +13,7 @@ public sealed class WindSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<InfluencedByWind>()
-        .WithAny<Position, AbsolutePosition>()
+        .WithAny<Transform, AbsolutePosition>()
         .Build();
 
     private Vector2 windDirection = -Vector2.UnitY;
@@ -31,10 +31,9 @@ public sealed class WindSystem : BaseSystem
 
             Vector2 movement = this.windDirection * this.windSpeed * wind.Drag;
 
-            if (handle.Has<Position>())
+            if (handle.Has<Transform>())
             {
-                ref Position position = ref handle.Get<Position>();
-                position += movement;
+                handle.Get<Transform>().Position.Xy += movement;
             }
             else
             {
