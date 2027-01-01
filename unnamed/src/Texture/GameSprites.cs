@@ -20,7 +20,6 @@ public static class GameSprites
         InitWallTiles(assetStore);
         InitStructures(assetStore);
         InitCrosshair(assetStore);
-        InitCrosshair2(assetStore);
         InitPlayerHearts(assetStore);
         InitDrops(assetStore);
         InitMapDecoration(assetStore);
@@ -243,14 +242,6 @@ public static class GameSprites
             assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "crosshair.png"));
         assetStore.Register(GameAssets.Crosshair.Simple,
             SpriteSlicer.FromRect(crossHair, new Rectangle(0, 0, 15, 15), Pivot.Center));
-    }
-
-    private static void InitCrosshair2(AssetStore assetStore)
-    {
-        SpriteSheet crossHair =
-            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "crosshair2.png"));
-        assetStore.Register(GameAssets.Crosshair.ParticleCloud,
-            SpriteSlicer.FromRect(crossHair, new Rectangle(0, 0, 64, 64), Pivot.Center));
     }
 
     private static void InitDrops(AssetStore assetStore)

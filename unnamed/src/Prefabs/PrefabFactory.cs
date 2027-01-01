@@ -206,6 +206,7 @@ public static class PrefabFactory
                     Scale = 1f
                 })
                 .Add(new Sprite(runes[i], new Color4(108, 207, 227, 0), isFlat: true))
+                .Add(new ParticleEmitter(ParticleEffects.RuneGlow, 0f))
                 .ToEntity();
         }
 
