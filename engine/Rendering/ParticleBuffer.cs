@@ -38,10 +38,11 @@ internal sealed class ParticleBuffer
                 StartTime = this.Time,
                 Velocity = effect.Velocity + (effect.VelocityRange * RandomDirection()),
                 Lifetime = lifetime,
-                Color = new Vector3(color.R, color.G, color.B),
+                Color = new Vector4(color.R, color.G, color.B, color.A),
                 Size = effect.Size,
                 Gravity = effect.Gravity,
-                GroundHeight = position.Z
+                GroundHeight = position.Z,
+                IsFlat = effect.IsFlat ? 1f : 0f
             };
             this.Total += 1;
             this.End = MathF.Max(this.End, this.Time + lifetime);
@@ -67,9 +68,10 @@ internal sealed class ParticleBuffer
         public float StartTime;
         public Vector3 Velocity;
         public float Lifetime;
-        public Vector3 Color;
+        public Vector4 Color;
         public float Size;
         public float Gravity;
         public float GroundHeight;
+        public float IsFlat;
     }
 }

@@ -7,7 +7,7 @@ using OpenTK.Mathematics;
 namespace Engine.Rendering;
 
 /// <summary>
-///     Draws all particles with one instanced draw call. Each particle is sent to the GPU only once.
+///     Draws all particles with instanced draw calls. Each particle is sent to the GPU only once.
 /// </summary>
 internal sealed class ParticleRenderer : IDisposable
 {
@@ -15,6 +15,7 @@ internal sealed class ParticleRenderer : IDisposable
 
     private readonly int buffer = GL.GenBuffer();
     private readonly int shader = Shader.Setup("particle.vert", "particle.frag");
+    private readonly int uDrawFlat;
     private readonly int uTime;
     private readonly int uViewProjection;
     private readonly int vertexArray = GL.GenVertexArray();
@@ -24,6 +25,7 @@ internal sealed class ParticleRenderer : IDisposable
 
     public ParticleRenderer()
     {
+        this.uDrawFlat = GL.GetUniformLocation(this.shader, "uDrawFlat");
         this.uTime = GL.GetUniformLocation(this.shader, "uTime");
         this.uViewProjection = GL.GetUniformLocation(this.shader, "uViewProjection");
 
@@ -33,10 +35,11 @@ internal sealed class ParticleRenderer : IDisposable
         EnableAttribute(1, 1, nameof(ParticleBuffer.Particle.StartTime));
         EnableAttribute(2, 3, nameof(ParticleBuffer.Particle.Velocity));
         EnableAttribute(3, 1, nameof(ParticleBuffer.Particle.Lifetime));
-        EnableAttribute(4, 3, nameof(ParticleBuffer.Particle.Color));
+        EnableAttribute(4, 4, nameof(ParticleBuffer.Particle.Color));
         EnableAttribute(5, 1, nameof(ParticleBuffer.Particle.Size));
         EnableAttribute(6, 1, nameof(ParticleBuffer.Particle.Gravity));
         EnableAttribute(7, 1, nameof(ParticleBuffer.Particle.GroundHeight));
+        EnableAttribute(8, 1, nameof(ParticleBuffer.Particle.IsFlat));
     }
 
     public void Dispose()
@@ -47,9 +50,13 @@ internal sealed class ParticleRenderer : IDisposable
     }
 
     /// <summary>
-    ///     Draws the particles as solid squares, so they need the depth buffer but no sorting.
+    ///     Draws either the flat or the upright particles.
     /// </summary>
-    public void Draw(ParticleBuffer particles, Matrix4 viewProjection)
+    /// <remarks>
+    ///     Upright ones are solid, so they need the depth buffer but no sorting. Flat ones need blending, and must not
+    ///     write depth.
+    /// </remarks>
+    public void Draw(ParticleBuffer particles, Matrix4 viewProjection, bool drawFlat)
     {
         if (particles.Time >= particles.End)
         {
@@ -61,6 +68,7 @@ internal sealed class ParticleRenderer : IDisposable
         GL.UseProgram(this.shader);
         GL.UniformMatrix4(this.uViewProjection, false, ref viewProjection);
         GL.Uniform1(this.uTime, particles.Time);
+        GL.Uniform1(this.uDrawFlat, drawFlat ? 1f : 0f);
         GL.BindVertexArray(this.vertexArray);
         GL.DrawArraysInstanced(PrimitiveType.TriangleStrip, 0, 4,
             (int)Math.Min(particles.Total, particles.Ring.Length));

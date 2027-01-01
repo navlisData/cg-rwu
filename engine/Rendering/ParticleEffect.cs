@@ -7,8 +7,11 @@ namespace Engine.Rendering;
 /// </summary>
 public sealed class ParticleEffect
 {
-    /// Every particle gets one of these colors. Particles are always opaque, so alpha is ignored.
+    /// Every particle gets one of these colors. Alpha only counts for flat particles, others are always opaque.
     public required Color4[] Colors { get; init; }
+
+    /// Whether the particles lie on the ground and fade away instead of standing upright and shrinking.
+    public bool IsFlat { get; init; }
 
     /// Start of the particles, relative to where the effect is used.
     public Vector3 Offset { get; init; }

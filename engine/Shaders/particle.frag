@@ -2,9 +2,9 @@
 
 out vec4 outputColor;
 
-flat in vec3 color;
+flat in vec4 color;
 
 void main()
 {
-    outputColor = vec4(color, 1.0);
+    outputColor = color;
 }

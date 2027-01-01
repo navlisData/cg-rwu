@@ -40,6 +40,13 @@ public static class PrefabFactory
             .Add(new PlayerActionState())
             .Add(new EntityStats(10, 16) { MaxAttackCooldown = 1f })
             .Add(new PathsToHere(graph))
+            .Add(new Trail
+            {
+                Effect = ParticleEffects.Footprint,
+                ParticlesPerPrint = 1,
+                Spacing = 1.2f,
+                SideOffset = 0.35f
+            })
             .Add(new HudHearts { Hearts = [] })
             .Add(new HealthHudLayoutDirty())
             .Add(new ScoreDigits { Digits = [] })
@@ -89,6 +96,7 @@ public static class PrefabFactory
             .Add(new Enemy())
             .Add(new Follows { Target = target, FollowRadius = 15 + (level * 2.5f), Speed = 2f + (0.5f * level) })
             .Add(new EnemyActionState())
+            .Add(new Trail { Effect = ParticleEffects.SlimeTrail, ParticlesPerPrint = 4, Spacing = 0.8f })
             .Add(new EntityStats(20 * level * 5, 20 + (level * 5)))
             .ToEntity();
     }
