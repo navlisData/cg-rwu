@@ -242,7 +242,7 @@ public static class GameSprites
         SpriteSheet crossHair =
             assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "crosshair.png"));
         assetStore.Register(GameAssets.Crosshair.Simple,
-            SpriteSlicer.FromRect(crossHair, new Rectangle(0, 0, 64, 64), Pivot.Center));
+            SpriteSlicer.FromRect(crossHair, new Rectangle(0, 0, 15, 15), Pivot.Center));
     }
 
     private static void InitCrosshair2(AssetStore assetStore)

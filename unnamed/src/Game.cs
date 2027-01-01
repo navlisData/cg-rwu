@@ -237,8 +237,7 @@ public sealed class Game : GameWindow
         PrefabFactory.CreateText(this.world, $"Level: {level}", Color4.White,
             this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
 
-        PrefabFactory.CreateCrossHairSpawner(this.world,
-            PrefabFactory.CreateCrossHair);
+        PrefabFactory.CreateCrosshair(this.world);
         return;
 
         static float ShiftInTile()
@@ -292,7 +291,7 @@ public sealed class Game : GameWindow
     {
         this.updateScheduler
             .DuringGameplay(this.cameraInputSystem.Run)
-            .DuringGameplay(this.setToMousePositionSystem.Run)
+            .Always(this.setToMousePositionSystem.Run)
             .DuringGameplay(this.healthLayoutSystem.Run)
             .DuringGameplay(this.playerAimSystem.Run)
 #if DEBUG
