@@ -14,6 +14,7 @@ using Unnamed.Components.Rendering;
 using Unnamed.Components.Tags;
 using Unnamed.Components.UI;
 using Unnamed.Enums;
+using Unnamed.GameMap;
 using Unnamed.Texture;
 using Unnamed.Utils;
 
@@ -21,7 +22,7 @@ namespace Unnamed.Prefabs;
 
 public static class PrefabFactory
 {
-    public static Entity CreatePlayer(World world, Vector3 startPos)
+    public static Entity CreatePlayer(World world, Vector3 startPos, NavigationGraph graph)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
@@ -38,6 +39,7 @@ public static class PrefabFactory
             .Add(new Character())
             .Add(new PlayerActionState())
             .Add(new EntityStats(10, 16) { MaxAttackCooldown = 1f })
+            .Add(new PathsToHere(graph))
             .Add(new HudHearts { Hearts = [] })
             .Add(new HealthHudLayoutDirty())
             .Add(new ScoreDigits { Digits = [] })

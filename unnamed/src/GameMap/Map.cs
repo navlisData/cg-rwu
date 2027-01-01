@@ -141,8 +141,9 @@ public struct Map
     ///     Generates a rectangular region of chunks />
     ///     surrounded by a one chunk border of walls.
     /// </summary>
-    public void GenerateMap(World world, IMapGenerator mapGenerator, SpriteMapper spriteMapper, Vector2i minChunk,
-        Vector2i maxChunk)
+    /// <returns>The walkable tiles, for finding paths.</returns>
+    public NavigationGraph GenerateMap(World world, IMapGenerator mapGenerator, SpriteMapper spriteMapper,
+        Vector2i minChunk, Vector2i maxChunk)
     {
         Debug.Assert(minChunk.X <= maxChunk.X && minChunk.Y <= maxChunk.Y);
 
@@ -196,6 +197,8 @@ public struct Map
 
             world.Add(chunk, new SpriteGroup([.. sprites]));
         }
+
+        return new NavigationGraph(map, bottomLeftTile);
     }
 
     /// <summary>

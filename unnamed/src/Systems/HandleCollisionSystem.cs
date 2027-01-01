@@ -17,6 +17,7 @@ using Unnamed.Components.Physics;
 using Unnamed.Components.Rendering;
 using Unnamed.Components.Tags;
 using Unnamed.Enums;
+using Unnamed.GameMap;
 using Unnamed.Resources;
 using Unnamed.Texture;
 using Unnamed.Utils;
@@ -71,13 +72,10 @@ public sealed partial class HandleCollisionSystem : BaseSystem
 
                     if (e.Has<Follows>() && !e.Has<Velocity>())
                     {
+                        // One more tile, so that small movements of the target don't end the chase right away.
                         ref Follows follows = ref e.Get<Follows>();
-
-                        if (PlayerQuery.TrySingle(world, out Entity player))
-                        {
-                            Vector3 distance = world.Get<Transform>(player).Position - e.Get<Transform>().Position;
-                            follows.FollowRadius = distance.Xy.LengthFast;
-                        }
+                        follows.FollowRadius = Map.TileSize +
+                            world.Get<PathsToHere>(follows.Target).DistanceFrom(e.Get<Transform>().Position.Xy);
                     }
                 }
             }
