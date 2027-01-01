@@ -134,28 +134,14 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateCrossHairSpawner(World world, Func<WorldView, Vector2, Entity> spawnCrosshair)
-    {
-        return world.Create()
-            .Add(new SetPositionToMouse())
-            .Add(new UiTransform())
-            .Add(new Spawner(0.01f, 1, 8, 5.0f, null, spawnCrosshair, null))
-            .ToEntity();
-    }
-
-    public static Entity CreateCrossHair(WorldView world, Vector2 position)
+    public static Entity CreateCrosshair(World world)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
-        Color4 baseTint = new(0.95f, 0.61f, 0.07f, 0.25f);
-        Color4 tint = ColorUtils.CreateSlightColorVariation(baseTint, 0.15f, 0.55f,
-            1.35f);
 
-        return world.Commands.Create()
-            .Add(new UiTransform { Offset = position, Size = new Vector2(16, 16) })
-            .Add(new Sprite(assetStore.Get(GameAssets.Crosshair.ParticleCloud), tint))
-            .Add(new Lifespan(0.5f))
-            .Add(new InfluencedByWind(10))
-            .Add(new FadeAnimation(false, 0.5f, FadeAnimationType.FadeOut))
+        return world.Create()
+            .Add(new SetPositionToMouse())
+            .Add(new UiTransform { Size = new Vector2(30f, 30f) })
+            .Add(new Sprite(assetStore.Get(GameAssets.Crosshair.Simple)))
             .ToEntity();
     }
 
