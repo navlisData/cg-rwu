@@ -218,8 +218,7 @@ public class Game : GameWindow
         this.world.AddResource(new PlayerScoreDecayTimer());
         this.world.AddState(GameState.InGame);
 
-        this.CursorState = CursorState.Confined;
-        this.Cursor = MouseCursor.Empty;
+        this.HideCursor();
 
         PrefabFactory.CreateText(this.world, $"Level: {level}", Color4.White,
             this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
@@ -242,16 +241,20 @@ public class Game : GameWindow
         this.inputSystem.Run(this.world);
 
         ref State<GameState> state = ref this.world.GetState<GameState>();
-        GameState currentState = state.Current();
 
         foreach (GameAction action in this.world.GetResource<Events<GameAction>>())
         {
-            switch (action, currentState)
+            switch (action, state.Current())
             {
                 case (GameAction.Quit, _):
                     this.Close();
                     break;
-                case (GameAction.Continue, GameState.Lost or GameState.Won):
+                case (GameAction.Continue, GameState.Lost):
+                    this.Reset(1, PlayerScoreConstants.InitialValue);
+                    return;
+                case (GameAction.Continue, GameState.Won):
+                    this.Reset(this.world.GetResource<Level>() + 1, this.world.GetResource<PlayerScore>());
+                    return;
                 case (GameAction.Pause, GameState.Paused):
                     state.QueueChange(GameState.InGame);
                     break;
@@ -261,8 +264,7 @@ public class Game : GameWindow
             }
         }
 
-        this.updateScheduler.Run(currentState, this.world);
-        this.UpdateGameState(ref state);
+        this.updateScheduler.Run(this.world);
     }
 
     protected override void OnRenderFrame(FrameEventArgs args)
@@ -304,59 +306,30 @@ public class Game : GameWindow
             .DuringGameplay(this.scoreSyncSystem.Run)
             .Always(this.fadeAnimationSystem.Run)
             .DuringGameplay(this.lifespanSystem.Run)
-            .DuringGameplay(this.destroyEntitySystem.Run);
+            .DuringGameplay(this.destroyEntitySystem.Run)
+            .OnEnter(GameState.Paused, _ => this.ShowCursor())
+            .OnExit(GameState.Paused, _ => this.HideCursor())
+            .OnEnter(GameState.Lost, w => this.ShowMessage(w, "You've died\n\nPress Space to restart", Color4.Red))
+            .OnEnter(GameState.Won, w => this.ShowMessage(w,
+                "You've reached the end of this level.\nPress Space to continue", Color4.Green));
     }
 
-    private void UpdateGameState(ref State<GameState> state)
+    private void ShowCursor()
     {
-        if (!state.HasChanged(out GameState currentState, out GameState nextState))
-        {
-            return;
-        }
+        this.CursorState = CursorState.Normal;
+        this.Cursor = MouseCursor.Default;
+    }
 
-        switch (nextState)
-        {
-            case GameState.Lost:
-                {
-                    this.world.GetResource<RenderSettings>().HideWorld = true;
-                    PrefabFactory.CreateCenteredText(this.world, "You've died\n\nPress Space to restart", Color4.Red,
-                        this.textFactoryLarge);
-                    this.world.GetResource<Level>().Value = 1;
-                    this.world.GetResource<PlayerScore>().Value = PlayerScoreConstants.InitialValue;
-                }
-                break;
-            case GameState.Won:
-                {
-                    this.world.GetResource<RenderSettings>().HideWorld = true;
-                    PrefabFactory.CreateCenteredText(this.world,
-                        "You've reached the end of this level.\nPress Space to continue",
-                        Color4.Green, this.textFactoryLarge);
-                    this.world.GetResource<Level>().Value += 1;
-                    ;
-                }
-                break;
-            case GameState.InGame:
-                {
-                    if (currentState.Equals(GameState.Lost) || currentState.Equals(GameState.Won))
-                    {
-                        this.Reset(this.world.GetResource<Level>(), this.world.GetResource<PlayerScore>());
-                    }
-                    else
-                    {
-                        this.CursorState = CursorState.Confined;
-                        this.Cursor = MouseCursor.Empty;
-                    }
-                }
-                break;
-            case GameState.Paused:
-                {
-                    this.CursorState = CursorState.Normal;
-                    this.Cursor = MouseCursor.Default;
-                }
-                break;
-        }
+    private void HideCursor()
+    {
+        this.CursorState = CursorState.Confined;
+        this.Cursor = MouseCursor.Empty;
+    }
 
-        state.DoChange();
+    private void ShowMessage(World world, string text, Color4 color)
+    {
+        world.GetResource<RenderSettings>().HideWorld = true;
+        PrefabFactory.CreateCenteredText(world, text, color, this.textFactoryLarge);
     }
 
     protected override void OnFramebufferResize(FramebufferResizeEventArgs e)
