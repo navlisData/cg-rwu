@@ -239,20 +239,20 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         return sprite.IsFlat || sprite.Tint.HasValue || texture.IsTranslucent;
     }
 
-    // shortcut: assumes the ground is at height 0, use the height of the floor below once there are several.
     private static Quad Place(WorldView world, Entity e, in Sprite sprite)
     {
-        Quad quad = world.Get<Transform>(e).ToQuad(sprite.Frame.Pivot, sprite.IsFlat);
+        ref Transform transform = ref world.Get<Transform>(e);
+        Quad quad = transform.ToQuad(sprite.Frame.Pivot, sprite.IsFlat);
         if (sprite.IsFlat)
         {
             return quad.TowardsViewer(SurfaceOffset);
         }
 
-        // Sprites with a centered pivot reach below their position, where the ground would hide them.
-        float belowGround = MathF.Max(0f, -quad.Bounds.Min.Z);
+        // Sprites with a centered pivot reach below their position, where the ground could hide them.
+        float belowPosition = MathF.Max(0f, transform.Position.Z - quad.Bounds.Min.Z);
 
         // Without a fixed order, sprites at exactly the same depth would flicker.
-        return quad.TowardsViewer(belowGround + ((e.Id & 63) * 0.0002f));
+        return quad.TowardsViewer(belowPosition + ((e.Id & 63) * 0.0002f));
     }
 
     private delegate bool QuadFilter(in Quad quad);

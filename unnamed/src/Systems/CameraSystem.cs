@@ -16,6 +16,7 @@ public sealed partial class CameraSystem : BaseSystem
     [With<Player>]
     private static void Update(in Transform player, [Resource] ref Camera2D camera, [Resource] in DeltaTime dt)
     {
-        camera.Position = Vector2.Lerp(camera.Position, player.Position.Xy, 5f * dt.Value);
+        Vector2 onScreen = new(player.Position.X, player.Position.Y + player.Position.Z);
+        camera.Position = Vector2.Lerp(camera.Position, onScreen, 5f * dt.Value);
     }
 }

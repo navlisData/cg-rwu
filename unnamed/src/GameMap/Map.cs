@@ -40,6 +40,16 @@ public struct Map
     /// </summary>
     public const float PixelsPerUnit = 32 / TileSize;
 
+    /// <summary>
+    ///     The ground and the top of the walls.
+    /// </summary>
+    public const int FloorCount = 2;
+
+    /// <summary>
+    ///     Characters climb the stairs step by step, but can't enter them from the side.
+    /// </summary>
+    private const float MaxStepHeight = 1f;
+
     private readonly Dictionary<Vector2i, Entity> chunks = [];
     private readonly List<Vector3> validPositions;
 
@@ -106,16 +116,43 @@ public struct Map
     }
 
     /// <summary>
-    ///     Returns <c>true</c> if the tile at the position is a wall else <c>false</c>.
-    ///     <remarks>
-    ///         Returns <c>true</c> for tiles that are empty or outside the current map
-    ///     </remarks>
+    ///     Finds the height a character has after a small step to the position.
     /// </summary>
-    public readonly bool IsWallAt(WorldView world, Vector2 position)
+    /// <param name="world">The world that contains the map's chunks.</param>
+    /// <param name="position">Where the character wants to go, at its current height.</param>
+    /// <param name="height">The height of the ground, roof or stairs at the position.</param>
+    /// <returns><c>false</c> if nobody can stand there, or if it is too far up or down.</returns>
+    public readonly bool TryStepTo(WorldView world, Vector3 position, out float height)
     {
-        Tile? tile = this.GetTileAt(world, position);
+        TileFlags flags = this.GetTileAt(world, position.Xy)?.Flags ?? TileFlags.None;
+        height = SurfaceHeight(flags, position);
+        bool isSolid = !flags.IsWalkable() && !flags.IsBridge() && !flags.HasRoof();
+        return !isSolid && MathF.Abs(height - position.Z) <= MaxStepHeight;
+    }
 
-        return !tile.HasValue || tile.Value.Flags.IsWall();
+    /// <summary>
+    ///     Returns <c>true</c> if something can fly through the position.
+    /// </summary>
+    public readonly bool CanFlyThrough(WorldView world, Vector3 position)
+    {
+        Tile? tile = this.GetTileAt(world, position.Xy);
+        return tile.HasValue && position.Z >= SurfaceHeight(tile.Value.Flags, position);
+    }
+
+    /// <summary>
+    ///     Returns <c>true</c> if the tile at the position has stairs.
+    /// </summary>
+    public readonly bool IsStairsAt(WorldView world, Vector2 position)
+    {
+        return this.GetTileAt(world, position) is { } tile && tile.Flags.IsStairs();
+    }
+
+    /// <summary>
+    ///     Returns the number of the floor that is closest to a height.
+    /// </summary>
+    public static int FloorAt(float height)
+    {
+        return (int)MathF.Round(height / WallHeight);
     }
 
     /// <summary>
@@ -126,6 +163,18 @@ public struct Map
         Tile? tile = this.GetTileAt(world, position);
 
         return !tile.HasValue || tile.Value.Flags.IsPath();
+    }
+
+    private static float SurfaceHeight(TileFlags flags, Vector3 position)
+    {
+        if (flags.IsStairs())
+        {
+            float row = position.Y / TileSize;
+            return (row - MathF.Floor(row)) * WallHeight;
+        }
+
+        bool isInPassage = flags.IsBridge() && (FloorAt(position.Z) == 0 || !flags.HasRoof());
+        return flags.IsWalkable() || isInPassage ? 0f : WallHeight;
     }
 
     private static (Vector2i Chunk, Vector2i Tile) ToChunkAndTile(Vector2 position)
@@ -156,10 +205,12 @@ public struct Map
         IntermediateMap map = new TileFlags[widthTiles, heightTiles];
 
         this.validPositions.Clear();
-        List<Vector2i> rooms = mapGenerator.GenerateMap(map);
+        List<Vector2i> positions = mapGenerator.GenerateMap(map);
         this.validPositions
-            .AddRange(rooms.Select(p => new Vector3((bottomLeftTile + p).ToVector2() * TileSize))
-                .OrderBy(_ => Random.Shared.Next()));
+            .AddRange(positions.Select(p => new Vector3((bottomLeftTile + p).ToVector2() * TileSize)
+            {
+                Z = map.IsWalkable(p.X, p.Y, 0) ? 0f : WallHeight
+            }));
 
         for (int cy = minChunk.Y - 1, my = -1; cy <= maxChunk.Y + 1; cy += 1, my += 1)
         for (int cx = minChunk.X - 1, mx = -1; cx <= maxChunk.X + 1; cx += 1, mx += 1)
@@ -177,22 +228,35 @@ public struct Map
 
                 TileFlags flags = map[x, y];
 
-                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile(flags);
+                TileFlags roof = map.IsWalkable(x, y, 1) ? TileFlags.Roof : TileFlags.None;
+                tileGrid.Tiles[tx + (ty * ChunkSize)] = new Tile((flags & ~TileFlags.Roof) | roof);
 
                 (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
                 Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
                 Vector2 position = tile.ToVector2() * TileSize;
 
                 // Characters can walk here and are hidden by the wall in front.
-                bool isObstacle = shape == TileShape.Roof && flags.IsWalkable();
+                bool isObstacle = shape == TileShape.Roof && map.IsWalkable(x, y, 0);
                 if (isObstacle)
                 {
                     Quad floor = Quad.Flat(new Vector3(position), new Vector2(TileSize));
                     sprites.Add(new PlacedSprite(spriteMapper.GetGround(flags), floor));
                 }
 
+                if (flags.IsBridge() && shape != TileShape.Roof)
+                {
+                    ground = spriteMapper.GetGround(flags);
+                    overlay = shape == TileShape.WallBase ? spriteMapper.GetArch() : null;
+                    shape = TileShape.Arch;
+                    isObstacle = true;
+                }
+
                 PlaceTile(sprites, position, ground, overlay, shape, isObstacle);
                 PlaceWallSides(sprites, position, ground, x, y, map);
+                if (flags.IsStairs() && !map[x - 1, y].IsStairs())
+                {
+                    PlaceStairs(sprites, position, spriteMapper.GetStairs());
+                }
             }
 
             world.Add(chunk, new SpriteGroup([.. sprites]));
@@ -224,9 +288,18 @@ public struct Map
         sprites.Add(new PlacedSprite(overlay, shape switch
         {
             TileShape.WallBase => Quad.Standing(corner, size),
+            TileShape.Arch => Quad.Standing(corner - new Vector3(TileSize / 2f, 0f, 0f), 2f * size)
+                .TowardsViewer(0.01f),
             TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
             _ => floor.TowardsViewer(0.01f)
         }, isObstacle));
+    }
+
+    private static void PlaceStairs(List<PlacedSprite> sprites, Vector2 position, StaticSprite sprite)
+    {
+        Quad slope = new(new Vector3(position.X, position.Y + TileSize, WallHeight), new Vector3(2f * TileSize, 0f, 0f),
+            new Vector3(0f, -TileSize, -WallHeight));
+        sprites.Add(new PlacedSprite(sprite, slope.TowardsViewer(0.01f)));
     }
 
     /// <summary>
@@ -235,7 +308,7 @@ public struct Map
     private static void PlaceWallSides(List<PlacedSprite> sprites, Vector2 position, StaticSprite sprite, int x, int y,
         in IntermediateMap map)
     {
-        if (!IsBelowRoof(x, y, map))
+        if (!map.IsBelowRoof(x, y))
         {
             return;
         }
@@ -245,30 +318,21 @@ public struct Map
         Quad left = new(new Vector3(position.X + inset, position.Y, WallHeight), new Vector3(0f, TileSize, 0f),
             new Vector3(0f, 0f, -WallHeight));
 
-        if (!IsBelowRoof(x - 1, y, map))
+        if (!map.IsBelowRoof(x - 1, y))
         {
             sprites.Add(new PlacedSprite(sprite, left));
         }
 
-        if (!IsBelowRoof(x + 1, y, map))
+        if (!map.IsBelowRoof(x + 1, y))
         {
             Vector3 toRight = new(TileSize - (2f * inset), 0f, 0f);
             sprites.Add(new PlacedSprite(sprite, left with { Origin = left.Origin + toRight }));
         }
-
-        return;
-
-        // The tile furthest back in a wall is not raised, because the roof in front hides it.
-        static bool IsBelowRoof(int x, int y, in IntermediateMap map)
-        {
-            return map[x, y].IsWall() && map.IsWallTopCenterOf(x, y);
-        }
     }
 
     /// <summary>
-    ///     Retrieves the next available valid position, if one exists. Valid Positions are initially randomized, and the exact
-    ///     specifics of the Position (e.g. if they are rooms) depend on the <see cref="IMapGenerator" /> used to generate the
-    ///     Map
+    ///     Retrieves the next available valid position, if one exists. What the positions are, such as centers of
+    ///     rooms, depends on the <see cref="IMapGenerator" /> used to generate the Map.
     /// </summary>
     /// <param name="validPosition">
     ///     When the method returns, contains the next valid position if available.
@@ -293,7 +357,7 @@ public struct Map
 
     /// <summary>
     ///     Iterates over all chunks within the current world bounds and attempts to
-    ///     spawn entities at random non-wall tile positions.
+    ///     spawn entities at random tiles of all floors.
     /// </summary>
     /// <param name="world">The world that contains the map's chunks.</param>
     /// <param name="spawnOdds">
@@ -306,7 +370,7 @@ public struct Map
     /// </param>
     /// <param name="spawnOnPaths">Whether path tiles are eligible too.</param>
     /// <remarks>
-    ///     Only tiles that are not walls are considered for spawning. Each tile is
+    ///     Only tiles that characters can stand on are considered for spawning, except for stairs. Each tile is
     ///     evaluated independently and there is no upper limit on the total number
     ///     of entities spawned.
     ///     <para>
@@ -320,6 +384,7 @@ public struct Map
     {
         Random rng = Random.Shared;
 
+        for (int floor = 0; floor < FloorCount; floor += 1)
         for (int mcY = this.CurrentWorldBounds.Down; mcY <= this.CurrentWorldBounds.Up; mcY++)
         for (int mcX = this.CurrentWorldBounds.Left; mcX <= this.CurrentWorldBounds.Right; mcX++)
         {
@@ -327,16 +392,17 @@ public struct Map
             for (int mtX = 0; mtX < ChunkSize; mtX++)
             {
                 Vector2i tile = (new Vector2i(mcX, mcY) * ChunkSize) + new Vector2i(mtX, mtY);
-                Vector2 center = (tile.ToVector2() + new Vector2(0.5f)) * TileSize;
+                Vector3 center = new((tile.ToVector2() + new Vector2(0.5f)) * TileSize) { Z = floor * WallHeight };
 
-                if (this.IsWallAt(world, center) || (!spawnOnPaths && this.IsPathAt(world, center)))
+                // Stairs are halfway between the floors.
+                if (!this.TryStepTo(world, center, out _) || (!spawnOnPaths && this.IsPathAt(world, center.Xy)))
                 {
                     continue;
                 }
 
                 if (rng.Next(spawnOdds) == 0)
                 {
-                    spawnEntity(new Vector3(center));
+                    spawnEntity(center);
                 }
             }
         }

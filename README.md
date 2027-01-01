@@ -48,7 +48,7 @@ dotnet test
 
 ## Assets in this project
 
-- [Topdown map tileset by Cainos](https://cainos.itch.io/pixel-art-top-down-basic)
+- [Topdown map tileset by Cainos](https://cainos.itch.io/pixel-art-top-down-basic), included with the author's permission
 - [Moon-mage asset by RusKom](https://ruskom.itch.io/moon-mage-asset)
 - [Fire/Explosion assets by ppeldo](https://ppeldo.itch.io/2d-pixel-art-game-spellmagic-fx)
 - [Slime blob by the_game_house](https://the-game-house.itch.io/slime-assets-free-character-spritesheets)

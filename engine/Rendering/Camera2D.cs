@@ -59,13 +59,15 @@ public struct Camera2D
     /// <summary>
     ///     Returns the point on the ground that is visible at a screen position in pixels.
     /// </summary>
-    public readonly Vector2 ScreenToGround(Vector2 screen)
+    /// <param name="screen">Position on screen.</param>
+    /// <param name="height">Height of the ground.</param>
+    public readonly Vector2 ScreenToGround(Vector2 screen, float height = 0f)
     {
         float x = (2f * screen.X / this.Viewport.X) - 1f;
         float y = 1f - (2f * screen.Y / this.Viewport.Y);
         Vector4 world = new Vector4(x, y, 0f, 1f) * Matrix4.Invert(this.ViewProjection);
 
         // All points with the same Y + Z share a screen position.
-        return new Vector2(world.X, world.Y + world.Z);
+        return new Vector2(world.X, world.Y + world.Z - height);
     }
 }

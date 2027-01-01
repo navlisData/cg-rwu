@@ -23,11 +23,19 @@ public sealed partial class MoveSystem : BaseSystem
         Vector2 delta = velocity.Direction * velocity.Speed * dt;
 
         Vector2 position = transform.Position.Xy;
+        bool isProjectile = e.Has<Projectile>();
+        if (!isProjectile && map.IsStairsAt(world, position))
+        {
+            // Stairs look three times as long as they are deep.
+            delta.Y /= 3f;
+        }
+
+        float height = transform.Position.Z;
         Vector2 newPosition = position + delta;
 
         if (CanMoveTo(in map, newPosition))
         {
-            transform.Position.Xy = newPosition;
+            transform.Position = new Vector3(newPosition) { Z = height };
             return;
         }
 
@@ -39,22 +47,36 @@ public sealed partial class MoveSystem : BaseSystem
         Vector2 newPositionAlongX = position + new Vector2(delta.X, 0);
         if (CanMoveTo(in map, newPositionAlongX))
         {
-            transform.Position.Xy = newPositionAlongX;
+            transform.Position = new Vector3(newPositionAlongX) { Z = height };
             return;
         }
 
         Vector2 newPositionAlongY = position + new Vector2(0, delta.Y);
         if (CanMoveTo(in map, newPositionAlongY))
         {
-            transform.Position.Xy = newPositionAlongY;
+            transform.Position = new Vector3(newPositionAlongY) { Z = height };
         }
 
         return;
 
         bool CanMoveTo(in Map map, Vector2 pos)
         {
-            return !map.IsWallAt(world, pos + halfWidth) &&
-                   !map.IsWallAt(world, pos - halfWidth);
+            Vector3 middle = new(pos) { Z = height };
+            Vector3 side = new(halfWidth);
+            if (isProjectile)
+            {
+                return map.CanFlyThrough(world, middle - side) && map.CanFlyThrough(world, middle + side);
+            }
+
+            // Both sides have to fit the new height, or there might be no way back.
+            if (!map.TryStepTo(world, middle, out middle.Z) ||
+                !map.TryStepTo(world, middle - side, out _) || !map.TryStepTo(world, middle + side, out _))
+            {
+                return false;
+            }
+
+            height = middle.Z;
+            return true;
         }
     }
 

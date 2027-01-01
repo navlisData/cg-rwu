@@ -10,6 +10,7 @@ using Unnamed.Components.General;
 using Unnamed.Components.Map;
 using Unnamed.Components.Physics;
 using Unnamed.Components.Tags;
+using Unnamed.GameMap;
 using Unnamed.Prefabs;
 using Unnamed.Resources;
 using Unnamed.Utils.Health;
@@ -45,7 +46,7 @@ public sealed partial class EntityCollisionDetectSystem : BaseSystem
 
             Vector3 distance = enemyHandle.Get<Transform>().Position - projectilePos;
 
-            if (!(distance.Xy.LengthFast <= 1f))
+            if (!(distance.Xy.LengthFast <= 1f) || Map.FloorAt(distance.Z) != 0)
             {
                 continue;
             }

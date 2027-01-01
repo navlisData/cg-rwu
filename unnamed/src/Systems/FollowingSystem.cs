@@ -30,7 +30,7 @@ public sealed partial class FollowingSystem : BaseSystem
     private static void Update(in Follows follows, in Transform transform, EntityHandle e, WorldView world)
     {
         ref PathsToHere paths = ref world.Get<PathsToHere>(follows.Target);
-        Vector2 position = transform.Position.Xy;
+        Vector3 position = transform.Position;
 
         // The straight distance is cheaper and never longer than the way.
         if (paths.StraightDistanceFrom(position) > follows.FollowRadius ||
@@ -40,7 +40,7 @@ public sealed partial class FollowingSystem : BaseSystem
             return;
         }
 
-        Vector2 direction = paths.NextPoint(position, transform.Size.X / 2) - position;
+        Vector2 direction = (paths.NextPoint(position, transform.Size.X / 2) - position).Xy;
         if (direction != Vector2.Zero)
         {
             direction.Normalize();
@@ -67,7 +67,7 @@ public sealed partial class FollowingSystem : BaseSystem
         foreach (Entity other in EnemyQuery.AsEnumerator(world))
         {
             ref Transform otherTransform = ref world.Get<Transform>(other);
-            Vector2 away = (transform.Position - otherTransform.Position).Xy;
+            Vector3 away = transform.Position - otherTransform.Position;
             float spacing = Spacing * (VisibleRadius(transform) + VisibleRadius(otherTransform));
             float distanceSquared = away.LengthSquared;
             if (other == self || distanceSquared == 0f || distanceSquared >= spacing * spacing)
@@ -76,7 +76,7 @@ public sealed partial class FollowingSystem : BaseSystem
             }
 
             float distance = MathF.Sqrt(distanceSquared);
-            push += away / distance * (1f - (distance / spacing));
+            push += away.Xy / distance * (1f - (distance / spacing));
         }
 
         return push * PushStrength;

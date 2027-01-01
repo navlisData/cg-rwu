@@ -16,6 +16,7 @@ using Unnamed.Components.Physics;
 using Unnamed.Components.Rendering;
 using Unnamed.Components.Tags;
 using Unnamed.Enums;
+using Unnamed.GameMap;
 using Unnamed.Texture;
 
 namespace Unnamed.Systems;
@@ -44,7 +45,7 @@ public sealed partial class PlayerEntityCollisionSystem : BaseSystem
     {
         Vector3 distance = player.Get<Transform>().Position - e.Get<Transform>().Position;
         float collisionRange = e.Get<CanCollideWithPlayer>().Range;
-        if (distance.Xy.LengthFast > collisionRange)
+        if (distance.Xy.LengthFast > collisionRange || Map.FloorAt(distance.Z) != 0)
         {
             return;
         }

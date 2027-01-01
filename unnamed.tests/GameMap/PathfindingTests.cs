@@ -19,17 +19,12 @@ public sealed class PathfindingTests
         for (int seed = 0; seed < 100; seed += 1)
         {
             IntermediateMap map = new TileFlags[80, 80];
-            List<Vector2i> rooms = new GraphBasedGenerator(new Random(seed)).GenerateMap(map);
-            NavigationGraph graph = new(map, (-32, -32));
-            PathsToHere paths = new(graph);
+            List<Vector2i> positions = new GraphBasedGenerator(new Random(seed)).GenerateMap(map);
+            Vector2i portal = positions[0];
 
-            paths.MoveTo((rooms[0] + new Vector2(-31.5f)) * Map.TileSize);
-
-            for (int node = 0; node < graph.NodeCount; node += 1)
-            {
-                Assert.True(!graph.IsWalkable(node) || float.IsFinite(paths.DistanceFrom(graph.CenterOf(node))),
-                    $"Tile {node} can't be reached with seed {seed}");
-            }
+            Assert.True(new NavigationGraph(map, Vector2i.Zero).IsConnected(), $"Seed {seed}");
+            Assert.True(map.IsWalkable(portal.X, portal.Y, 1), $"The portal is not upstairs with seed {seed}");
+            Assert.True(positions.Count > 1, $"No place for the player with seed {seed}");
         }
     }
 
@@ -59,10 +54,48 @@ public sealed class PathfindingTests
             "......",
             "......",
             "......");
-        Vector2 player = Center(5, 1) + new Vector2(1f, 0.5f);
+        Vector3 player = Center(5, 1) + new Vector3(1f, 0.5f, 0f);
         paths.MoveTo(player);
 
         Assert.Equal(player, paths.NextPoint(Center(0, 0), HalfWidth));
+    }
+
+    [Fact]
+    public void WalksUpTheStairs()
+    {
+        PathsToHere paths = Paths(
+            "....",
+            "####",
+            "####",
+            ".SS.",
+            "....");
+        Vector3 roof = Center(0, 2) + new Vector3(0f, 0f, Map.WallHeight);
+        Vector3 stairs = Center(1, 1) + new Vector3(0f, 0f, Map.WallHeight / 2f);
+        paths.MoveTo(roof);
+
+        // The stairs can't be entered from the side.
+        Assert.Equal(Center(0, 0), paths.NextPoint(Center(0, 1), HalfWidth));
+        Assert.Equal(stairs, paths.NextPoint(Center(1, 0), HalfWidth));
+        Assert.Equal(roof + new Vector3(Map.TileSize, 0f, 0f), paths.NextPoint(stairs, HalfWidth));
+    }
+
+    [Fact]
+    public void WalksOverAndUnderBridges()
+    {
+        PathsToHere paths = Paths(
+            "...",
+            "#B#",
+            "#B#",
+            "...");
+        Vector3 up = new(0f, 0f, Map.WallHeight);
+
+        paths.MoveTo(Center(1, 3));
+        Assert.Equal(Center(1, 3), paths.NextPoint(Center(1, 0), HalfWidth));
+        Assert.Equal(float.PositiveInfinity, paths.DistanceFrom(Center(1, 1) + up));
+
+        paths.MoveTo(Center(2, 1) + up);
+        Assert.Equal(Center(2, 1) + up, paths.NextPoint(Center(0, 1) + up, HalfWidth));
+        Assert.Equal(float.PositiveInfinity, paths.DistanceFrom(Center(1, 1)));
     }
 
     [Fact]
@@ -87,8 +120,8 @@ public sealed class PathfindingTests
             "..");
         float x = Map.TileSize + distanceToWall;
 
-        Assert.Equal(expected, graph.IsClear(new Vector2(x, 1f), new Vector2(x, 11f), HalfWidth));
-        Assert.Equal(expected, graph.IsClear(new Vector2(x, 11f), new Vector2(x, 1f), HalfWidth));
+        Assert.Equal(expected, graph.IsClear(new Vector3(x, 1f, 0f), new Vector3(x, 11f, 0f), HalfWidth));
+        Assert.Equal(expected, graph.IsClear(new Vector3(x, 11f, 0f), new Vector3(x, 1f, 0f), HalfWidth));
     }
 
     private static PathsToHere Paths(params string[] rows)
@@ -97,7 +130,7 @@ public sealed class PathfindingTests
     }
 
     /// <summary>
-    ///     The last row is the bottom of the map, and <c>#</c> is a wall.
+    ///     The last row is the bottom of the map, <c>#</c> is a wall, <c>S</c> are stairs and <c>B</c> is a bridge.
     /// </summary>
     private static NavigationGraph Graph(params string[] rows)
     {
@@ -105,14 +138,20 @@ public sealed class PathfindingTests
         for (int y = 0; y < rows.Length; y += 1)
         for (int x = 0; x < rows[0].Length; x += 1)
         {
-            map[x, y] = rows[rows.Length - 1 - y][x] == '#' ? TileFlags.None : TileFlags.Walkable;
+            map[x, y] = rows[rows.Length - 1 - y][x] switch
+            {
+                '#' => TileFlags.Roof,
+                'S' => TileFlags.Walkable | TileFlags.Stairs,
+                'B' => TileFlags.Roof | TileFlags.Bridge,
+                _ => TileFlags.Walkable
+            };
         }
 
         return new NavigationGraph(map, Vector2i.Zero);
     }
 
-    private static Vector2 Center(int x, int y)
+    private static Vector3 Center(int x, int y)
     {
-        return new Vector2(x + 0.5f, y + 0.5f) * Map.TileSize;
+        return new Vector3(x + 0.5f, y + 0.5f, 0f) * Map.TileSize;
     }
 }
