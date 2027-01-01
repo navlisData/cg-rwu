@@ -257,9 +257,6 @@ public static class GameAssets
 
         public static readonly AssetRef<StaticSprite> Simple =
             AssetRef<StaticSprite>.FromPath(Prefix + "simple");
-
-        public static readonly AssetRef<StaticSprite> ParticleCloud =
-            AssetRef<StaticSprite>.FromPath(Prefix + "particle-cloud");
     }
 
     public static class Hearts

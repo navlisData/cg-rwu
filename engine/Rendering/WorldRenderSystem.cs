@@ -43,6 +43,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
     private readonly SolidItems casters = new();
     private readonly List<BlendedItem> flat = [];
     private readonly SolidItems obstacles = new();
+    private readonly ParticleRenderer particleRenderer = new();
     private readonly ShadowMap shadowMap = new();
     private readonly SolidItems solid = new();
     private readonly List<BlendedItem> translucent = [];
@@ -50,6 +51,7 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
 
     public void Dispose()
     {
+        this.particleRenderer.Dispose();
         this.shadowMap.Dispose();
         this.white.Dispose();
     }
@@ -94,6 +96,11 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         batch.Begin(viewProjection, SolidAlphaCutoff, shadows, FindCutout(world));
         this.obstacles.Draw(batch);
         batch.Flush();
+
+        if (world.TryGetResource(out Particles particles))
+        {
+            this.particleRenderer.Draw(particles.Buffer, viewProjection);
+        }
 
         // Things that lie on a surface go first, because nothing can be between them and the surface.
         GL.DepthMask(false);

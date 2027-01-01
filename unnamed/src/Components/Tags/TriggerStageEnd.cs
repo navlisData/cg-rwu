@@ -11,6 +11,6 @@ public struct TriggerStageEnd
     public float TimeRequired;
     public float TimeElapsed;
 
-    /// Sprites that light up one after the other until the level ends.
+    /// Sprites with particle emitters that light up one after the other until the level ends.
     public Entity[] Lights;
 }

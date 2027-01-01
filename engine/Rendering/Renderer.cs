@@ -13,7 +13,8 @@ namespace Engine.Rendering;
 ///     order is the same every frame, but IDs are reused, so a newer element is not always on top.
 ///     <br />
 ///     Requires the resources <see cref="RenderSettings" />, <see cref="Camera2D" /> and
-///     <see cref="TextureProcessing.AssetStore" />. <see cref="Sun" /> and <see cref="SeeThrough" /> are optional.
+///     <see cref="TextureProcessing.AssetStore" />. <see cref="Sun" />, <see cref="SeeThrough" /> and
+///     <see cref="Particles" /> are optional.
 /// </remarks>
 public sealed class Renderer : IDisposable
 {

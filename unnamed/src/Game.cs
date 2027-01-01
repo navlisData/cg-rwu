@@ -63,7 +63,6 @@ public sealed class Game : GameWindow
     private readonly EnemyControlSystem enemyControlSystem;
     private readonly EnemyHealthBarSystem enemyHealthBarSystem;
     private readonly EntityCollisionDetectSystem entityCollisionDetectSystem;
-    private readonly FadeAnimationSystem fadeAnimationSystem;
     private readonly FollowingSystem followSystem;
     private readonly HandleCollisionSystem handleCollisionSystem;
     private readonly HealthHudLayoutSystem healthLayoutSystem;
@@ -71,7 +70,6 @@ public sealed class Game : GameWindow
     // Health
     private readonly HealthHudSyncSystem healthSyncSystem;
     private readonly InputSystem<GameAction> inputSystem;
-    private readonly LifespanSystem lifespanSystem;
     private readonly MoveSystem move;
 
     private readonly PathfindingSystem pathfindingSystem;
@@ -87,7 +85,6 @@ public sealed class Game : GameWindow
     private readonly PlayerScoreDecaySystem playerScoreDecaySystem;
 
     private readonly SetToMousePositionSystem setToMousePositionSystem;
-    private readonly SpawnerSystem spawnerSystem;
     private readonly SpriteAnimationSystem spriteAnimationSystem;
 
     private readonly StaticTextTextureFactory textFactoryLarge = new(
@@ -97,7 +94,6 @@ public sealed class Game : GameWindow
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 28f);
 
     private readonly SystemScheduler<GameState> updateScheduler = new();
-    private readonly WindSystem windSystem;
 
     private Renderer renderer = null!;
     private World world = new();
@@ -135,10 +131,6 @@ public sealed class Game : GameWindow
         this.scoreLayoutSystem = new ScoreLayoutSystem();
         this.scoreSyncSystem = new ScoreSyncSystem();
         this.playerScoreDecaySystem = new PlayerScoreDecaySystem();
-        this.spawnerSystem = new SpawnerSystem();
-        this.lifespanSystem = new LifespanSystem();
-        this.windSystem = new WindSystem();
-        this.fadeAnimationSystem = new FadeAnimationSystem();
     }
 
     protected override void OnLoad()
@@ -177,6 +169,7 @@ public sealed class Game : GameWindow
         this.world.AddResource(assetStore);
         this.world.AddResource(new RenderSettings { UiReferenceResolution = ReferenceUiResolution });
         this.world.AddResource(digitTextures);
+        this.world.AddResource(new Particles(4096));
 
         Map gameMap = new();
         NavigationGraph graph = gameMap.GenerateMap(
@@ -306,8 +299,6 @@ public sealed class Game : GameWindow
             .DuringGameplay(this.enemyControlSystem.Run)
             .DuringGameplay(this.characterVisualSystem.Run)
             .DuringGameplay(this.spriteAnimationSystem.Run)
-            .DuringGameplay(this.spawnerSystem.Run)
-            .DuringGameplay(this.windSystem.Run)
             .DuringGameplay(this.move.Run)
             .DuringGameplay(this.entityCollisionDetectSystem.Run)
             .DuringGameplay(this.playerEntityCollisionSystem.Run)
@@ -319,8 +310,7 @@ public sealed class Game : GameWindow
             .DuringGameplay(this.playerScoreDecaySystem.Run)
             .DuringGameplay(this.scoreLayoutSystem.Run)
             .DuringGameplay(this.scoreSyncSystem.Run)
-            .Always(this.fadeAnimationSystem.Run)
-            .DuringGameplay(this.lifespanSystem.Run)
+            .DuringGameplay(w => ParticleSystem.Update(w, w.GetResource<DeltaTime>()))
             .DuringGameplay(this.destroyEntitySystem.Run)
             .OnEnter(GameState.Paused, _ => this.ShowCursor())
             .OnExit(GameState.Paused, _ => this.HideCursor())

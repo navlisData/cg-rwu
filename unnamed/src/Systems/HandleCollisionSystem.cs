@@ -18,6 +18,7 @@ using Unnamed.Components.Rendering;
 using Unnamed.Components.Tags;
 using Unnamed.Enums;
 using Unnamed.GameMap;
+using Unnamed.Prefabs;
 using Unnamed.Resources;
 using Unnamed.Texture;
 using Unnamed.Utils;
@@ -35,7 +36,7 @@ public sealed partial class HandleCollisionSystem : BaseSystem
     [ForEach]
     private static void Update(in Collided collided, EntityHandle e, WorldView world,
         [Resource] in ActionControlHandler<EnemyAction> actionHandler, [Resource] in AssetStore assetStore,
-        [Resource] ref State<GameState> gameState)
+        [Resource] ref State<GameState> gameState, [Resource] in Particles particles)
     {
         try
         {
@@ -49,7 +50,10 @@ public sealed partial class HandleCollisionSystem : BaseSystem
                 ref EnemyActionState enemyState = ref e.Get<EnemyActionState>();
                 ref NonDirectionalCharacter nonDirectionalCharacter = ref e.Get<NonDirectionalCharacter>();
 
-                if (stats.Hitpoints <= 0)
+                bool isDead = stats.Hitpoints <= 0;
+                particles.Burst(ParticleEffects.SlimeSplash, e.Get<Transform>().Position, isDead ? 40 : 10);
+
+                if (isDead)
                 {
                     e.Commands.Add(new MarkedToDestroy()).Add(LootTableProvider.SlimeLootTable);
 

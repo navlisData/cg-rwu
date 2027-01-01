@@ -16,6 +16,8 @@ namespace Unnamed.Systems;
 
 public sealed partial class PortalSystem : BaseSystem
 {
+    private const float ParticlesPerLight = 12f;
+
     private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().With<Transform>().Build();
 
     [ForEach]
@@ -35,8 +37,10 @@ public sealed partial class PortalSystem : BaseSystem
         float litCount = stageEnd.TimeElapsed / stageEnd.TimeRequired * stageEnd.Lights.Length;
         for (int i = 0; i < stageEnd.Lights.Length; i += 1)
         {
+            float brightness = Math.Clamp(litCount - i, 0f, 1f);
             ref Sprite light = ref world.Get<Sprite>(stageEnd.Lights[i]);
-            light.Tint = (light.Tint ?? Color4.White) with { A = Math.Clamp(litCount - i, 0f, 1f) };
+            light.Tint = (light.Tint ?? Color4.White) with { A = brightness };
+            world.Get<ParticleEmitter>(stageEnd.Lights[i]).ParticlesPerSecond = brightness * ParticlesPerLight;
         }
 
         if (stageEnd.TimeElapsed >= stageEnd.TimeRequired)
