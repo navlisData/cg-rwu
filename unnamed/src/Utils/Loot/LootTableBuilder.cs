@@ -1,13 +1,13 @@
-using unnamed.Components.Drops;
-using unnamed.Enums;
+using Unnamed.Components.Drops;
+using Unnamed.Enums;
 
-namespace unnamed.Utils.Loot;
+namespace Unnamed.Utils.Loot;
 
 public sealed class LootTableBuilder
 {
     private float dropChance = 1f;
     private byte dropCount = 1;
-    private readonly List<LootEntry> entries = new();
+    private readonly List<LootEntry> entries = [];
 
     /// <summary>
     ///     Sets the probability that any loot will drop at all.
@@ -40,7 +40,9 @@ public sealed class LootTableBuilder
     public LootTableBuilder AddLootOption(DropType type, ushort weight)
     {
         if (weight == 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(weight), weight, "Weight must be greater than 0.");
+        }
 
         this.entries.Add(new LootEntry(type, weight));
         return this;
@@ -52,11 +54,13 @@ public sealed class LootTableBuilder
     /// <returns>A loot table containing the configured entries.</returns>
     public LootTable Build()
     {
-        var loot = this.entries.Count == 0 ? [] : this.entries.ToArray();
+        LootEntry[] loot = this.entries.Count == 0 ? [] : this.entries.ToArray();
 
-        if (dropCount > loot.Length)
-            dropCount = (byte)loot.Length;
+        if (this.dropCount > loot.Length)
+        {
+            this.dropCount = (byte)loot.Length;
+        }
 
-        return new LootTable { DropChance = this.dropChance, DropCount = dropCount, Loot = loot };
+        return new LootTable { DropChance = this.dropChance, DropCount = this.dropCount, Loot = loot };
     }
 }

@@ -1,4 +1,4 @@
-namespace unnamed.Texture;
+namespace Unnamed.Texture;
 
 /// <summary>
 /// Provides validated conversions between numeric action indices and enum values.
@@ -15,7 +15,9 @@ internal static class ActionEnum
     public static TAction FromIndex<TAction>(byte index) where TAction : struct, Enum
     {
         if (!Enum.IsDefined(typeof(TAction), index))
+        {
             throw new ArgumentOutOfRangeException(nameof(index), index, $"Undefined {typeof(TAction).Name} value.");
+        }
 
         return (TAction)Enum.ToObject(typeof(TAction), index);
     }

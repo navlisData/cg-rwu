@@ -3,7 +3,7 @@ using Engine.Ecs;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Draws a frame: the world, and the UI on top.

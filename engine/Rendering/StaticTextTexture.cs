@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 public readonly struct StaticTextTexture(Texture2D texture, Vector2 pivot)
 {

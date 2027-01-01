@@ -1,4 +1,4 @@
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 [Flags]
 public enum TileFlags

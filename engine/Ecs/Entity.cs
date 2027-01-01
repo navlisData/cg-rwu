@@ -28,28 +28,46 @@ public readonly struct Entity : IEquatable<Entity>
     /// </summary>
     /// <param name="other">Other entity.</param>
     /// <returns><c>true</c> if both Id and Version match; otherwise <c>false</c>.</returns>
-    public bool Equals(Entity other) => this.value == other.value;
+    public bool Equals(Entity other)
+    {
+        return this.value == other.value;
+    }
 
-    public static bool operator ==(Entity left, Entity right) => left.Equals(right);
+    public static bool operator ==(Entity left, Entity right)
+    {
+        return left.Equals(right);
+    }
 
-    public static bool operator !=(Entity left, Entity right) => !left.Equals(right);
+    public static bool operator !=(Entity left, Entity right)
+    {
+        return !left.Equals(right);
+    }
 
     /// <summary>
     ///     Returns whether this entity identity is equal to another object.
     /// </summary>
     /// <param name="obj">Object to compare.</param>
     /// <returns><c>true</c> if the object is an <see cref="Entity" /> with same Id and Version.</returns>
-    public override bool Equals(object? obj) => obj is Entity other && this.Equals(other);
+    public override bool Equals(object? obj)
+    {
+        return obj is Entity other && this.Equals(other);
+    }
 
     /// <summary>
     ///     Returns a hash code combining Id and Version.
     /// </summary>
     /// <returns>Hash code.</returns>
-    public override int GetHashCode() => this.value.GetHashCode();
+    public override int GetHashCode()
+    {
+        return this.value.GetHashCode();
+    }
 
     /// <summary>
     ///     Returns a readable representation of the entity.
     /// </summary>
     /// <returns>String representation.</returns>
-    public override string ToString() => $"Entity(Id={this.Id}, Version={this.Version})";
+    public override string ToString()
+    {
+        return $"Entity(Id={this.Id}, Version={this.Version})";
+    }
 }

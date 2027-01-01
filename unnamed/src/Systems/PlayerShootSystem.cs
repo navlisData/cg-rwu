@@ -1,23 +1,23 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Physics;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Prefabs;
-using unnamed.Resources;
-using unnamed.Texture;
+using Unnamed.Components.General;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Prefabs;
+using Unnamed.Resources;
+using Unnamed.Texture;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Shoots at the mouse position.

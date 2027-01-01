@@ -1,15 +1,15 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.General;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
+using Unnamed.Components.General;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Shows the player's current action and ends it when its time is up.

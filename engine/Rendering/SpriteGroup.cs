@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Many solid sprites that never move and are culled together, such as the tiles of a map chunk.
@@ -28,5 +28,7 @@ public readonly struct SpriteGroup
     }
 }
 
+/// <param name="Sprite">The image to draw.</param>
+/// <param name="Quad">Where it is in the world.</param>
 /// <param name="IsObstacle">Whether it can hide things that <see cref="SeeThrough" /> should reveal.</param>
 public readonly record struct PlacedSprite(StaticSprite Sprite, Quad Quad, bool IsObstacle = false);

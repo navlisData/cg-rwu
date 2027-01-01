@@ -1,9 +1,9 @@
 using Engine.Ecs;
 
-using unnamed.Components.General;
-using unnamed.Components.Tags;
+using Unnamed.Components.General;
+using Unnamed.Components.Tags;
 
-namespace unnamed.Utils.Health;
+namespace Unnamed.Utils.Health;
 
 /// <summary>
 ///     Health mutation helpers for entities addressed via <see cref="EntityHandle"/>.
@@ -81,7 +81,7 @@ public static class EntityHealthExtension
     /// <returns><c>true</c> if max hitpoints (or clamped current hitpoints) changed; otherwise <c>false</c>.</returns>
     public static bool AddMaxHealthUnits(this in EntityHandle handle, int deltaMaxHealthUnits, bool clampCurrent = true)
     {
-        ref var entityStats = ref handle.Get<EntityStats>();
+        ref EntityStats entityStats = ref handle.Get<EntityStats>();
         return handle.SetMaxHealthUnits(entityStats.MaxHealthUnits + deltaMaxHealthUnits, clampCurrent);
     }
 

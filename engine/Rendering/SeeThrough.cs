@@ -1,6 +1,6 @@
 using Engine.Ecs;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Reveals an entity behind obstacles by dissolving them in a circle around it.

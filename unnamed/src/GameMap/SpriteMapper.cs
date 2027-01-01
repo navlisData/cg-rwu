@@ -1,13 +1,13 @@
 using System.Diagnostics;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Enums;
-using unnamed.Texture;
+using Unnamed.Enums;
+using Unnamed.Texture;
 
-namespace unnamed.GameMap;
+namespace Unnamed.GameMap;
 
-public class SpriteMapper(AssetStore assetStore)
+public sealed class SpriteMapper(AssetStore assetStore)
 {
     private readonly Random rng = Random.Shared;
 
@@ -54,13 +54,13 @@ public class SpriteMapper(AssetStore assetStore)
     {
         if (!map.IsWallTopCenterOf(x, y) && !map.IsWallBottomCenterOf(x, y))
         {
-            this.PrintDebug(x, y, 1, "OneHighWall", in map);
+            PrintDebug(x, y, 1, "OneHighWall", in map);
             return (this.GetSprite(GameAssets.WallTiles.Illegal), null, TileShape.Floor);
         }
 
         if (!map.IsWallLeftOf(x, y) && !map.IsWallRightOf(x, y))
         {
-            this.PrintDebug(x, y, 1, "SingleWallColumn", in map);
+            PrintDebug(x, y, 1, "SingleWallColumn", in map);
             return (this.GetSprite(GameAssets.WallTiles.Illegal), null, TileShape.Floor);
         }
 
@@ -149,12 +149,9 @@ public class SpriteMapper(AssetStore assetStore)
     {
         if (map.IsWallBottomRightOf(x, y))
         {
-            if (map.IsWallBottomLeftOf(x, y))
-            {
-                return this.GetSprite(GameAssets.WallTiles.WallFrameTopCenter);
-            }
-
-            return this.GetSprite(GameAssets.WallTiles.WallFrameTopLeft);
+            return map.IsWallBottomLeftOf(x, y)
+                ? this.GetSprite(GameAssets.WallTiles.WallFrameTopCenter)
+                : this.GetSprite(GameAssets.WallTiles.WallFrameTopLeft);
         }
 
         if (map.IsWallBottomLeftOf(x, y))
@@ -164,12 +161,9 @@ public class SpriteMapper(AssetStore assetStore)
 
         if (map.IsWallRightOf(x, y))
         {
-            if (map.IsWallLeftOf(x, y))
-            {
-                return this.GetSprite(GameAssets.WallTiles.WallFrameTopCenter);
-            }
-
-            return this.GetSprite(GameAssets.WallTiles.WallFrameTopLeft);
+            return map.IsWallLeftOf(x, y)
+                ? this.GetSprite(GameAssets.WallTiles.WallFrameTopCenter)
+                : this.GetSprite(GameAssets.WallTiles.WallFrameTopLeft);
         }
 
         if (map.IsWallLeftOf(x, y))
@@ -177,7 +171,7 @@ public class SpriteMapper(AssetStore assetStore)
             return this.GetSprite(GameAssets.WallTiles.WallFrameTopRight);
         }
 
-        this.PrintDebug(x, y, 1, "SingleWallColumn", in map);
+        PrintDebug(x, y, 1, "SingleWallColumn", in map);
         return this.GetSprite(GameAssets.WallTiles.Illegal);
     }
 
@@ -193,7 +187,7 @@ public class SpriteMapper(AssetStore assetStore)
     }
 
     [Conditional("DEBUG")]
-    private void PrintDebug(int x, int y, int radius, string context, in IntermediateMap map)
+    private static void PrintDebug(int x, int y, int radius, string context, in IntermediateMap map)
     {
         Console.WriteLine($"Mapgen Error ({context}) at {x}, {y}");
         for (int yi = y + radius; yi >= y - radius; yi -= 1)

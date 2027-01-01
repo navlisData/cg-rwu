@@ -1,4 +1,4 @@
-namespace unnamed.Components.Map;
+namespace Unnamed.Components.Map;
 
 public struct MarkedToDestroy
 {

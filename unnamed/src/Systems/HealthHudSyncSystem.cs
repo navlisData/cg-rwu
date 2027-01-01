@@ -1,17 +1,17 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Components.General;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Utils.Health;
+using Unnamed.Components.General;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Utils.Health;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class HealthHudSyncSystem : BaseSystem
 {
@@ -25,7 +25,7 @@ public sealed partial class HealthHudSyncSystem : BaseSystem
     {
         int requiredSlots = HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits);
 
-        if (hud.hearts.Length < requiredSlots)
+        if (hud.Hearts.Length < requiredSlots)
         {
             // Layout is out of date; request a layout refresh and retry on the next update.
             e.Commands.Add<HealthHudLayoutDirty>();
@@ -34,7 +34,7 @@ public sealed partial class HealthHudSyncSystem : BaseSystem
 
         for (int i = 0; i < requiredSlots; i++)
         {
-            EntityHandle heartHandle = world.Handle(hud.hearts[i]);
+            EntityHandle heartHandle = world.Handle(hud.Hearts[i]);
 
             if (!heartHandle.IsAlive())
             {

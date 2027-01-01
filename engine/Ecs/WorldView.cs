@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-using engine.Ecs.State;
+using Engine.Ecs.State;
 
 namespace Engine.Ecs;
 

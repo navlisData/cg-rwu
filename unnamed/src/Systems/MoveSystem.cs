@@ -1,17 +1,17 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Map;
-using unnamed.Components.Physics;
-using unnamed.GameMap;
-using unnamed.Prefabs;
-using unnamed.Resources;
+using Unnamed.Components.Map;
+using Unnamed.Components.Physics;
+using Unnamed.GameMap;
+using Unnamed.Prefabs;
+using Unnamed.Resources;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class MoveSystem : BaseSystem
 {

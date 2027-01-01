@@ -1,13 +1,13 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.General;
-using unnamed.Components.Tags;
-using unnamed.Components.UI;
-using unnamed.Resources;
-using unnamed.Utils;
+using Unnamed.Components.General;
+using Unnamed.Components.Tags;
+using Unnamed.Components.UI;
+using Unnamed.Resources;
+using Unnamed.Utils;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class PlayerScoreDecaySystem : BaseSystem
 {
@@ -32,7 +32,7 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
 
         int elapsedTicks = (int)(decayTimer.ElapsedSeconds / tickIntervalSeconds);
         decayTimer.ElapsedSeconds -= elapsedTicks * tickIntervalSeconds;
-        world.DecreasePlayerScore(player, (elapsedTicks * PlayerScoreConstants.ScoreLossPerTick));
+        world.DecreasePlayerScore(player, elapsedTicks * PlayerScoreConstants.ScoreLossPerTick);
     }
 
     private static float CalculateDecayTickIntervalSeconds(int level)

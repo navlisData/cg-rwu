@@ -1,16 +1,16 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Components.UI;
-using unnamed.Texture.DigitTextures;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Components.UI;
+using Unnamed.Texture.DigitTextures;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class ScoreSyncSystem : BaseSystem
 {
@@ -20,7 +20,7 @@ public sealed partial class ScoreSyncSystem : BaseSystem
     private static void Update(in ScoreDigits scoreDigits, Entity player, WorldView world,
         [Resource] in DigitTextureDatabase digitTextures)
     {
-        foreach (Entity digitEntity in scoreDigits.digits)
+        foreach (Entity digitEntity in scoreDigits.Digits)
         {
             if (!world.IsAlive(digitEntity))
             {

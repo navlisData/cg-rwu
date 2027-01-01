@@ -1,20 +1,14 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Components.Drops;
+namespace Unnamed.Components.Drops;
 
-public struct LootEntry
+/// <summary>
+///     One possible drop in a <see cref="LootTable" />.
+/// </summary>
+/// <param name="type">The drop type.</param>
+/// <param name="weight">The selection weight (must be &gt; 0).</param>
+public readonly struct LootEntry(DropType type, ushort weight)
 {
-    public DropType Type { get; }
-    public ushort Weight { get; }
-
-    /// <summary>
-    ///     Creates a loot entry.
-    /// </summary>
-    /// <param name="type">The drop type.</param>
-    /// <param name="weight">The selection weight (must be &gt; 0).</param>
-    public LootEntry(DropType type, ushort weight)
-    {
-        Type = type;
-        Weight = weight;
-    }
+    public DropType Type { get; } = type;
+    public ushort Weight { get; } = weight;
 }

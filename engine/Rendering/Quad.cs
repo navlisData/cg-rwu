@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     A parallelogram that a sprite is drawn onto.

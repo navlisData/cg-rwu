@@ -3,7 +3,7 @@ using Engine.Ecs;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-namespace engine.Control;
+namespace Engine.Control;
 
 /// <summary>
 ///     Translates keys and mouse buttons into actions. Provides <see cref="Input{TAction}" /> and an

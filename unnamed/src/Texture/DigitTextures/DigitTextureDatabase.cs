@@ -1,9 +1,9 @@
-using engine.TextureProcessing;
-using engine.TextureProcessing.Text;
+using Engine.TextureProcessing;
+using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
-namespace unnamed.Texture.DigitTextures;
+namespace Unnamed.Texture.DigitTextures;
 
 public readonly struct DigitTextureDatabase
 {
@@ -58,7 +58,7 @@ public readonly struct DigitTextureDatabase
 
     public DigitTexture GetDigitTexture(int digit)
     {
-        if (digit < 0 || digit >= DigitCount)
+        if (digit is < 0 or >= DigitCount)
         {
             throw new ArgumentOutOfRangeException(nameof(digit), $"Digit must be between 0 and {DigitCount - 1}.");
         }

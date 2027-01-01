@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Makes all solid sprites cast shadows. Without this resource there are none.

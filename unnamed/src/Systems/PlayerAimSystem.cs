@@ -1,15 +1,15 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
-using unnamed.Utils;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
+using Unnamed.Utils;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Turns the player towards the mouse.

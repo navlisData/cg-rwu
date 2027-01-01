@@ -1,16 +1,16 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Texture.DirectedAction;
-using unnamed.Texture.NonDirectionalAction;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Texture.DirectedAction;
+using Unnamed.Texture.NonDirectionalAction;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class CharacterVisualSystem : BaseSystem
 {

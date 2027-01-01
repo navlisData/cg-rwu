@@ -4,6 +4,7 @@
         <!-- The compiler only loads generators built for netstandard2.0. -->
         <TargetFramework>netstandard2.0</TargetFramework>
         <LangVersion>latest</LangVersion>
+        <RootNamespace>Engine.Codegen</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>

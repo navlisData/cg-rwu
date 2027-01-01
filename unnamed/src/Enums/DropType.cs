@@ -1,11 +1,11 @@
 using Engine.Ecs;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Components.Drops;
-using unnamed.Texture;
+using Unnamed.Components.Drops;
+using Unnamed.Texture;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum DropType : byte
 {
@@ -15,12 +15,15 @@ public enum DropType : byte
 
 public static class DropTypeExtensions
 {
-    public static AssetRef<StaticSprite> GetAsset(this DropType type) => type switch
+    public static AssetRef<StaticSprite> GetAsset(this DropType type)
     {
-        DropType.UpdateHealthDrop => GameAssets.Drops.RedHeart,
-        DropType.MaxHealthDrop => GameAssets.Drops.BlueHeart,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
+        return type switch
+        {
+            DropType.UpdateHealthDrop => GameAssets.Drops.RedHeart,
+            DropType.MaxHealthDrop => GameAssets.Drops.BlueHeart,
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+        };
+    }
 
     public static void AddDefaultDropComponent(this EntityCommands commands, DropType type)
     {

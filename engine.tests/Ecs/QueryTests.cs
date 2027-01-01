@@ -3,9 +3,9 @@ using Engine.Ecs.Querying;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
-public class QueryTests
+public sealed class QueryTests
 {
     private static readonly Query All = new QueryBuilder().With<A>().Build();
 

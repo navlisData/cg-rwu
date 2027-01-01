@@ -1,8 +1,8 @@
 using Engine.Ecs;
 
-namespace unnamed.Components.UI;
+namespace Unnamed.Components.UI;
 
 public struct ScoreDigits
 {
-    public Entity[] digits;
+    public Entity[] Digits;
 }

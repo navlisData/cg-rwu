@@ -1,6 +1,6 @@
 using Engine.Ecs;
 
-namespace unnamed.Components.Tags;
+namespace Unnamed.Components.Tags;
 
 public struct Collided
 {

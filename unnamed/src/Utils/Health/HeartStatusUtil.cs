@@ -1,6 +1,6 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Utils.Health;
+namespace Unnamed.Utils.Health;
 
 /// <summary>
 ///     Converts health units to discrete heart slot status.
@@ -16,8 +16,16 @@ public static class HeartStatusUtil
     public static HeartStatus ComputeStatus(int currentHealthUnits, int slotIndex)
     {
         int units = currentHealthUnits - (slotIndex * 2);
-        if (units <= 0) return HeartStatus.Empty;
-        if (units == 1) return HeartStatus.Half;
+        if (units <= 0)
+        {
+            return HeartStatus.Empty;
+        }
+
+        if (units == 1)
+        {
+            return HeartStatus.Half;
+        }
+
         return HeartStatus.Full;
     }
 

@@ -1,36 +1,31 @@
 using System.Diagnostics;
 
-using engine.Control;
-
+using Engine.Control;
 using Engine.Ecs;
 using Engine.Ecs.Querying;
-
-using engine.Ecs.State;
-
+using Engine.Ecs.State;
 using Engine.Ecs.Systems;
-
-using engine.Rendering;
-
-using engine.TextureProcessing;
+using Engine.Rendering;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Drops;
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.Components.Physics;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
-using unnamed.Texture;
-using unnamed.Utils.Health;
-using unnamed.Utils.Loot;
-using unnamed.Utils;
+using Unnamed.Components.Drops;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
+using Unnamed.Texture;
+using Unnamed.Utils;
+using Unnamed.Utils.Health;
+using Unnamed.Utils.Loot;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
-public partial class HandleCollisionSystem : BaseSystem
+public sealed partial class HandleCollisionSystem : BaseSystem
 {
     private static readonly Query PlayerQuery = new QueryBuilder()
         .With<Player>()

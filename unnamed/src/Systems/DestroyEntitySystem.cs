@@ -2,19 +2,19 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Drops;
-using unnamed.Components.Map;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Prefabs;
-using unnamed.Resources;
-using unnamed.Utils.Loot;
+using Unnamed.Components.Drops;
+using Unnamed.Components.Map;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Prefabs;
+using Unnamed.Resources;
+using Unnamed.Utils.Loot;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class DestroyEntitySystem : BaseSystem
 {

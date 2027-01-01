@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Defines a normalized screen anchor.

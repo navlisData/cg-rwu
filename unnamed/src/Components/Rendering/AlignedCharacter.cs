@@ -1,6 +1,6 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct AlignedCharacter
 {

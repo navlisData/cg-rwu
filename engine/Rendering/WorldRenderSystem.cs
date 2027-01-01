@@ -4,12 +4,12 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Draws every entity with a <see cref="Transform" /> and a <see cref="Sprite" /> or <see cref="Gauge" />, and all

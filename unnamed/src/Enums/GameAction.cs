@@ -1,4 +1,4 @@
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 /// <summary>
 ///     Everything that can be done with keys and mouse buttons, see <see cref="Utils.Controls" /> for which ones.

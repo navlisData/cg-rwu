@@ -1,17 +1,17 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Physics;
-using unnamed.Components.Tags;
-using unnamed.Enums;
-using unnamed.Resources;
+using Unnamed.Components.General;
+using Unnamed.Components.Physics;
+using Unnamed.Components.Tags;
+using Unnamed.Enums;
+using Unnamed.Resources;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 /// <summary>
 ///     Accelerates the player in the held direction and slows them down otherwise.

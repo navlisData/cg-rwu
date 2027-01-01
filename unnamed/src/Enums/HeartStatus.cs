@@ -1,8 +1,8 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-using unnamed.Texture;
+using Unnamed.Texture;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum HeartStatus : byte
 {
@@ -18,11 +18,14 @@ public static class HeartStatusExtensions
     /// </summary>
     /// <param name="status">The heart-status</param>
     /// <returns>The asset matching the given <paramref name="status"/>.</returns>
-    public static AssetRef<StaticSprite> GetAsset(this HeartStatus status) => status switch
+    public static AssetRef<StaticSprite> GetAsset(this HeartStatus status)
     {
-        HeartStatus.Empty => GameAssets.Hearts.Empty,
-        HeartStatus.Half => GameAssets.Hearts.Half,
-        HeartStatus.Full => GameAssets.Hearts.Full,
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
-    };
+        return status switch
+        {
+            HeartStatus.Empty => GameAssets.Hearts.Empty,
+            HeartStatus.Half => GameAssets.Hearts.Half,
+            HeartStatus.Full => GameAssets.Hearts.Full,
+            _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
+        };
+    }
 }

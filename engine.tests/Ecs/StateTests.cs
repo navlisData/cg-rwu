@@ -3,9 +3,9 @@ using Engine.Ecs.Systems;
 
 using Xunit;
 
-namespace engine.tests.Ecs;
+namespace Engine.Tests.Ecs;
 
-public class StateTests
+public sealed class StateTests
 {
     private readonly List<string> log = [];
     private readonly SystemScheduler<Phase> scheduler = new();

@@ -1,8 +1,8 @@
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct PulseAnimation
 {
@@ -33,10 +33,10 @@ public struct PulseAnimation
         float minMultiplier = minScale / transform.Scale;
         float maxMultiplier = maxScale / transform.Scale;
 
-        MultiplierMean = (minMultiplier + maxMultiplier) * 0.5f;
-        MultiplierAmplitude = (maxMultiplier - minMultiplier) * 0.5f;
-        FrequencyHz = frequency;
-        BaseSize = transform.Size;
+        this.MultiplierMean = (minMultiplier + maxMultiplier) * 0.5f;
+        this.MultiplierAmplitude = (maxMultiplier - minMultiplier) * 0.5f;
+        this.FrequencyHz = frequency;
+        this.BaseSize = transform.Size;
     }
 
     /// <summary>
@@ -51,9 +51,9 @@ public struct PulseAnimation
     /// <param name="frequency">Pulse frequency in Hertz. Values less than zero are treated as zero by the system.</param>
     public PulseAnimation(float amplitude, Transform transform, float frequency)
     {
-        MultiplierMean = 1f;
-        MultiplierAmplitude = amplitude;
-        FrequencyHz = frequency;
-        BaseSize = transform.Size;
+        this.MultiplierMean = 1f;
+        this.MultiplierAmplitude = amplitude;
+        this.FrequencyHz = frequency;
+        this.BaseSize = transform.Size;
     }
 }

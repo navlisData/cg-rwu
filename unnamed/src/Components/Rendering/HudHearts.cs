@@ -1,8 +1,8 @@
 using Engine.Ecs;
 
-namespace unnamed.Components.Rendering;
+namespace Unnamed.Components.Rendering;
 
 public struct HudHearts
 {
-    public Entity[] hearts;
+    public Entity[] Hearts;
 }

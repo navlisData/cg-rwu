@@ -1,47 +1,49 @@
-using engine.Control;
+using Engine.Control;
 
 using Engine.Ecs;
 using Engine.Ecs.Querying;
 
-using engine.Ecs.State;
+using Engine.Ecs.State;
 
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
-using engine.TextureProcessing;
-using engine.TextureProcessing.Text;
+using Engine.TextureProcessing;
+using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Common.Input;
 using OpenTK.Windowing.Desktop;
 
-using unnamed.Components.General;
-using unnamed.Components.UI;
-using unnamed.Enums;
-using unnamed.GameMap;
-using unnamed.GameMap.MapGeneration;
-using unnamed.Prefabs;
-using unnamed.Resources;
-using unnamed.systems;
-using unnamed.Systems;
-using unnamed.Systems.SystemScheduler;
-using unnamed.Texture;
-using unnamed.Texture.DigitTextures;
-using unnamed.Texture.DirectedAction;
-using unnamed.Texture.NonDirectionalAction;
-using unnamed.Utils;
+using Unnamed.Components.General;
+using Unnamed.Components.UI;
+using Unnamed.Enums;
+using Unnamed.GameMap;
+using Unnamed.GameMap.MapGeneration;
+using Unnamed.Prefabs;
+using Unnamed.Resources;
+using Unnamed.Systems;
+using Unnamed.Systems.SystemScheduler;
+using Unnamed.Texture;
+using Unnamed.Texture.DigitTextures;
+using Unnamed.Texture.DirectedAction;
+using Unnamed.Texture.NonDirectionalAction;
+using Unnamed.Utils;
 
-namespace unnamed;
+namespace Unnamed;
 
-public class Game : GameWindow
+public sealed class Game : GameWindow
 {
     private static readonly Vector2i ReferenceUiResolution = (500, 500);
 
     private static readonly NativeWindowSettings Settings = new()
     {
-        Title = "Unnamed", Vsync = VSyncMode.On, ClientSize = ReferenceUiResolution, DepthBits = 24
+        Title = "Unnamed",
+        Vsync = VSyncMode.On,
+        ClientSize = ReferenceUiResolution,
+        DepthBits = 24
     };
 
     /// Score digits are excluded because they share the textures of the <see cref="DigitTextureDatabase" />.
@@ -199,15 +201,22 @@ public class Game : GameWindow
         this.world.AddResource(gameMap);
         this.world.AddResource(new Camera2D
         {
-            Zoom = 1f, OrthographicSize = 20f, Viewport = this.FramebufferSize, Position = playerStartPosition.Xy
+            Zoom = 1f,
+            OrthographicSize = 20f,
+            Viewport = this.FramebufferSize,
+            Position = playerStartPosition.Xy
         });
         this.world.AddResource(new Sun
         {
-            ShadowDirection = new Vector2(0.6f, 1f), Strength = 0.35f, PixelsPerUnit = Map.PixelsPerUnit
+            ShadowDirection = new Vector2(0.6f, 1f),
+            Strength = 0.35f,
+            PixelsPerUnit = Map.PixelsPerUnit
         });
         this.world.AddResource(new SeeThrough
         {
-            Target = player, Radius = 7f, PixelsPerUnit = Map.PixelsPerUnit
+            Target = player,
+            Radius = 7f,
+            PixelsPerUnit = Map.PixelsPerUnit
         });
         this.world.AddResource(new ActionControlHandler<PlayerAction>(PlayerActionExtensions.Priority));
         this.world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));
@@ -227,7 +236,7 @@ public class Game : GameWindow
             PrefabFactory.CreateCrossHair);
         return;
 
-        float ShiftInTile()
+        static float ShiftInTile()
         {
             return (Random.Shared.NextSingle() * Map.TileSize) - (Map.TileSize / 2);
         }

@@ -1,10 +1,10 @@
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Texture.DirectedAction;
+namespace Unnamed.Texture.DirectedAction;
 
 public readonly struct DirectedActionDatabase
 {
-    private readonly Dictionary<CharacterType, IDirectedSpriteResolver> sets = new();
+    private readonly Dictionary<CharacterType, IDirectedSpriteResolver> sets = [];
 
     public IDirectedSpriteResolver GetByCharacterType(CharacterType type)
     {

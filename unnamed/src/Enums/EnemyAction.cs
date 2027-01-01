@@ -1,6 +1,6 @@
-using engine.Control;
+using Engine.Control;
 
-namespace unnamed.Enums;
+namespace Unnamed.Enums;
 
 public enum EnemyAction : byte
 {
@@ -21,12 +21,15 @@ public static class EnemyActionExtensions
     /// </summary>
     /// <param name="action">The action to evaluate.</param>
     /// <returns>The priority value for <paramref name="action"/>.</returns>
-    public static byte Priority(this EnemyAction action) => action switch
+    public static byte Priority(this EnemyAction action)
     {
-        EnemyAction.Idle => 0,
-        EnemyAction.Move => 0,
-        EnemyAction.Attack => 5,
-        EnemyAction.Damage => 10,
-        _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
-    };
+        return action switch
+        {
+            EnemyAction.Idle => 0,
+            EnemyAction.Move => 0,
+            EnemyAction.Attack => 5,
+            EnemyAction.Damage => 10,
+            _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
+        };
+    }
 }

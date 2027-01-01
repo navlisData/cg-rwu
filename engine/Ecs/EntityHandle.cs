@@ -35,14 +35,20 @@ public readonly struct EntityHandle
     /// </summary>
     /// <returns>The entity identity.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Entity ToEntity() => this.entity;
+    public Entity ToEntity()
+    {
+        return this.entity;
+    }
 
     /// <summary>
     ///     Returns whether this handle currently points to a live entity.
     /// </summary>
     /// <returns><c>true</c> if the entity is alive; otherwise <c>false</c>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool IsAlive() => this.world.IsAlive(this.entity);
+    public bool IsAlive()
+    {
+        return this.world.IsAlive(this.entity);
+    }
 
     /// <summary>
     ///     Gets a by-ref reference to component <typeparamref name="T" /> for this entity.
@@ -50,7 +56,10 @@ public readonly struct EntityHandle
     /// <typeparam name="T">Component type.</typeparam>
     /// <returns>By-ref component reference.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ref T Get<T>() where T : struct => ref this.world.Get<T>(this.entity);
+    public ref T Get<T>() where T : struct
+    {
+        return ref this.world.Get<T>(this.entity);
+    }
 
     /// <summary>
     ///     Returns whether this entity currently has component <typeparamref name="T" />.
@@ -60,5 +69,8 @@ public readonly struct EntityHandle
     /// <returns><c>true</c> if the component is present; otherwise <c>false</c>.</returns>
     /// <exception cref="InvalidOperationException">Thrown if the identity is invalid.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Has<T>() where T : struct => this.world.Has<T>(this.entity);
+    public bool Has<T>() where T : struct
+    {
+        return this.world.Has<T>(this.entity);
+    }
 }

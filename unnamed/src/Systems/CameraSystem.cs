@@ -1,14 +1,14 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.Tags;
-using unnamed.Resources;
+using Unnamed.Components.Tags;
+using Unnamed.Resources;
 
-namespace unnamed.Systems;
+namespace Unnamed.Systems;
 
 public sealed partial class CameraSystem : BaseSystem
 {

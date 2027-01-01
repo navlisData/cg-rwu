@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Rendering;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Looks at the ground from an angle, so that height moves things up on the screen.

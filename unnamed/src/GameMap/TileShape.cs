@@ -1,4 +1,4 @@
-namespace unnamed.GameMap;
+namespace Unnamed.GameMap;
 
 /// <summary>
 ///     Which part of the 3D map the image of a tile shows.

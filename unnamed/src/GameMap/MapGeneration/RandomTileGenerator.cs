@@ -1,10 +1,10 @@
 using OpenTK.Mathematics;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.GameMap.MapGeneration;
+namespace Unnamed.GameMap.MapGeneration;
 
-public class RandomTileGenerator : IMapGenerator
+public sealed class RandomTileGenerator : IMapGenerator
 {
     private readonly Random rng = Random.Shared;
 

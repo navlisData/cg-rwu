@@ -1,12 +1,12 @@
 using System.Drawing;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Enums;
+using Unnamed.Enums;
 
-namespace unnamed.Texture;
+namespace Unnamed.Texture;
 
 public static class GameSprites
 {
@@ -63,8 +63,7 @@ public static class GameSprites
         TextureGrid idleNorthWestTextureGrid = new(32, 35, 0, 443);
 
         List<(AssetRef<AnimationClip> Clip, TextureGrid Grid, bool loop, byte priority, float fps)> playerClips =
-            new()
-            {
+            [
                 // Run
                 (GameAssets.Player.Run.North, runNorthTextureGrid, true, PlayerAction.Move.Priority(), 7f),
                 (GameAssets.Player.Run.NorthEast, runNorthEastTextureGrid, true, PlayerAction.Move.Priority(), 7f),
@@ -96,7 +95,7 @@ public static class GameSprites
                 (GameAssets.Player.Idle.SouthWest, idleSouthWestTextureGrid, true, PlayerAction.Idle.Priority(), 7f),
                 (GameAssets.Player.Idle.West, idleWestTextureGrid, true, PlayerAction.Idle.Priority(), 7f),
                 (GameAssets.Player.Idle.NorthWest, idleNorthWestTextureGrid, true, PlayerAction.Idle.Priority(), 7f)
-            };
+            ];
 
         foreach ((AssetRef<AnimationClip> clip, TextureGrid grid, bool loop, byte priority, float fps) in playerClips)
         {

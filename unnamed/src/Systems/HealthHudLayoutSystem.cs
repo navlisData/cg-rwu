@@ -1,19 +1,19 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Rendering;
-using unnamed.Components.Tags;
-using unnamed.Components.UI;
-using unnamed.Enums;
-using unnamed.Prefabs;
-using unnamed.Utils.Health;
+using Unnamed.Components.General;
+using Unnamed.Components.Rendering;
+using Unnamed.Components.Tags;
+using Unnamed.Components.UI;
+using Unnamed.Enums;
+using Unnamed.Prefabs;
+using Unnamed.Utils.Health;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class HealthHudLayoutSystem : BaseSystem
 {
@@ -28,21 +28,21 @@ public sealed partial class HealthHudLayoutSystem : BaseSystem
     {
         int requiredSlots = Math.Max(0, HeartStatusUtil.RequiredSlots(stats.MaxHealthUnits));
 
-        for (int i = hud.hearts.Length - 1; i >= requiredSlots; i--)
+        for (int i = hud.Hearts.Length - 1; i >= requiredSlots; i--)
         {
-            world.Commands.On(hud.hearts[i]).Destroy();
+            world.Commands.On(hud.Hearts[i]).Destroy();
         }
 
-        Array.Resize(ref hud.hearts, requiredSlots);
+        Array.Resize(ref hud.Hearts, requiredSlots);
 
         StaticSprite emptyHeart = assetStore.Get(HeartStatus.Empty.GetAsset());
         for (int i = 0; i < requiredSlots; i++)
         {
             // Hearts never move, so only new slots need one.
-            if (!world.IsAlive(hud.hearts[i]))
+            if (!world.IsAlive(hud.Hearts[i]))
             {
                 Vector2 offset = new(Margin + (i * (emptyHeart.RectPx.Width + Gap)), Margin);
-                hud.hearts[i] = PrefabFactory.CreateHealthIndicator(world, emptyHeart, offset);
+                hud.Hearts[i] = PrefabFactory.CreateHealthIndicator(world, emptyHeart, offset);
             }
         }
 

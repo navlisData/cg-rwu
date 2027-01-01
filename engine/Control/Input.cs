@@ -1,6 +1,6 @@
 using OpenTK.Mathematics;
 
-namespace engine.Control;
+namespace Engine.Control;
 
 /// <summary>
 ///     Input state of the current frame. Actions that were just triggered are in <see cref="Engine.Ecs.Events{T}" />.

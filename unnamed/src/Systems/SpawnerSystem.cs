@@ -1,16 +1,16 @@
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
-using engine.Rendering;
+using Engine.Rendering;
 
 using OpenTK.Mathematics;
 
-using unnamed.Components.General;
-using unnamed.Components.Map;
-using unnamed.GameMap;
-using unnamed.Resources;
+using Unnamed.Components.General;
+using Unnamed.Components.Map;
+using Unnamed.GameMap;
+using Unnamed.Resources;
 
-namespace unnamed.systems;
+namespace Unnamed.Systems;
 
 public sealed partial class SpawnerSystem : BaseSystem
 {

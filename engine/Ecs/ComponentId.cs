@@ -5,7 +5,7 @@ namespace Engine.Ecs;
 /// </summary>
 internal readonly record struct ComponentId(int Value)
 {
-    private static int count;
+    private static int s_count;
 
     public static ComponentId Of<T>() where T : struct
     {
@@ -14,6 +14,6 @@ internal readonly record struct ComponentId(int Value)
 
     private static class Number<T> where T : struct
     {
-        public static readonly int Value = Interlocked.Increment(ref count) - 1;
+        public static readonly int Value = Interlocked.Increment(ref s_count) - 1;
     }
 }

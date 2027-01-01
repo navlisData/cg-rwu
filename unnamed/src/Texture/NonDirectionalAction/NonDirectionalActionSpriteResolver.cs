@@ -1,6 +1,6 @@
-using engine.TextureProcessing;
+using Engine.TextureProcessing;
 
-namespace unnamed.Texture.NonDirectionalAction;
+namespace Unnamed.Texture.NonDirectionalAction;
 
 /// <summary>
 /// Resolves visuals for a non-directional action enum.
@@ -9,7 +9,7 @@ namespace unnamed.Texture.NonDirectionalAction;
 public sealed class NonDirectionalActionSpriteResolver<TAction> : INonDirectionalSpriteResolver
     where TAction : struct, Enum
 {
-    private readonly Dictionary<TAction, VisualType> spriteByAction = new();
+    private readonly Dictionary<TAction, VisualType> spriteByAction = [];
 
     /// <summary>
     /// Gets the mutable mapping used for configuring sprites by action.
@@ -23,7 +23,7 @@ public sealed class NonDirectionalActionSpriteResolver<TAction> : INonDirectiona
     /// <returns>The resolved <see cref="VisualType"/>.</returns>
     public VisualType Get(byte actionIndex)
     {
-        var action = ActionEnum.FromIndex<TAction>(actionIndex);
+        TAction action = ActionEnum.FromIndex<TAction>(actionIndex);
         return this.spriteByAction[action];
     }
 }

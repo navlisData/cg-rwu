@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-namespace engine.codegen;
+namespace Engine.Codegen;
 
 /// <summary>
 ///     Writes the query and the <c>Run</c> method for systems with a <c>[ForEach]</c> method.
