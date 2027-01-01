@@ -25,6 +25,10 @@ public sealed class SpriteBatch : IDisposable
     private readonly int elementBuffer = GL.GenBuffer();
     private readonly int shader = Shader.Setup("sprite.vert", "sprite.frag");
     private readonly int uAlphaCutoff;
+    private readonly int uCutoutCenter;
+    private readonly int uCutoutPixelsPerUnit;
+    private readonly int uCutoutPosition;
+    private readonly int uCutoutRadius;
     private readonly int uShadowBias;
     private readonly int uShadowStrength;
     private readonly int uViewProjection;
@@ -40,6 +44,10 @@ public sealed class SpriteBatch : IDisposable
     public SpriteBatch()
     {
         this.uAlphaCutoff = GL.GetUniformLocation(this.shader, "uAlphaCutoff");
+        this.uCutoutCenter = GL.GetUniformLocation(this.shader, "uCutoutCenter");
+        this.uCutoutPixelsPerUnit = GL.GetUniformLocation(this.shader, "uCutoutPixelsPerUnit");
+        this.uCutoutPosition = GL.GetUniformLocation(this.shader, "uCutoutPosition");
+        this.uCutoutRadius = GL.GetUniformLocation(this.shader, "uCutoutRadius");
         this.uShadowBias = GL.GetUniformLocation(this.shader, "uShadowBias");
         this.uShadowStrength = GL.GetUniformLocation(this.shader, "uShadowStrength");
         this.uViewProjection = GL.GetUniformLocation(this.shader, "uViewProjection");
@@ -88,7 +96,9 @@ public sealed class SpriteBatch : IDisposable
     /// <param name="newViewProjection">Combined view and projection matrix (must be orthographic).</param>
     /// <param name="alphaCutoff">Pixels of the texture with this alpha or less are skipped.</param>
     /// <param name="shadows">Shadows that fall onto the quads.</param>
-    public void Begin(in Matrix4 newViewProjection, float alphaCutoff = 0f, ShadowMap? shadows = null)
+    /// <param name="cutout">Hole in the quads.</param>
+    public void Begin(in Matrix4 newViewProjection, float alphaCutoff = 0f, ShadowMap? shadows = null,
+        Cutout? cutout = null)
     {
         this.Flush();
         this.viewProjection = newViewProjection;
@@ -106,6 +116,14 @@ public sealed class SpriteBatch : IDisposable
             Matrix4 worldToShadowMap = shadows.WorldToTexture;
             GL.UniformMatrix4(this.uWorldToShadowMap, false, ref worldToShadowMap);
             GL.Uniform1(this.uShadowBias, shadows.Bias);
+        }
+
+        GL.Uniform1(this.uCutoutRadius, cutout?.Radius ?? 0f);
+        if (cutout is { } hole)
+        {
+            GL.Uniform2(this.uCutoutCenter, hole.Center);
+            GL.Uniform1(this.uCutoutPixelsPerUnit, hole.PixelsPerUnit);
+            GL.Uniform3(this.uCutoutPosition, hole.Position);
         }
     }
 
@@ -214,6 +232,15 @@ public sealed class SpriteBatch : IDisposable
         GL.VertexAttribPointer(location, componentCount, VertexAttribPointerType.Float, false, VertexSize,
             Marshal.OffsetOf<Vertex>(field));
     }
+
+    /// <summary>
+    ///     A circular hole in everything between a position and the viewer.
+    /// </summary>
+    /// <param name="Position">Point in the world. Things behind or below it are kept.</param>
+    /// <param name="Center">Center of the circle, given by the ground that is visible there.</param>
+    /// <param name="Radius">Radius of the circle.</param>
+    /// <param name="PixelsPerUnit">Size of the dither pattern.</param>
+    public readonly record struct Cutout(Vector3 Position, Vector2 Center, float Radius, float PixelsPerUnit);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Vertex(Vector3 position, Vector2 texCoord, Color4 overrideColor, float blendFactor)

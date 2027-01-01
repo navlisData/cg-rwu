@@ -18,14 +18,15 @@ public readonly struct SpriteGroup
 
         Vector3 min = new(float.PositiveInfinity);
         Vector3 max = new(float.NegativeInfinity);
-        foreach ((_, Quad quad) in sprites)
+        foreach (PlacedSprite sprite in sprites)
         {
-            min = Vector3.ComponentMin(min, quad.Bounds.Min);
-            max = Vector3.ComponentMax(max, quad.Bounds.Max);
+            min = Vector3.ComponentMin(min, sprite.Quad.Bounds.Min);
+            max = Vector3.ComponentMax(max, sprite.Quad.Bounds.Max);
         }
 
         this.Bounds = new Box3(min, max);
     }
 }
 
-public readonly record struct PlacedSprite(StaticSprite Sprite, Quad Quad);
+/// <param name="IsObstacle">Whether it can hide things that <see cref="SeeThrough" /> should reveal.</param>
+public readonly record struct PlacedSprite(StaticSprite Sprite, Quad Quad, bool IsObstacle = false);
