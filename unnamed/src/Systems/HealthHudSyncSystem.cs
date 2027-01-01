@@ -45,7 +45,7 @@ public sealed class HealthHudSyncSystem : BaseSystem
         if (hud.hearts.Length < requiredSlots)
         {
             // Layout is out of date; request a layout refresh and retry on the next update.
-            e.Ensure<HealthHudLayoutDirty>();
+            e.Commands.Add<HealthHudLayoutDirty>();
             return;
         }
 
@@ -55,11 +55,7 @@ public sealed class HealthHudSyncSystem : BaseSystem
 
             if (!heartHandle.IsAlive())
             {
-                if (!e.Has<HealthHudLayoutDirty>())
-                {
-                    e.Add<HealthHudLayoutDirty>();
-                }
-
+                e.Commands.Add<HealthHudLayoutDirty>();
                 return;
             }
 
@@ -68,6 +64,6 @@ public sealed class HealthHudSyncSystem : BaseSystem
             sprite.Frame = assetStore.Get(status.GetAsset());
         }
 
-        e.Remove<HealthHudVisualDirty>();
+        e.Commands.Remove<HealthHudVisualDirty>();
     }
 }

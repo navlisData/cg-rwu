@@ -85,7 +85,7 @@ public sealed class MoveSystem : BaseSystem
 
         position.Xy += offset;
         PrefabFactory.CreateExplosion(world, position, handle.Get<Projectile>().ExplosionAnimation);
-        handle.Add(new MarkedToDestroy());
+        handle.Commands.Add(new MarkedToDestroy());
         return true;
     }
 }

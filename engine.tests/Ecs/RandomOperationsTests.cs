@@ -15,11 +15,11 @@ public class RandomOperationsTests
     private static readonly Query AnyOfAB = new QueryBuilder().With<C>().WithAny<A, B>().Build();
 
     [Theory]
-    [InlineData(1, 0)]
-    [InlineData(2, 0)]
-    [InlineData(3, 0)]
-    [InlineData(4, 100)]
-    public void WorldMatchesModel(int seed, int otherComponentTypes)
+    [InlineData(1, 0, false)]
+    [InlineData(2, 100, false)]
+    [InlineData(3, 0, true)]
+    [InlineData(4, 100, true)]
+    public void WorldMatchesModel(int seed, int otherComponentTypes, bool useCommands)
     {
         Random random = new(seed);
         World world = new();
@@ -32,14 +32,23 @@ public class RandomOperationsTests
         {
             if (model.Count == 0 || random.Next(4) == 0)
             {
-                model.Add(world.CreateEntity(), new Model());
+                Entity created = useCommands ? world.Commands.Create().ToEntity() : world.CreateEntity();
+                model.Add(created, new Model());
                 continue;
             }
 
             Entity e = model.Keys.ElementAt(random.Next(model.Count));
             if (random.Next(10) == 0)
             {
-                world.DestroyEntity(e);
+                if (useCommands)
+                {
+                    world.Commands.On(e).Destroy();
+                }
+                else
+                {
+                    world.DestroyEntity(e);
+                }
+
                 model.Remove(e);
                 destroyed.Add(e);
                 continue;
@@ -50,25 +59,27 @@ public class RandomOperationsTests
             switch (random.Next(3))
             {
                 case 0:
-                    Set<A>(world, e, value is { } a ? new A(a) : null);
+                    Set<A>(world, useCommands, e, value is { } a ? new A(a) : null);
                     expected.A = value;
                     break;
                 case 1:
-                    Set<B>(world, e, value is { } b ? new B(b) : null);
+                    Set<B>(world, useCommands, e, value is { } b ? new B(b) : null);
                     expected.B = value;
                     break;
                 default:
-                    Set<C>(world, e, value is { } c ? new C(c) : null);
+                    Set<C>(world, useCommands, e, value is { } c ? new C(c) : null);
                     expected.C = value;
                     break;
             }
 
             if (step % 50 == 0)
             {
+                world.Commands.Apply();
                 AssertSame(world, model, destroyed);
             }
         }
 
+        world.Commands.Apply();
         AssertSame(world, model, destroyed);
     }
 
@@ -96,15 +107,22 @@ public class RandomOperationsTests
         }
     }
 
-    private static void Set<T>(World world, Entity e, T? value) where T : struct
+    private static void Set<T>(World world, bool useCommands, Entity e, T? value) where T : struct
     {
-        if (value is { } component)
+        switch (useCommands, value)
         {
-            world.Add(e, component);
-        }
-        else
-        {
-            world.Remove<T>(e);
+            case (true, { } component):
+                world.Commands.On(e).Add(component);
+                break;
+            case (true, null):
+                world.Commands.On(e).Remove<T>();
+                break;
+            case (false, { } component):
+                world.Add(e, component);
+                break;
+            case (false, null):
+                world.Remove<T>(e);
+                break;
         }
     }
 

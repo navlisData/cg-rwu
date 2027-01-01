@@ -72,8 +72,7 @@ public class HandleCollisionSystem : BaseSystem
 
                 if (stats.Hitpoints <= 0)
                 {
-                    e.Add(new MarkedToDestroy());
-                    e.Add(LootTableProvider.SlimeLootTable);
+                    e.Commands.Add(new MarkedToDestroy()).Add(LootTableProvider.SlimeLootTable);
 
                     if (PlayerQuery.TrySingle(world, out Entity player))
                     {
@@ -112,7 +111,7 @@ public class HandleCollisionSystem : BaseSystem
 
                 if (!world.IsAlive(collided.CollidedWith))
                 {
-                    e.Remove<Collided>();
+                    e.Commands.Remove<Collided>();
                     return;
                 }
 
@@ -137,7 +136,7 @@ public class HandleCollisionSystem : BaseSystem
         }
         finally
         {
-            e.Remove<Collided>();
+            e.Commands.Remove<Collided>();
         }
     }
 
@@ -153,7 +152,7 @@ public class HandleCollisionSystem : BaseSystem
             return;
         }
 
-        world.Add<Hidden>(player);
+        world.Commands.On(player).Add<Hidden>();
         gameState.QueueChange(GameState.Won);
     }
 
@@ -184,6 +183,6 @@ public class HandleCollisionSystem : BaseSystem
                 break;
         }
 
-        collidedEntityHandle.Add(new MarkedToDestroy());
+        collidedEntityHandle.Commands.Add(new MarkedToDestroy());
     }
 }

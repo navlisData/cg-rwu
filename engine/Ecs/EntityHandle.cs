@@ -26,6 +26,11 @@ public readonly struct EntityHandle
     }
 
     /// <summary>
+    ///     Queues changes to this entity instead of applying them immediately.
+    /// </summary>
+    public EntityCommands Commands => this.world.Commands.On(this.entity);
+
+    /// <summary>
     ///     Extracts the underlying entity identity (Id + Version).
     /// </summary>
     /// <returns>The entity identity.</returns>

@@ -89,7 +89,7 @@ public class Game : GameWindow
     private readonly StaticTextTextureFactory textFactoryMedium = new(
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 28f);
 
-    private readonly SystemScheduler<GameState, World> updateScheduler = new();
+    private readonly SystemScheduler<GameState> updateScheduler = new();
     private readonly WindSystem windSystem;
 
     private Renderer renderer = null!;

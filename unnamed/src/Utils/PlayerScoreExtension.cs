@@ -14,7 +14,7 @@ public static class PlayerScoreExtension
     {
         ref PlayerScore score = ref world.GetResource<PlayerScore>();
         score.Value = scorePoints;
-        world.Ensure<ScoreLayoutDirty>(player);
+        world.Commands.On(player).Add<ScoreLayoutDirty>();
 
         if (score.Value <= 0)
         {

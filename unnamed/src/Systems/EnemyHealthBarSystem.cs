@@ -32,7 +32,7 @@ public sealed class EnemyHealthBarSystem : BaseSystem
         {
             if (!world.Has<Velocity>(e))
             {
-                world.Remove<Gauge>(e);
+                world.Commands.On(e).Remove<Gauge>();
                 continue;
             }
 
@@ -45,7 +45,7 @@ public sealed class EnemyHealthBarSystem : BaseSystem
                 _ => Red
             };
 
-            world.Ensure<Gauge>(e) = new Gauge { Fill = health, Color = color };
+            world.Commands.On(e).Add(new Gauge { Fill = health, Color = color });
         }
     }
 }

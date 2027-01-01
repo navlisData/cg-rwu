@@ -32,11 +32,14 @@ public sealed class FollowingSystem : BaseSystem
 
             if (distance > follows.FollowRadius)
             {
-                handle.Remove<Velocity>();
+                handle.Commands.Remove<Velocity>();
                 continue;
             }
 
-            handle.Add(new Velocity { Direction = Vector2.NormalizeFast(positionDifference), Speed = follows.Speed });
+            handle.Commands.Add(new Velocity
+            {
+                Direction = Vector2.NormalizeFast(positionDifference), Speed = follows.Speed
+            });
         }
     }
 }

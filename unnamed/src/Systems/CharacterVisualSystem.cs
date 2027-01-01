@@ -45,21 +45,27 @@ public sealed class CharacterVisualSystem()
         {
             case VisualType.StaticSpriteKey staticSprite:
                 StaticSprite spriteById = assetStore.Get(staticSprite.Key);
-                if (!e.Has<Sprite>())
+                if (e.Has<Sprite>())
                 {
-                    e.Add(new Sprite(spriteById));
+                    e.Get<Sprite>().Frame = spriteById;
+                }
+                else
+                {
+                    e.Commands.Add(new Sprite(spriteById));
                 }
 
-                e.Get<Sprite>().Frame = spriteById;
                 break;
             case VisualType.AnimationSpriteKey animationSprite:
                 AnimationClip clipById = assetStore.Get(animationSprite.Key);
-                if (!e.Has<AnimatedSprite>())
+                if (e.Has<AnimatedSprite>())
                 {
-                    e.Add(new AnimatedSprite { CurrentFrameIndex = 0, TimeInFrame = 0 });
+                    e.Get<AnimatedSprite>().RequestedAnimation = clipById;
+                }
+                else
+                {
+                    e.Commands.Add(new AnimatedSprite { RequestedAnimation = clipById });
                 }
 
-                e.Get<AnimatedSprite>().RequestedAnimation = clipById;
                 break;
         }
     }

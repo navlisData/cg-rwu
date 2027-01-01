@@ -46,7 +46,7 @@ public sealed class DestroyEntitySystem : BaseSystem
                 DropLoot(handle, player, world);
             }
 
-            world.DestroyEntity(e);
+            handle.Commands.Destroy();
         }
     }
 

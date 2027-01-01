@@ -18,26 +18,66 @@ public sealed class World
 {
     private readonly List<int> freeIds = new();
     private readonly Dictionary<Type, object> resources = new();
-    private bool[] alive = new bool[256];
     private int nextId;
 
     /// Indexed by <see cref="ComponentId" />, <c>null</c> for components that this world has not used yet.
     private IComponentPool?[] pools = new IComponentPool?[64];
 
+    private EntityState[] states = new EntityState[256];
     private int[] versions = new int[256];
+
+    public World()
+    {
+        this.Commands = new Commands(this);
+    }
+
+    /// <summary>
+    ///     Queued changes. Systems should use them instead of changing entities directly.
+    /// </summary>
+    public Commands Commands { get; }
+
+    private enum EntityState : byte
+    {
+        Free,
+        Reserved,
+        Alive
+    }
 
     /// <summary>
     ///     Creates a new entity and returns its identity.
     /// </summary>
     public Entity CreateEntity()
     {
+        Entity e = this.ReserveEntity();
+        this.Activate(e);
+        return e;
+    }
+
+    /// <summary>
+    ///     Returns an identity that no other entity gets, but that is not alive until <see cref="Activate" />.
+    /// </summary>
+    internal Entity ReserveEntity()
+    {
         int id = this.freeIds.Count > 0 ? this.PopFreeId() : this.nextId++;
         this.EnsureCapacityForId(id);
-        this.alive[id] = true;
+        this.states[id] = EntityState.Reserved;
 
         // Raising it here instead of on destruction makes 1 the first version, so default(Entity) is never alive.
         int version = ++this.versions[id];
         return new Entity(id, version);
+    }
+
+    internal void Activate(in Entity e)
+    {
+        this.states[e.Id] = EntityState.Alive;
+    }
+
+    /// <summary>
+    ///     Returns whether the entity is alive or will be.
+    /// </summary>
+    internal bool IsAliveOrReserved(in Entity e)
+    {
+        return e.Id < this.states.Length && this.states[e.Id] != EntityState.Free && this.versions[e.Id] == e.Version;
     }
 
     /// <summary>
@@ -173,7 +213,7 @@ public sealed class World
             pool?.Remove(e.Id);
         }
 
-        this.alive[e.Id] = false;
+        this.states[e.Id] = EntityState.Free;
         this.freeIds.Add(e.Id);
     }
 
@@ -182,7 +222,7 @@ public sealed class World
     /// </summary>
     public bool IsAlive(int id, int version)
     {
-        return id < this.alive.Length && this.alive[id] && this.versions[id] == version;
+        return id < this.states.Length && this.states[id] == EntityState.Alive && this.versions[id] == version;
     }
 
     /// <summary>
@@ -212,7 +252,7 @@ public sealed class World
             Array.Resize(ref this.pools, Math.Max(id + 1, this.pools.Length * 2));
         }
 
-        ComponentPool<T> pool = new(this.alive.Length);
+        ComponentPool<T> pool = new(this.states.Length);
         this.pools[id] = pool;
         return pool;
     }
@@ -225,7 +265,7 @@ public sealed class World
     /// <returns><c>true</c> if the entity is alive; otherwise <c>false</c>.</returns>
     internal bool TryGetEntityVersion(int id, out int version)
     {
-        if (id < this.alive.Length && this.alive[id])
+        if (id < this.states.Length && this.states[id] == EntityState.Alive)
         {
             version = this.versions[id];
             return true;
@@ -252,13 +292,13 @@ public sealed class World
     private void EnsureCapacityForId(int id)
     {
         int needed = id + 1;
-        if (needed <= this.alive.Length)
+        if (needed <= this.states.Length)
         {
             return;
         }
 
-        int newCap = Math.Max(needed, Math.Max(4, this.alive.Length * 2));
-        Array.Resize(ref this.alive, newCap);
+        int newCap = Math.Max(needed, Math.Max(4, this.states.Length * 2));
+        Array.Resize(ref this.states, newCap);
         Array.Resize(ref this.versions, newCap);
         foreach (IComponentPool? pool in this.pools)
         {

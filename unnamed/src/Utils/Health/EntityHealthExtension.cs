@@ -128,7 +128,7 @@ public static class EntityHealthExtension
     /// <param name="handle">Handle identifying the entity to mark.</param>
     private static void MarkHudLayoutDirty(in EntityHandle handle)
     {
-        handle.Ensure<HealthHudLayoutDirty>();
+        handle.Commands.Add<HealthHudLayoutDirty>();
     }
 
     /// <summary>
@@ -137,6 +137,6 @@ public static class EntityHealthExtension
     /// <param name="handle">Handle identifying the entity to mark.</param>
     private static void MarkHudVisualDirty(in EntityHandle handle)
     {
-        handle.Ensure<HealthHudVisualDirty>();
+        handle.Commands.Add<HealthHudVisualDirty>();
     }
 }

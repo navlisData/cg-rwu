@@ -58,8 +58,7 @@ public sealed class HealthHudLayoutSystem : BaseSystem
             transform.Offset = new Vector2(x, y);
         }
 
-        e.Remove<HealthHudLayoutDirty>();
-        e.Ensure<HealthHudVisualDirty>();
+        e.Commands.Remove<HealthHudLayoutDirty>().Add<HealthHudVisualDirty>();
     }
 
     /// <summary>

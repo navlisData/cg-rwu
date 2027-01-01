@@ -44,7 +44,7 @@ public class EntityCollisionDetectSystem : BaseSystem
                 projectile.Get<CollisionCooldown>().RemainingTime -= dt;
                 if (projectile.Get<CollisionCooldown>().RemainingTime <= 0f)
                 {
-                    projectile.Remove<CollisionCooldown>();
+                    projectile.Commands.Remove<CollisionCooldown>();
                 }
                 else
                 {
@@ -70,14 +70,14 @@ public class EntityCollisionDetectSystem : BaseSystem
 
                 if (collisionBehavior.DestroySelf())
                 {
-                    projectile.Add(new MarkedToDestroy());
+                    projectile.Commands.Add(new MarkedToDestroy());
                 }
                 else
                 {
-                    projectile.Add(new CollisionCooldown(0.5f));
+                    projectile.Commands.Add(new CollisionCooldown(0.5f));
                 }
 
-                enemyHandle.Add(new Collided());
+                enemyHandle.Commands.Add(new Collided());
                 enemyHandle.AddDamage(projectileInfo.Damage);
             }
         }

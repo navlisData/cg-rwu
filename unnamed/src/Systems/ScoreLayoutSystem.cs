@@ -42,8 +42,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
         EnsureExactDigitCount(ref scoreDigits, requiredDigitCount, world, ref digitTextures);
         UpdateDigitValuesAndOffsets(ref scoreDigits, playerScore, requiredDigitCount, world, ref digitTextures);
 
-        world.Remove<ScoreLayoutDirty>(player);
-        world.Ensure<ScoreVisualDirty>(player);
+        world.Commands.On(player).Remove<ScoreLayoutDirty>().Add<ScoreVisualDirty>();
     }
 
     /// <summary>
