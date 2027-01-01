@@ -18,9 +18,14 @@ TestResults/
 # Rider / VS
 .idea/
 .vs/
+.zed/
 _ReSharper.Caches/
 *.DotSettings.user
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Nix
+.direnv/
+result
