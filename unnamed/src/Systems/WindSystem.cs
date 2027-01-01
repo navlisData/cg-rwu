@@ -7,7 +7,6 @@ using engine.Rendering;
 using OpenTK.Mathematics;
 
 using unnamed.Components.Physics;
-using unnamed.Components.UI;
 
 namespace unnamed.systems;
 
@@ -15,7 +14,7 @@ public sealed class WindSystem : BaseSystem
 {
     private static readonly Query Query = new QueryBuilder()
         .With<InfluencedByWind>()
-        .WithAny<Transform, AbsolutePosition>()
+        .WithAny<Transform, UiTransform>()
         .Build();
 
     private Vector2 windDirection = -Vector2.UnitY;
@@ -39,8 +38,7 @@ public sealed class WindSystem : BaseSystem
             }
             else
             {
-                ref AbsolutePosition position = ref handle.Get<AbsolutePosition>();
-                position += movement;
+                handle.Get<UiTransform>().Offset += movement;
             }
         }
     }

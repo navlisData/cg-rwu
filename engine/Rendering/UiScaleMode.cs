@@ -1,4 +1,4 @@
-namespace unnamed.Components.UI;
+namespace engine.Rendering;
 
 /// <summary>
 ///     Describes how a UI element scales relative to the authored reference resolution.

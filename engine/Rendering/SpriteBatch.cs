@@ -191,6 +191,14 @@ public sealed class SpriteBatch : IDisposable
     }
 
     /// <summary>
+    ///     Drops all pending quads without drawing them.
+    /// </summary>
+    public void Discard()
+    {
+        this.quadCount = 0;
+    }
+
+    /// <summary>
     ///     Returns whether the bounding box of the quad overlaps the view. <see cref="Draw" /> already checks this.
     /// </summary>
     public bool IsVisible(in Quad quad)

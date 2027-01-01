@@ -2,10 +2,11 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
 using unnamed.Components.Tags;
-using unnamed.Components.UI;
 
 namespace unnamed.systems;
 
@@ -13,7 +14,7 @@ public sealed class SetToMousePositionSystem(Func<MouseState> mouseProvider)
     : EntitySetSystem(
         new QueryBuilder()
             .With<SetPositionToMouse>()
-            .With<AbsolutePosition>()
+            .With<UiTransform>()
             .Build()
     )
 {
@@ -24,11 +25,11 @@ public sealed class SetToMousePositionSystem(Func<MouseState> mouseProvider)
     {
         MouseState mouseState = this.mouseStateProvider();
 
-        ref AbsolutePosition screenPos = ref e.Get<AbsolutePosition>();
+        ref UiTransform transform = ref e.Get<UiTransform>();
 
         try
         {
-            screenPos = mouseState.Position;
+            transform.Offset = mouseState.Position;
         }
         catch
         {

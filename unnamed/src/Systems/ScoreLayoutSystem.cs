@@ -2,6 +2,10 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
+using OpenTK.Mathematics;
+
 using unnamed.Components.Tags;
 using unnamed.Components.UI;
 using unnamed.Prefabs;
@@ -74,32 +78,27 @@ public sealed class ScoreLayoutSystem : BaseSystem
 
             DigitTexture digitTexture = digitTextures.GetDigitTexture(digitValue);
 
-            digitHandle.Ensure<UiReferenceOffset>();
-            digitHandle.Ensure<UiReferenceSize>();
             digitHandle.Ensure<ScoreDigit>();
 
-            ref UiReferenceOffset referenceOffset = ref digitHandle.Get<UiReferenceOffset>();
-            ref UiReferenceSize referenceSize = ref digitHandle.Get<UiReferenceSize>();
+            ref UiTransform transform = ref digitHandle.Get<UiTransform>();
             ref ScoreDigit scoreDigit = ref digitHandle.Get<ScoreDigit>();
 
             int indexFromRight = digitCount - 1 - slotIndex;
 
-            referenceOffset = CalculateDigitOffset(
+            transform.Offset = CalculateDigitOffset(
                 indexFromRight,
                 digitTexture,
                 RightOffset,
                 TopOffset,
                 DigitGap);
 
-            referenceSize = new UiReferenceSize(
-                digitTexture.Texture.Width,
-                digitTexture.Texture.Height);
+            transform.Size = digitTexture.Texture.Size;
 
             scoreDigit = new ScoreDigit(digitValue);
         }
     }
 
-    private static UiReferenceOffset CalculateDigitOffset(
+    private static Vector2 CalculateDigitOffset(
         int indexFromRight,
         DigitTexture digitTexture,
         int rightInset,
@@ -111,7 +110,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
                                   + digitTexture.PaddingRight;
         float distanceFromTop = topInset + digitTexture.PaddingTop;
 
-        return new UiReferenceOffset(
+        return new Vector2(
             -distanceFromRight,
             distanceFromTop);
     }
@@ -141,8 +140,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
         Entity replacement = PrefabFactory.CreateDigit(
             world,
             initialDigitTexture.Texture,
-            0,
-            new UiReferenceOffset());
+            0);
 
         scoreDigits.digits[slotIndex] = replacement;
 
@@ -189,8 +187,7 @@ public sealed class ScoreLayoutSystem : BaseSystem
             scoreDigits.digits[i] = PrefabFactory.CreateDigit(
                 world,
                 initialDigitTexture.Texture,
-                0,
-                new UiReferenceOffset());
+                0);
         }
     }
 
