@@ -40,6 +40,22 @@ public struct Camera2D
         }
     }
 
+    /// Smallest box around the part of the ground that is on screen.
+    public readonly Box2 VisibleGround
+    {
+        get
+        {
+            Vector2 a = this.ScreenToGround(Vector2.Zero);
+            Vector2 b = this.ScreenToGround(new Vector2(this.Viewport.X, 0f));
+            Vector2 c = this.ScreenToGround(new Vector2(0f, this.Viewport.Y));
+            Vector2 d = this.ScreenToGround(this.Viewport);
+
+            return new Box2(
+                Vector2.ComponentMin(Vector2.ComponentMin(a, b), Vector2.ComponentMin(c, d)),
+                Vector2.ComponentMax(Vector2.ComponentMax(a, b), Vector2.ComponentMax(c, d)));
+        }
+    }
+
     /// <summary>
     ///     Returns the point on the ground that is visible at a screen position in pixels.
     /// </summary>

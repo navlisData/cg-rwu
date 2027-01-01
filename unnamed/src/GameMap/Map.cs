@@ -199,14 +199,12 @@ public struct Map
 
                 (StaticSprite ground, StaticSprite? overlay, TileShape shape) = spriteMapper.MapToSprite(x, y, map);
                 Vector2i tile = (chunkPos * ChunkSize) + new Vector2i(tx, ty);
-                PlaceTile(sprites, tile.ToVector2() * TileSize, ground, overlay, shape);
+                Vector2 position = tile.ToVector2() * TileSize;
+                PlaceTile(sprites, position, ground, overlay, shape);
+                PlaceWallSides(sprites, position, ground, x, y, map);
             }
 
-            Vector3 corner = new(chunkPos.ToVector2() * ChunkSize * TileSize);
-            world.Add(chunk, new SpriteGroup
-            {
-                Bounds = Quad.Flat(corner, new Vector2(ChunkSize * TileSize)), Sprites = [.. sprites]
-            });
+            world.Add(chunk, new SpriteGroup([.. sprites]));
         }
     }
 
@@ -236,6 +234,42 @@ public struct Map
             TileShape.WallUpper => Quad.Standing(corner, size).TowardsViewer(TileSize),
             _ => floor.TowardsViewer(0.01f)
         }));
+    }
+
+    /// <summary>
+    ///     Closes the left and right ends of walls. They are never visible, but light must not shine through them.
+    /// </summary>
+    private static void PlaceWallSides(List<PlacedSprite> sprites, Vector2 position, StaticSprite sprite, int x, int y,
+        in IntermediateMap map)
+    {
+        if (!IsBelowRoof(x, y, map))
+        {
+            return;
+        }
+
+        // The images of wall ends start two of their 32 pixels further in.
+        const float inset = TileSize * 2f / 32f;
+        Quad left = new(new Vector3(position.X + inset, position.Y, WallHeight), new Vector3(0f, TileSize, 0f),
+            new Vector3(0f, 0f, -WallHeight));
+
+        if (!IsBelowRoof(x - 1, y, map))
+        {
+            sprites.Add(new PlacedSprite(sprite, left));
+        }
+
+        if (!IsBelowRoof(x + 1, y, map))
+        {
+            Vector3 toRight = new(TileSize - (2f * inset), 0f, 0f);
+            sprites.Add(new PlacedSprite(sprite, left with { Origin = left.Origin + toRight }));
+        }
+
+        return;
+
+        // The tile furthest back in a wall is not raised, because the roof in front hides it.
+        static bool IsBelowRoof(int x, int y, in IntermediateMap map)
+        {
+            return map[x, y].IsWall() && map.IsWallTopCenterOf(x, y);
+        }
     }
 
     /// <summary>

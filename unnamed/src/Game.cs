@@ -211,6 +211,10 @@ public class Game : GameWindow
         {
             Zoom = 1f, OrthographicSize = 20f, Viewport = this.FramebufferSize, Position = playerStartPosition.Xy
         });
+        this.world.AddResource(new Sun
+        {
+            ShadowDirection = new Vector2(0.45f, 0.75f), Strength = 0.35f, PixelsPerUnit = 32 / Map.TileSize
+        });
         this.world.AddResource(new ActionControlHandler<PlayerAction>(PlayerActionExtensions.Priority));
         this.world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));
         this.world.AddResource(new NonDirectionalActionDatabase());

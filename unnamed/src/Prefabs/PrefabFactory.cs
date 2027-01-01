@@ -35,7 +35,6 @@ public static class PrefabFactory
                 CharacterDirection = CharacterDirection.South, CharacterType = CharacterType.Player
             })
             .Add(new Character())
-            .Add(new HasShadow())
             .Add(new PlayerActionState())
             .Add(new EntityStats(10, 16) { MaxAttackCooldown = 1f })
             .Add(new HudHearts { hearts = [] })
@@ -85,7 +84,6 @@ public static class PrefabFactory
             .Add(new CanCollideWithPlayer { Range = 2f })
             .Add(new Enemy())
             .Add(new Follows { Target = target, FollowRadius = 15 + (level * 2.5f), Speed = 2f + (0.5f * level) })
-            .Add(new HasShadow())
             .Add(new EnemyActionState())
             .Add(new EntityStats(20 * level * 5, 20 + (level * 5)))
             .ToEntity();
