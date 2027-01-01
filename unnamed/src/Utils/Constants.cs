@@ -1,18 +1,33 @@
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
+using unnamed.Enums;
+
 namespace unnamed.Utils;
 
 public static class Controls
 {
-    public const Keys MoveUp = Keys.W;
-    public const Keys MoveRight = Keys.D;
-    public const Keys MoveDown = Keys.S;
-    public const Keys MoveLeft = Keys.A;
+    public static readonly Dictionary<Keys, GameAction> KeyBindings = new()
+    {
+        [Keys.W] = GameAction.MoveUp,
+        [Keys.D] = GameAction.MoveRight,
+        [Keys.S] = GameAction.MoveDown,
+        [Keys.A] = GameAction.MoveLeft,
+        [Keys.P] = GameAction.Pause,
+        [Keys.Space] = GameAction.Continue,
+        [Keys.Escape] = GameAction.Quit,
+#if DEBUG
+        [Keys.Q] = GameAction.RotateCameraCw,
+        [Keys.E] = GameAction.RotateCameraCcw,
+        [Keys.D1] = GameAction.DebugDamage,
+        [Keys.D2] = GameAction.DebugHeal,
+        [Keys.D3] = GameAction.DebugSetMaxHealth
+#endif
+    };
 
-    public const Keys RotateCamCW = Keys.Q;
-    public const Keys RotateCamCCW = Keys.E;
-
-    public const MouseButton PlayerShoot = MouseButton.Left;
+    public static readonly Dictionary<MouseButton, GameAction> MouseBindings = new()
+    {
+        [MouseButton.Left] = GameAction.Shoot
+    };
 }
 
 public static class PlayerScoreConstants
