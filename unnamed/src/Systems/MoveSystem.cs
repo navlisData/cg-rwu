@@ -2,11 +2,12 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using OpenTK.Mathematics;
 
 using unnamed.Components.Map;
 using unnamed.Components.Physics;
-using unnamed.Components.Tags;
 using unnamed.GameMap;
 using unnamed.Prefabs;
 using unnamed.Resources;
@@ -48,8 +49,7 @@ public sealed class MoveSystem : BaseSystem
             return;
         }
 
-        if (HandleWallCollision(e, new Vector3(newPosition.X, newPosition.Y, transform.Position.Z),
-                halfWidth * velocity.Direction, world))
+        if (HandleWallCollision(e, transform.Position, halfWidth * velocity.Direction, world))
         {
             return;
         }

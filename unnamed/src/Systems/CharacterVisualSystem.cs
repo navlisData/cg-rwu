@@ -2,11 +2,12 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using engine.TextureProcessing;
 
 using unnamed.Components.Rendering;
 using unnamed.Components.Tags;
-using unnamed.Texture;
 using unnamed.Texture.DirectedAction;
 using unnamed.Texture.NonDirectionalAction;
 
@@ -15,9 +16,9 @@ namespace unnamed.systems;
 public sealed class CharacterVisualSystem()
     : EntitySetSystem<AssetStore, DirectedActionDatabase, NonDirectionalActionDatabase>(
         new QueryBuilder()
-            .With<VisibleEntity>()
             .With<Character>()
             .WithAny<AlignedCharacter, NonDirectionalCharacter>()
+            .Without<Hidden>()
             .Build()
     )
 {

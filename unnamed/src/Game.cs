@@ -20,7 +20,6 @@ using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
 using unnamed.Components.General;
-using unnamed.Components.Physics;
 using unnamed.Components.Rendering;
 using unnamed.Components.UI;
 using unnamed.Enums;
@@ -47,7 +46,7 @@ public class Game : GameWindow
 
     private static readonly NativeWindowSettings Settings = new()
     {
-        Title = "Unnamed", Vsync = VSyncMode.On, ClientSize = ReferenceUiResolution
+        Title = "Unnamed", Vsync = VSyncMode.On, ClientSize = ReferenceUiResolution, DepthBits = 24
     };
 
     /// Score digits are excluded because they share the textures of the <see cref="DigitTextureDatabase" />.
@@ -65,9 +64,8 @@ public class Game : GameWindow
     private readonly DestroyEntitySystem destroyEntitySystem;
 
     private readonly EnemyControlSystem enemyControlSystem;
-    private readonly EnemyHealthRenderSystem enemyHealthRenderSystem;
+    private readonly EnemyHealthBarSystem enemyHealthBarSystem;
     private readonly EntityCollisionDetectSystem entityCollisionDetectSystem;
-    private readonly EntityRenderSystem entityRenderSystem;
     private readonly FadeAnimationSystem fadeAnimationSystem;
     private readonly FollowingSystem followSystem;
     private readonly HandleCollisionSystem handleCollisionSystem;
@@ -76,14 +74,10 @@ public class Game : GameWindow
     // Health
     private readonly HealthHudSyncSystem healthSyncSystem;
     private readonly LifespanSystem lifespanSystem;
-    private readonly MapPropsRenderSystem mapPropsRenderingSystem;
-    private readonly MapRenderSystem mapRenderSystem1;
-    private readonly MapRenderSystem mapRenderSystem2;
     private readonly MoveSystem move;
 
     private readonly PlayerEntityCollisionSystem playerEntityCollisionSystem;
     private readonly PlayerInputSystem playerInput;
-    private readonly ProjectileRenderingSystem projectileRenderSystem;
     private readonly PulseAnimationSystem pulseAnimationSystem;
     private readonly ScoreLayoutSystem scoreLayoutSystem;
     private readonly ScoreSyncSystem scoreSyncSystem;
@@ -91,7 +85,6 @@ public class Game : GameWindow
     private readonly SystemScheduler<GameState, World> renderScheduler = new();
 
     private readonly SetToMousePositionSystem setToMousePositionSystem;
-    private readonly ShadowRenderSystem shadowRenderSystem;
     private readonly SpawnerSystem spawnerSystem;
     private readonly SpriteAnimationSystem spriteAnimationSystem;
 
@@ -107,25 +100,20 @@ public class Game : GameWindow
     private readonly WindSystem windSystem;
 
     private World world = new();
+    private WorldRenderSystem worldRenderSystem = null!;
 
     public Game() : base(NativeSettings, Settings)
     {
         // Rendering systems
         this.cameraSystem = new CameraSystem();
-        this.entityRenderSystem = new EntityRenderSystem();
         this.followSystem = new FollowingSystem();
-        this.mapRenderSystem1 = new MapRenderSystem(0);
-        this.mapRenderSystem2 = new MapRenderSystem(1);
-        this.shadowRenderSystem = new ShadowRenderSystem();
-        this.projectileRenderSystem = new ProjectileRenderingSystem();
         this.spriteAnimationSystem = new SpriteAnimationSystem();
         this.uiRenderSystem = new UiRenderSystem();
-        this.enemyHealthRenderSystem = new EnemyHealthRenderSystem();
-        this.mapPropsRenderingSystem = new MapPropsRenderSystem();
 
         // General systems
         this.characterVisualSystem =
             new CharacterVisualSystem();
+        this.enemyHealthBarSystem = new EnemyHealthBarSystem();
         this.move = new MoveSystem();
         this.playerInput = new PlayerInputSystem(() => this.KeyboardState, () => this.MouseState);
         this.setToMousePositionSystem = new SetToMousePositionSystem(() => this.MouseState);
@@ -160,6 +148,9 @@ public class Game : GameWindow
         AssetStore assetStore = new();
         GameSprites.Init(assetStore);
 
+        SpriteBatch spriteBatch = new();
+        this.worldRenderSystem = new WorldRenderSystem(spriteBatch);
+
         this.ConfigureSchedulers();
 
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Bricks));
@@ -168,7 +159,7 @@ public class Game : GameWindow
         this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.SmallStones));
 
         this.world.AddResource(assetStore);
-        this.world.AddResource(new RenderContext(assetStore, new SpriteBatch(), ReferenceUiResolution));
+        this.world.AddResource(new RenderContext(assetStore, spriteBatch, ReferenceUiResolution));
         this.world.AddResource(new DigitTextureDatabase(this.textFactoryMedium));
         this.Reset(1, PlayerScoreConstants.InitialValue);
     }
@@ -291,7 +282,6 @@ public class Game : GameWindow
 
         ref State<GameState> gameState = ref this.world.GetState<GameState>();
         ref RenderContext renderContext = ref this.world.GetResource<RenderContext>();
-        renderContext.BeginWorld(this.world.GetResource<Camera2D>());
         this.renderScheduler.Run(gameState.Current(), this.world);
         renderContext.EndFrame();
 
@@ -316,6 +306,7 @@ public class Game : GameWindow
             .DuringGameplay(this.entityCollisionDetectSystem.Run)
             .DuringGameplay(this.playerEntityCollisionSystem.Run)
             .DuringGameplay(this.handleCollisionSystem.Run)
+            .DuringGameplay(this.enemyHealthBarSystem.Run)
             .DuringGameplay(this.healthSyncSystem.Run)
             .DuringGameplay(this.pulseAnimationSystem.Run)
             .DuringGameplay(this.playerScoreDecaySystem.Run)
@@ -326,13 +317,7 @@ public class Game : GameWindow
             .DuringGameplay(this.destroyEntitySystem.Run);
 
         this.renderScheduler
-            .DuringGame(this.mapRenderSystem1.Run)
-            .DuringGame(this.mapPropsRenderingSystem.Run)
-            .DuringGame(this.shadowRenderSystem.Run)
-            .DuringGame(this.projectileRenderSystem.Run)
-            .DuringGame(this.entityRenderSystem.Run)
-            .DuringGame(this.enemyHealthRenderSystem.Run)
-            .DuringGame(this.mapRenderSystem2.Run)
+            .DuringGame(this.worldRenderSystem.Run)
             .Always(this.uiRenderSystem.Run);
     }
 
@@ -397,6 +382,7 @@ public class Game : GameWindow
     protected override void OnUnload()
     {
         base.OnUnload();
+        this.worldRenderSystem.Dispose();
         this.world.GetResource<RenderContext>().Dispose();
     }
 }

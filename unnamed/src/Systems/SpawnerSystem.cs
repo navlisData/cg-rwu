@@ -2,11 +2,12 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
 using OpenTK.Mathematics;
 
 using unnamed.Components.General;
 using unnamed.Components.Map;
-using unnamed.Components.Physics;
 using unnamed.Components.UI;
 using unnamed.GameMap;
 using unnamed.Resources;

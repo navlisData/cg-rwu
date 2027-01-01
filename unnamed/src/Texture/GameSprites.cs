@@ -137,7 +137,8 @@ public static class GameSprites
     private static void InitProjectileSprites(AssetStore assetStore)
     {
         SpriteSheet projectileSpriteSheet =
-            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "fireball.png"));
+            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "fireball.png"),
+                isTranslucent: true);
 
         TextureGrid projectileTextureGrid = new(64, 32, 0, 16);
         AnimationClip idleAnimation =
@@ -148,7 +149,8 @@ public static class GameSprites
     private static void InitExplosionSprites(AssetStore assetStore)
     {
         SpriteSheet explosionSpriteSheet =
-            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "explosion.png"));
+            assetStore.LoadSpriteSheet(Path.Combine(AppContext.BaseDirectory, "Assets", "explosion.png"),
+                isTranslucent: true);
 
         TextureGrid explosionTextureGrid = new(64, 64);
         AnimationClip explosionAnimation =

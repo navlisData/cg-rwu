@@ -2,11 +2,14 @@ using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
 
+using engine.Rendering;
+
+using engine.TextureProcessing;
+
 using unnamed.Components.General;
 using unnamed.Components.Rendering;
 using unnamed.Components.Tags;
 using unnamed.Enums;
-using unnamed.Texture;
 using unnamed.Utils.Health;
 
 namespace unnamed.systems;
