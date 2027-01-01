@@ -245,6 +245,10 @@ public static class GameAssets
 
         public static readonly AssetRef<StaticSprite> Portal =
             AssetRef<StaticSprite>.FromPath(Prefix + "portal");
+
+        /// Clockwise, starting at the top of the portal.
+        public static readonly AssetRef<SpriteSet> PortalRunes =
+            AssetRef<SpriteSet>.FromPath(Prefix + "portal-runes");
     }
 
     public static class Crosshair

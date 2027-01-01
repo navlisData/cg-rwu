@@ -33,7 +33,7 @@ public sealed partial class HandleCollisionSystem : BaseSystem
         .Build();
 
     [ForEach]
-    private static void Update(in Collided collided, EntityHandle e, WorldView world, [Resource] in DeltaTime dt,
+    private static void Update(in Collided collided, EntityHandle e, WorldView world,
         [Resource] in ActionControlHandler<EnemyAction> actionHandler, [Resource] in AssetStore assetStore,
         [Resource] ref State<GameState> gameState)
     {
@@ -104,32 +104,11 @@ public sealed partial class HandleCollisionSystem : BaseSystem
                     return;
                 }
             }
-
-            if (e.Has<TriggerStageEnd>())
-            {
-                HandleWinCountdown(e, dt, ref gameState, world);
-            }
         }
         finally
         {
             e.Commands.Remove<Collided>();
         }
-    }
-
-    private static void HandleWinCountdown(EntityHandle handle, float dt, ref State<GameState> gameState,
-        WorldView world)
-    {
-        ref TriggerStageEnd stageEnd = ref handle.Get<TriggerStageEnd>();
-        ref Entity player = ref handle.Get<Collided>().CollidedWith;
-
-        stageEnd.TimeRemaining -= dt;
-        if (!(stageEnd.TimeRemaining <= 0))
-        {
-            return;
-        }
-
-        world.Commands.On(player).Add<Hidden>();
-        gameState.QueueChange(GameState.Won);
     }
 
     private static void HandleAttack(EntityHandle playerHandle, ref EntityStats stats,

@@ -193,13 +193,37 @@ public static class PrefabFactory
     public static Entity CreatePortal(World world, Vector3 pos)
     {
         ref AssetStore assetStore = ref world.GetResource<AssetStore>();
+        StaticSprite sprite = assetStore.Get(GameAssets.Props.Portal);
+        SpriteSet runes = assetStore.Get(GameAssets.Props.PortalRunes);
+        Entity[] lights = new Entity[runes.Count];
 
-        return world.Create()
-            .Add(new Transform { Position = pos, Size = new Vector2(1f, 1f), Scale = 16f })
-            .Add(new Sprite(assetStore.Get(GameAssets.Props.Portal), isFlat: true))
-            .Add(new CanCollideWithPlayer { Range = 2f })
-            .Add(new TriggerStageEnd())
+        const float scale = 16f;
+        Vector2 pixelSize = new(scale / sprite.RectPx.Width, scale / sprite.RectPx.Height);
+
+        // Where the runes are engraved, in pixels from the center of the portal. Getting this correct was a lot of fun.
+        ReadOnlySpan<Vector2> slots = [(0.5f, 30.5f), (39.5f, 3.5f), (0.5f, -23.5f), (-38.5f, 3.5f)];
+
+        // The runes have to be created after the portal to be drawn on top of it.
+        Entity portal = world.Create()
+            .Add(new Transform { Position = pos, Size = new Vector2(1f, 1f), Scale = scale })
+            .Add(new Sprite(sprite, isFlat: true))
+            .Add(new TriggerStageEnd { Range = 4f, TimeRequired = 4f, Lights = lights })
             .ToEntity();
+
+        for (int i = 0; i < lights.Length; i += 1)
+        {
+            lights[i] = world.Create()
+                .Add(new Transform
+                {
+                    Position = pos + new Vector3(slots[i] * pixelSize),
+                    Size = new Vector2(runes[i].RectPx.Width, runes[i].RectPx.Height) * pixelSize,
+                    Scale = 1f
+                })
+                .Add(new Sprite(runes[i], new Color4(108, 207, 227, 0), isFlat: true))
+                .ToEntity();
+        }
+
+        return portal;
     }
 
     public static Entity CreateMapDeco(World world, Vector3 pos, Vector2 size, StaticSprite asset)
