@@ -151,10 +151,12 @@ public sealed class SpriteBatch : IDisposable
     }
 
     /// <summary>
-    ///     Tests the bounding box of the quad in clip space, where the view always spans [-1, 1].
+    ///     Returns whether the bounding box of the quad overlaps the view. <see cref="Draw" /> already checks this,
+    ///     so it is only useful for skipping many quads at once.
     /// </summary>
-    private bool IsVisible(in Quad quad)
+    public bool IsVisible(in Quad quad)
     {
+        // In clip space the view always spans [-1, 1].
         Quad clip = quad.Transform(this.clipLinear, this.clipTranslation);
         Vector2 center = clip.Origin + ((clip.AxisX + clip.AxisY) / 2f);
         float halfWidth = (MathF.Abs(clip.AxisX.X) + MathF.Abs(clip.AxisY.X)) / 2f;

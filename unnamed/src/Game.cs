@@ -70,7 +70,6 @@ public class Game : GameWindow
     // Health
     private readonly HealthHudSyncSystem healthSyncSystem;
     private readonly LifespanSystem lifespanSystem;
-    private readonly MapLoadingSystem mapLoadingSystem;
     private readonly MapPropsRenderSystem mapPropsRenderingSystem;
     private readonly MapRenderSystem mapRenderSystem1;
     private readonly MapRenderSystem mapRenderSystem2;
@@ -123,7 +122,6 @@ public class Game : GameWindow
             new CharacterVisualSystem();
         this.move = new MoveSystem();
         this.playerInput = new PlayerInputSystem(() => this.KeyboardState, () => this.MouseState);
-        this.mapLoadingSystem = new MapLoadingSystem();
         this.setToMousePositionSystem = new SetToMousePositionSystem(() => this.MouseState);
         this.cameraInputSystem = new CameraInputSystem(() => this.KeyboardState, () => this.MouseState);
         this.destroyEntitySystem = new DestroyEntitySystem();
@@ -298,7 +296,6 @@ public class Game : GameWindow
             .DuringGameplay(this.spawnerSystem.Run)
             .DuringGameplay(this.windSystem.Run)
             .DuringGameplay(this.move.Run)
-            .DuringGameplay(this.mapLoadingSystem.Run)
             .DuringGameplay(this.entityCollisionDetectSystem.Run)
             .DuringGameplay(this.playerEntityCollisionSystem.Run)
             .DuringGameplay(this.handleCollisionSystem.Run)
