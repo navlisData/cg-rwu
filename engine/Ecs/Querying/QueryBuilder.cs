@@ -10,10 +10,9 @@ namespace Engine.Ecs.Querying;
 /// </remarks>
 public sealed class QueryBuilder
 {
-    private readonly List<Type> with = new();
-    private readonly List<Type[]> withAny = new();
-    private readonly List<Type> without = new();
-    private EntityEnumeratorComparison? compare;
+    private readonly List<ComponentId> with = new();
+    private readonly List<ComponentId[]> withAny = new();
+    private readonly List<ComponentId> without = new();
 
     /// <summary>
     ///     Adds a required component type constraint. Entities must have <typeparamref name="T" />.
@@ -22,7 +21,7 @@ public sealed class QueryBuilder
     /// <returns>The same builder instance (for fluent chaining).</returns>
     public QueryBuilder With<T>() where T : struct
     {
-        this.with.Add(typeof(T));
+        this.with.Add(ComponentId.Of<T>());
         return this;
     }
 
@@ -33,7 +32,7 @@ public sealed class QueryBuilder
     /// <returns>The same builder instance (for fluent chaining).</returns>
     public QueryBuilder Without<T>() where T : struct
     {
-        this.without.Add(typeof(T));
+        this.without.Add(ComponentId.Of<T>());
         return this;
     }
 
@@ -41,13 +40,7 @@ public sealed class QueryBuilder
         where T1 : struct
         where T2 : struct
     {
-        this.withAny.Add([typeof(T1), typeof(T2)]);
-        return this;
-    }
-
-    public QueryBuilder OrderWith(EntityEnumeratorComparison order)
-    {
-        this.compare = order;
+        this.withAny.Add([ComponentId.Of<T1>(), ComponentId.Of<T2>()]);
         return this;
     }
 
@@ -58,6 +51,6 @@ public sealed class QueryBuilder
     /// <returns>A <see cref="Query" /> capturing the current With/Without sets.</returns>
     public Query Build()
     {
-        return new Query(this.with.ToArray(), this.without.ToArray(), this.withAny.ToArray(), this.compare);
+        return new Query(this.with.ToArray(), this.without.ToArray(), this.withAny.ToArray());
     }
 }
