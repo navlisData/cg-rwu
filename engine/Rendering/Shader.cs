@@ -1,6 +1,6 @@
-using OpenTK.Graphics.OpenGL;
+using OpenTK.Graphics.OpenGL4;
 
-namespace unnamed.Utils;
+namespace engine.Rendering;
 
 public static class Shader
 {

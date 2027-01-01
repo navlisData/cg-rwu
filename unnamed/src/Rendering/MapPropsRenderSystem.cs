@@ -25,7 +25,6 @@ public class MapPropsRenderSystem() : EntitySetSystem<RenderContext.RenderContex
         Vector2 position = e.Get<Position>().ToWorldPosition();
         ref Transform transform = ref e.Get<Transform>();
 
-        ctx.BeginDraw().WithPositionAndTransform(position, transform, transform.Size, sprite.Frame.Pivot)
-            .WithSprite(sprite.Frame).WithoutColoration().Draw();
+        ctx.Draw(sprite.Frame, transform.ToQuad(position, sprite.Frame.Pivot));
     }
 }
