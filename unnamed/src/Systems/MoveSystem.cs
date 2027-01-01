@@ -19,7 +19,6 @@ public sealed class MoveSystem : BaseSystem
         .With<Position>()
         .With<Transform>()
         .With<Velocity>()
-        .Without<Sleeping>()
         .Build();
 
     public override void Run(World world)

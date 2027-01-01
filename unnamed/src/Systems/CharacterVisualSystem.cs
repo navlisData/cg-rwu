@@ -18,7 +18,6 @@ public sealed class CharacterVisualSystem()
             .With<VisibleEntity>()
             .With<Character>()
             .WithAny<AlignedCharacter, NonDirectionalCharacter>()
-            .Without<Sleeping>()
             .Build()
     )
 {

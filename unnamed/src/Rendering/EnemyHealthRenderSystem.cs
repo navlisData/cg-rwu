@@ -19,7 +19,6 @@ public class EnemyHealthRenderSystem() : EntitySetSystem<RenderContext.RenderCon
         .With<Velocity>()
         .With<Transform>()
         .With<EntityStats>()
-        .Without<Sleeping>()
         .Build())
 {
     private static readonly Color4 BgColor = new(0f, 0f, 0f, 0.55f);

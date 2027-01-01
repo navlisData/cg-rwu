@@ -19,7 +19,6 @@ public class ShadowRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
         .With<Transform>()
         .With<HasShadow>()
         .With<VisibleEntity>()
-        .Without<Sleeping>()
         .Build())
 {
     private readonly Color4 shadow = new(0f, 0f, 0f, 0.35f);

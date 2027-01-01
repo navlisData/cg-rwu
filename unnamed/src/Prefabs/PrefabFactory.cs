@@ -129,7 +129,6 @@ public static class PrefabFactory
             .Add(new Projectile
             {
                 Damage = 8,
-                Lifetime = Lifetime.DestroyOnSleep,
                 ExplosionAnimation = GameAssets.Explosion.BulletExplosion,
                 ExplosionRadius = 1
             })

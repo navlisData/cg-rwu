@@ -17,7 +17,6 @@ public class EntityRenderSystem() : EntitySetSystem<RenderContext.RenderContext>
         .With<Sprite>()
         .With<Position>()
         .With<Transform>()
-        .Without<Sleeping>()
         .OrderWith(EntityOrder.ByPositionY)
         .Build())
 {
