@@ -86,6 +86,7 @@ public sealed class Game : GameWindow
 
     private readonly SetToMousePositionSystem setToMousePositionSystem;
     private readonly SpriteAnimationSystem spriteAnimationSystem;
+    private readonly TrailSystem trailSystem;
 
     private readonly StaticTextTextureFactory textFactoryLarge = new(
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 48f);
@@ -111,6 +112,7 @@ public sealed class Game : GameWindow
             new CharacterVisualSystem();
         this.enemyHealthBarSystem = new EnemyHealthBarSystem();
         this.move = new MoveSystem();
+        this.trailSystem = new TrailSystem();
         this.inputSystem = new InputSystem<GameAction>(this, Controls.KeyBindings, Controls.MouseBindings);
         this.playerAimSystem = new PlayerAimSystem();
         this.playerMoveSystem = new PlayerMoveSystem();
@@ -300,6 +302,7 @@ public sealed class Game : GameWindow
             .DuringGameplay(this.characterVisualSystem.Run)
             .DuringGameplay(this.spriteAnimationSystem.Run)
             .DuringGameplay(this.move.Run)
+            .DuringGameplay(this.trailSystem.Run)
             .DuringGameplay(this.entityCollisionDetectSystem.Run)
             .DuringGameplay(this.playerEntityCollisionSystem.Run)
             .DuringGameplay(this.portalSystem.Run)

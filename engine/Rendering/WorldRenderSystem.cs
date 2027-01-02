@@ -97,9 +97,10 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         this.obstacles.Draw(batch);
         batch.Flush();
 
-        if (world.TryGetResource(out Particles particles))
+        bool hasParticles = world.TryGetResource(out Particles particles);
+        if (hasParticles)
         {
-            this.particleRenderer.Draw(particles.Buffer, viewProjection);
+            this.particleRenderer.Draw(particles.Buffer, viewProjection, false);
         }
 
         // Things that lie on a surface go first, because nothing can be between them and the surface.
@@ -107,6 +108,12 @@ internal sealed class WorldRenderSystem(SpriteBatch batch) : BaseSystem, IDispos
         GL.Enable(EnableCap.Blend);
         batch.Begin(viewProjection, 0f, shadows);
         this.DrawBlended(this.flat);
+        batch.Flush();
+
+        if (hasParticles)
+        {
+            this.particleRenderer.Draw(particles.Buffer, viewProjection, true);
+        }
 
         // Mostly fire and gauges, which should stay bright in the shadow.
         batch.Begin(viewProjection);

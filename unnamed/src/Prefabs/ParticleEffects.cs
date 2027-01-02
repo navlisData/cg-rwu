@@ -18,6 +18,23 @@ public static class ParticleEffects
         Size = 0.3f
     };
 
+    public static readonly ParticleEffect SlimeTrail = new()
+    {
+        Colors = [new Color4(163, 206, 89, 80), new Color4(111, 168, 64, 80), new Color4(63, 125, 51, 80)],
+        IsFlat = true,
+        OffsetRange = new Vector3(0.7f, 0.35f, 0f),
+        Lifetime = 4f,
+        Size = 0.5f
+    };
+
+    public static readonly ParticleEffect Footprint = new()
+    {
+        Colors = [new Color4(0, 0, 0, 90)],
+        IsFlat = true,
+        Lifetime = 3f,
+        Size = 0.4f
+    };
+
     public static readonly ParticleEffect RuneGlow = new()
     {
         Colors = [new Color4(108, 207, 227, 255), new Color4(178, 236, 245, 255)],
