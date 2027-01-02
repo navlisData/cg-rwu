@@ -1,4 +1,4 @@
-namespace Engine.TextureProcessing.Text;
+namespace Engine.Rendering;
 
 /// <summary>
 ///     Describes how the lines of a text are aligned relative to the longest one.

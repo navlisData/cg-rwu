@@ -1,3 +1,4 @@
+using Engine.Rendering;
 using Engine.TextureProcessing;
 
 namespace Unnamed.Texture;
@@ -249,6 +250,14 @@ public static class GameAssets
         /// Clockwise, starting at the top of the portal.
         public static readonly AssetRef<SpriteSet> PortalRunes =
             AssetRef<SpriteSet>.FromPath(Prefix + "portal-runes");
+    }
+
+    public static class Fonts
+    {
+        private const string BasePrefix = "fonts/";
+
+        public static readonly AssetRef<Font> Medium = AssetRef<Font>.FromPath(BasePrefix + "medium");
+        public static readonly AssetRef<Font> Large = AssetRef<Font>.FromPath(BasePrefix + "large");
     }
 
     public static class Crosshair

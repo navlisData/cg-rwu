@@ -2,7 +2,6 @@ using System.Diagnostics;
 
 using Engine.Control;
 using Engine.Ecs;
-using Engine.Ecs.Querying;
 using Engine.Ecs.State;
 using Engine.Ecs.Systems;
 using Engine.Rendering;
@@ -29,10 +28,6 @@ namespace Unnamed.Systems;
 
 public sealed partial class HandleCollisionSystem : BaseSystem
 {
-    private static readonly Query PlayerQuery = new QueryBuilder()
-        .With<Player>()
-        .Build();
-
     [ForEach]
     private static void Update(in Collided collided, EntityHandle e, WorldView world,
         [Resource] in ActionControlHandler<EnemyAction> actionHandler, [Resource] in AssetStore assetStore,
@@ -56,11 +51,7 @@ public sealed partial class HandleCollisionSystem : BaseSystem
                 if (isDead)
                 {
                     e.Commands.Add(new MarkedToDestroy()).Add(LootTableProvider.SlimeLootTable);
-
-                    if (PlayerQuery.TrySingle(world, out Entity player))
-                    {
-                        world.IncreasePlayerScore(player, stats.ScoreReward);
-                    }
+                    world.IncreasePlayerScore(stats.ScoreReward);
                 }
                 else
                 {

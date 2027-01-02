@@ -1,14 +1,19 @@
 using System.Text;
 
+using Engine.TextureProcessing;
+
 using OpenTK.Mathematics;
 
 using StbTrueTypeSharp;
 
 using static StbTrueTypeSharp.StbTrueType;
 
-namespace Engine.TextureProcessing.Text;
+namespace Engine.Rendering;
 
-public sealed class StaticTextTextureFactory
+/// <summary>
+///     A TrueType font in a fixed size.
+/// </summary>
+public sealed class Font
 {
     private readonly stbtt_fontinfo font;
     private readonly int lineHeight;
@@ -16,12 +21,12 @@ public sealed class StaticTextTextureFactory
     private readonly float scale;
 
     /// <summary>
-    ///     Initializes a factory that can rasterize static text into OpenGL textures.
+    ///     Loads a font.
     /// </summary>
     /// <param name="fontPath">The filesystem path to the TrueType font file.</param>
     /// <param name="fontSize">The font size (em) in pixels.</param>
     /// <param name="padding">Extra padding around the rendered glyph bounds.</param>
-    public unsafe StaticTextTextureFactory(string fontPath, float fontSize, int padding = 2)
+    public unsafe Font(string fontPath, float fontSize, int padding = 2)
     {
         this.font = CreateFont(File.ReadAllBytes(fontPath), 0) ??
                     throw new InvalidDataException($"'{fontPath}' is not a valid TrueType font.");
@@ -40,7 +45,7 @@ public sealed class StaticTextTextureFactory
     /// <param name="color">The text color.</param>
     /// <param name="textAlignment">The alignment of the lines relative to the longest one.</param>
     /// <returns>A texture containing the rasterized text.</returns>
-    public Texture2D CreateTexture(string text, Color4 color, TextAlignment textAlignment = TextAlignment.Start)
+    internal Texture2D CreateTexture(string text, Color4 color, TextAlignment textAlignment)
     {
         ArgumentNullException.ThrowIfNull(text);
 
