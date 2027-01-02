@@ -99,6 +99,7 @@ public sealed class Game
             world.AddResource(new PlayerScore(score));
             world.AddResource(new PlayerScoreDecayTimer());
 
+            PrefabFactory.CreateHearts(world, player);
             PrefabFactory.CreateLevelText(world, level);
             PrefabFactory.CreateScoreText(world);
             PrefabFactory.CreateCrosshair(world);
@@ -117,7 +118,6 @@ public sealed class Game
             .Always(this.HandleActions)
             .DuringGameplay(new CameraInputSystem().Run)
             .Always(new SetToMousePositionSystem().Run)
-            .DuringGameplay(new HealthHudLayoutSystem().Run)
             .DuringGameplay(new PlayerAimSystem().Run)
 #if DEBUG
             .DuringGameplay(new DebugInputSystem().Run)
@@ -138,7 +138,7 @@ public sealed class Game
             .DuringGameplay(new PortalSystem().Run)
             .DuringGameplay(new HandleCollisionSystem().Run)
             .DuringGameplay(new EnemyHealthBarSystem().Run)
-            .DuringGameplay(new HealthHudSyncSystem().Run)
+            .DuringGameplay(new HealthDisplaySystem().Run)
             .DuringGameplay(new PulseAnimationSystem().Run)
             .DuringGameplay(new PlayerScoreDecaySystem().Run)
             .DuringGameplay(new ScoreSystem().Run)
