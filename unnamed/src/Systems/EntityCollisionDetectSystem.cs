@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
@@ -24,14 +25,14 @@ public sealed partial class EntityCollisionDetectSystem : BaseSystem
 
     [ForEach]
     private static void Update(in Projectile projectileInfo, in EntityCollisionBehavior collisionBehavior,
-        in Transform transform, EntityHandle projectile, WorldView world, [Resource] in DeltaTime dt)
+        in Transform transform, EntityHandle projectile, WorldView world, [Resource] in Time time)
     {
         Vector3 projectilePos = transform.Position;
 
         if (projectile.Has<CollisionCooldown>())
         {
             ref CollisionCooldown cooldown = ref projectile.Get<CollisionCooldown>();
-            cooldown.RemainingTime -= dt;
+            cooldown.RemainingTime -= time.Delta;
             if (cooldown.RemainingTime > 0f)
             {
                 return;

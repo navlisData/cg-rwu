@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
@@ -13,7 +14,7 @@ namespace Unnamed.Systems;
 public sealed partial class SpriteAnimationSystem : BaseSystem
 {
     [ForEach]
-    private static void Update(ref AnimatedSprite animatedSprite, EntityHandle e, [Resource] in DeltaTime dt)
+    private static void Update(ref AnimatedSprite animatedSprite, EntityHandle e, [Resource] in Time time)
     {
         bool updated = HandleAnimationRequest(ref animatedSprite);
         if (animatedSprite.AnimationClip is null)
@@ -21,7 +22,7 @@ public sealed partial class SpriteAnimationSystem : BaseSystem
             return;
         }
 
-        animatedSprite.TimeInFrame += dt;
+        animatedSprite.TimeInFrame += time.Delta;
 
         AnimationClip? clip = animatedSprite.AnimationClip;
         float secondsPerFrame = 1.0f / clip.Fps;

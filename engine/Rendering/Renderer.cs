@@ -16,7 +16,7 @@ namespace Engine.Rendering;
 ///     <see cref="TextureProcessing.AssetStore" />. <see cref="Sun" />, <see cref="SeeThrough" /> and
 ///     <see cref="Particles" /> are optional.
 /// </remarks>
-public sealed class Renderer : IDisposable
+internal sealed class Renderer : IDisposable
 {
     private readonly SpriteBatch batch = new();
     private readonly UiRenderSystem ui;

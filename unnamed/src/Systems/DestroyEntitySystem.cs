@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.Systems;
@@ -21,9 +22,9 @@ public sealed partial class DestroyEntitySystem : BaseSystem
     private static readonly Query PlayerQuery = new QueryBuilder().With<Player>().Build();
 
     [ForEach]
-    private static void Update(ref MarkedToDestroy mark, EntityHandle e, WorldView world, [Resource] in DeltaTime dt)
+    private static void Update(ref MarkedToDestroy mark, EntityHandle e, WorldView world, [Resource] in Time time)
     {
-        mark.RemainingLifetime -= dt;
+        mark.RemainingLifetime -= time.Delta;
         if (mark.RemainingLifetime > 0f)
         {
             return;

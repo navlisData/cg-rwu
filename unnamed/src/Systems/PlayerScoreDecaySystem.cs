@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
@@ -18,12 +19,12 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
     [ForEach]
     [With<Player>]
     [With<ScoreDigits>]
-    private static void Update(Entity player, WorldView world, [Resource] in Level level, [Resource] in DeltaTime dt,
+    private static void Update(Entity player, WorldView world, [Resource] in Level level, [Resource] in Time time,
         [Resource] ref PlayerScoreDecayTimer decayTimer)
     {
         float tickIntervalSeconds = CalculateDecayTickIntervalSeconds(level);
 
-        decayTimer.ElapsedSeconds += dt;
+        decayTimer.ElapsedSeconds += time.Delta;
 
         if (decayTimer.ElapsedSeconds < tickIntervalSeconds)
         {

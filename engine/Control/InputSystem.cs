@@ -11,7 +11,7 @@ namespace Engine.Control;
 ///     use them.
 /// </summary>
 /// <typeparam name="TAction">Enum of everything the player can do.</typeparam>
-public sealed class InputSystem<TAction>
+internal sealed class InputSystem<TAction>
     where TAction : struct, Enum
 {
     private readonly Dictionary<MouseButton, TAction> buttons;

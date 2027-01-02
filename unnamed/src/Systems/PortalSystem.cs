@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Querying;
 using Engine.Ecs.State;
@@ -22,7 +23,7 @@ public sealed partial class PortalSystem : BaseSystem
 
     [ForEach]
     private static void Update(ref TriggerStageEnd stageEnd, in Transform transform, WorldView world,
-        [Resource] in DeltaTime dt, [Resource] ref State<GameState> gameState)
+        [Resource] in Time time, [Resource] ref State<GameState> gameState)
     {
         if (!PlayerQuery.TrySingle(world, out Entity player))
         {
@@ -31,7 +32,7 @@ public sealed partial class PortalSystem : BaseSystem
 
         Vector3 distance = world.Get<Transform>(player).Position - transform.Position;
         bool isPlayerInRange = distance.Xy.Length <= stageEnd.Range && Map.FloorAt(distance.Z) == 0;
-        stageEnd.TimeElapsed = Math.Clamp(stageEnd.TimeElapsed + (isPlayerInRange ? dt : -dt), 0f,
+        stageEnd.TimeElapsed = Math.Clamp(stageEnd.TimeElapsed + (isPlayerInRange ? time.Delta : -time.Delta), 0f,
             stageEnd.TimeRequired);
 
         float litCount = stageEnd.TimeElapsed / stageEnd.TimeRequired * stageEnd.Lights.Length;

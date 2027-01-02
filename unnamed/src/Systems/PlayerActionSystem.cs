@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
@@ -19,7 +20,7 @@ public sealed partial class PlayerActionSystem : BaseSystem
     [ForEach]
     [With<Player>]
     private static void Update(ref PlayerActionState state, ref AlignedCharacter character,
-        [Resource] in ActionControlHandler<PlayerAction> actionHandler, [Resource] in DeltaTime dt)
+        [Resource] in ActionControlHandler<PlayerAction> actionHandler, [Resource] in Time time)
     {
         if (state.CurrentAction is { } action)
         {
@@ -29,6 +30,6 @@ public sealed partial class PlayerActionSystem : BaseSystem
         actionHandler.Sync(
             ref state.CurrentAction,
             ref state.RemainingTime,
-            dt);
+            time.Delta);
     }
 }

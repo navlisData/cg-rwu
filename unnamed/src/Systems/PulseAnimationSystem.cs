@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
@@ -17,9 +18,9 @@ public sealed partial class PulseAnimationSystem : BaseSystem
     /// </summary>
     [ForEach]
     [With<Sprite>]
-    private static void Update(ref PulseAnimation pulse, ref Transform transform, [Resource] in DeltaTime dt)
+    private static void Update(ref PulseAnimation pulse, ref Transform transform, [Resource] in Time time)
     {
-        pulse.TimeSeconds += dt;
+        pulse.TimeSeconds += time.Delta;
 
         float multiplier = ComputeMultiplier(
             pulse.TimeSeconds,
