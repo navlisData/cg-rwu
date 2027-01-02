@@ -11,20 +11,25 @@ using OpenTK.Mathematics;
 namespace Engine.Rendering;
 
 /// <summary>
-///     Draws every entity with a <see cref="UiTransform" /> and a <see cref="Sprite" /> or
-///     <see cref="StaticTextTexture" />.
+///     Draws every entity with a <see cref="UiTransform" /> and a <see cref="Sprite" /> or <see cref="Text" />.
 /// </summary>
-internal sealed class UiRenderSystem(SpriteBatch batch) : BaseSystem
+internal sealed class UiRenderSystem(SpriteBatch batch) : BaseSystem, IDisposable
 {
     private static readonly Query Query = new QueryBuilder()
         .With<UiTransform>()
-        .WithAny<Sprite, StaticTextTexture>()
+        .WithAny<Sprite, Text>()
         .Without<Hidden>()
         .Build();
 
     private static readonly Comparison<Entity> ById = static (a, b) => a.Id.CompareTo(b.Id);
 
     private readonly List<Entity> elements = [];
+    private readonly TextCache texts = new();
+
+    public void Dispose()
+    {
+        this.texts.Dispose();
+    }
 
     public override void Run(WorldView world)
     {
@@ -53,23 +58,24 @@ internal sealed class UiRenderSystem(SpriteBatch batch) : BaseSystem
                 _ => Vector2.One
             };
             Vector2 position = (viewport * transform.Anchor) + (transform.Offset * scale);
-            Vector2 size = transform.Size * scale;
 
             if (world.Has<Sprite>(e))
             {
                 ref Sprite sprite = ref world.Get<Sprite>(e);
                 batch.Draw(assets.GetTextureById(sprite.Frame.SpriteSheetId), sprite.Frame.RectPx,
-                    Quad.OnScreen(position, size, sprite.Frame.Pivot), sprite.Tint ?? Color4.Black,
+                    Quad.OnScreen(position, transform.Size * scale, sprite.Frame.Pivot), sprite.Tint ?? Color4.Black,
                     sprite.Tint.HasValue ? 1f : 0f);
             }
             else
             {
-                ref StaticTextTexture text = ref world.Get<StaticTextTexture>(e);
-                batch.Draw(text.Texture, new RectangleF(0f, 0f, text.Size.X, text.Size.Y),
-                    Quad.OnScreen(position, size, text.Pivot), Color4.Black, 0f);
+                ref Text text = ref world.Get<Text>(e);
+                Texture2D texture = this.texts.Get(text);
+                batch.Draw(texture, new RectangleF(0f, 0f, texture.Width, texture.Height),
+                    Quad.OnScreen(position, texture.Size * scale, text.Pivot), Color4.Black, 0f);
             }
         }
 
         batch.Flush();
+        this.texts.FreeUnused();
     }
 }

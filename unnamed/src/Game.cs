@@ -2,21 +2,16 @@ using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
-using Engine.Ecs.Querying;
-
 using Engine.Ecs.State;
-
 using Engine.Ecs.Systems;
 
 using Engine.Rendering;
 
 using Engine.TextureProcessing;
-using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
 using Unnamed.Components.General;
-using Unnamed.Components.UI;
 using Unnamed.Enums;
 using Unnamed.GameMap;
 using Unnamed.GameMap.MapGeneration;
@@ -25,7 +20,6 @@ using Unnamed.Resources;
 using Unnamed.Systems;
 using Unnamed.Systems.SystemScheduler;
 using Unnamed.Texture;
-using Unnamed.Texture.DigitTextures;
 using Unnamed.Texture.DirectedAction;
 using Unnamed.Texture.NonDirectionalAction;
 using Unnamed.Utils;
@@ -34,33 +28,13 @@ namespace Unnamed;
 
 public sealed class Game
 {
-    /// Score digits are excluded because they share the textures of the <see cref="DigitTextureDatabase" />.
-    private static readonly Query OwnedTextQuery = new QueryBuilder()
-        .With<StaticTextTexture>()
-        .Without<ScoreDigit>()
-        .Build();
-
     private readonly App<GameState, GameAction> app;
-    private readonly List<StaticSprite> deco = [];
-    private readonly DigitTextureDatabase digitTextures;
-
-    private readonly StaticTextTextureFactory textFactoryLarge = new(
-        Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 48f);
-
-    private readonly StaticTextTextureFactory textFactoryMedium = new(
-        Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 28f);
 
     public Game(App<GameState, GameAction> app)
     {
         this.app = app;
-        this.digitTextures = new DigitTextureDatabase(this.textFactoryMedium);
-
         GameSprites.Init(app.Assets);
-        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Bricks));
-        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Bushes));
-        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Grass));
-        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.SmallStones));
-
+        GameFonts.Init(app.Assets);
         this.AddSystems();
     }
 
@@ -89,14 +63,21 @@ public sealed class Game
             gameMap.SpawnEntitiesRandomlyOnMap(world, 10,
                 pos => PrefabFactory.CreateEnemy(world, pos, player, level));
 
+            AssetStore assets = this.app.Assets;
+            StaticSprite[] deco =
+            [
+                .. assets.Get(GameAssets.MapDecoration.Bricks),
+                .. assets.Get(GameAssets.MapDecoration.Bushes),
+                .. assets.Get(GameAssets.MapDecoration.Grass),
+                .. assets.Get(GameAssets.MapDecoration.SmallStones)
+            ];
             gameMap.SpawnEntitiesRandomlyOnMap(world, 10,
                 pos => PrefabFactory.CreateMapDeco(world, pos + new Vector3(ShiftInTile(), ShiftInTile(), 0f),
-                    new Vector2(2f, 2f), this.deco[Random.Shared.Next(this.deco.Count)]), false);
+                    new Vector2(2f, 2f), deco[Random.Shared.Next(deco.Length)]), false);
 
             world.GetResource<Window>().IsCursorVisible = false;
             world.GetResource<Camera2D>().Position = playerStartPosition.Xy;
 
-            world.AddResource(this.digitTextures);
             world.AddResource(gameMap);
             world.AddResource(new Sun
             {
@@ -118,9 +99,8 @@ public sealed class Game
             world.AddResource(new PlayerScore(score));
             world.AddResource(new PlayerScoreDecayTimer());
 
-            PrefabFactory.CreateText(world, $"Level: {level}", Color4.White,
-                this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
-
+            PrefabFactory.CreateLevelText(world, level);
+            PrefabFactory.CreateScoreText(world);
             PrefabFactory.CreateCrosshair(world);
         });
         return;
@@ -161,13 +141,12 @@ public sealed class Game
             .DuringGameplay(new HealthHudSyncSystem().Run)
             .DuringGameplay(new PulseAnimationSystem().Run)
             .DuringGameplay(new PlayerScoreDecaySystem().Run)
-            .DuringGameplay(new ScoreLayoutSystem().Run)
-            .DuringGameplay(new ScoreSyncSystem().Run)
+            .DuringGameplay(new ScoreSystem().Run)
             .DuringGameplay(new DestroyEntitySystem().Run)
             .OnEnter(GameState.Paused, w => SetPaused(w, true))
             .OnExit(GameState.Paused, w => SetPaused(w, false))
-            .OnEnter(GameState.Lost, w => this.ShowMessage(w, "You've died\n\nPress Space to restart", Color4.Red))
-            .OnEnter(GameState.Won, w => this.ShowMessage(w,
+            .OnEnter(GameState.Lost, w => ShowMessage(w, "You've died\n\nPress Space to restart", Color4.Red))
+            .OnEnter(GameState.Won, w => ShowMessage(w,
                 "You've reached the end of this level.\nPress Space to continue", Color4.Green));
     }
 
@@ -183,11 +162,9 @@ public sealed class Game
                     world.GetResource<Window>().IsClosing = true;
                     break;
                 case (GameAction.Continue, GameState.Lost):
-                    FreeTexts(world);
                     this.LoadLevel(1, PlayerScoreConstants.InitialValue);
                     return;
                 case (GameAction.Continue, GameState.Won):
-                    FreeTexts(world);
                     this.LoadLevel(world.GetResource<Level>() + 1, world.GetResource<PlayerScore>());
                     return;
                 case (GameAction.Pause, GameState.Paused):
@@ -200,23 +177,15 @@ public sealed class Game
         }
     }
 
-    private static void FreeTexts(WorldView world)
-    {
-        foreach (Entity text in OwnedTextQuery.AsEnumerator(world))
-        {
-            world.Get<StaticTextTexture>(text).Texture.Dispose();
-        }
-    }
-
     private static void SetPaused(World world, bool isPaused)
     {
         world.GetResource<Time>().Scale = isPaused ? 0f : 1f;
         world.GetResource<Window>().IsCursorVisible = isPaused;
     }
 
-    private void ShowMessage(World world, string text, Color4 color)
+    private static void ShowMessage(World world, string text, Color4 color)
     {
         world.GetResource<RenderSettings>().HideWorld = true;
-        PrefabFactory.CreateCenteredText(world, text, color, this.textFactoryLarge);
+        PrefabFactory.CreateMessage(world, text, color);
     }
 }

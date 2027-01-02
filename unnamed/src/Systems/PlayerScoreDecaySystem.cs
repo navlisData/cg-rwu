@@ -4,7 +4,6 @@ using Engine.Ecs.Systems;
 
 using Unnamed.Components.General;
 using Unnamed.Components.Tags;
-using Unnamed.Components.UI;
 using Unnamed.Resources;
 using Unnamed.Utils;
 
@@ -18,8 +17,7 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
 
     [ForEach]
     [With<Player>]
-    [With<ScoreDigits>]
-    private static void Update(Entity player, WorldView world, [Resource] in Level level, [Resource] in Time time,
+    private static void Update(WorldView world, [Resource] in Level level, [Resource] in Time time,
         [Resource] ref PlayerScoreDecayTimer decayTimer)
     {
         float tickIntervalSeconds = CalculateDecayTickIntervalSeconds(level);
@@ -33,7 +31,7 @@ public sealed partial class PlayerScoreDecaySystem : BaseSystem
 
         int elapsedTicks = (int)(decayTimer.ElapsedSeconds / tickIntervalSeconds);
         decayTimer.ElapsedSeconds -= elapsedTicks * tickIntervalSeconds;
-        world.DecreasePlayerScore(player, elapsedTicks * PlayerScoreConstants.ScoreLossPerTick);
+        world.DecreasePlayerScore(elapsedTicks * PlayerScoreConstants.ScoreLossPerTick);
     }
 
     private static float CalculateDecayTickIntervalSeconds(int level)

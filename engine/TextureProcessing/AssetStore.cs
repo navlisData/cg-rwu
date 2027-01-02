@@ -1,3 +1,5 @@
+using Engine.Rendering;
+
 namespace Engine.TextureProcessing;
 
 public readonly struct AssetStore()
@@ -23,6 +25,7 @@ public readonly struct AssetStore()
     private readonly Dictionary<ulong, StaticSprite> spritesByHash = [];
     private readonly Dictionary<ulong, SpriteSet> spriteSetByHash = [];
     private readonly Dictionary<ulong, AnimationClip> animationSetByHash = [];
+    private readonly Dictionary<ulong, Font> fontsByHash = [];
 
     /// <summary>
     ///     Loads (or returns a cached) sprite sheet for the given texture path.
@@ -135,6 +138,16 @@ public readonly struct AssetStore()
     }
 
     /// <summary>
+    ///     Registers a font by key.
+    /// </summary>
+    /// <param name="key">Stable asset reference.</param>
+    /// <param name="value">Font to store.</param>
+    public void Register(AssetRef<Font> key, Font value)
+    {
+        this.fontsByHash[key.Id] = value;
+    }
+
+    /// <summary>
     ///     Returns the first frame of an animation clip for initial rendering.
     /// </summary>
     /// <param name="animation">Asset reference to an animation clip.</param>
@@ -147,7 +160,10 @@ public readonly struct AssetStore()
     /// <summary>
     ///     Retrieves an asset by typed key.
     /// </summary>
-    /// <typeparam name="T">One of <see cref="StaticSprite" />, <see cref="SpriteSet" />, or <see cref="AnimationClip" />.</typeparam>
+    /// <typeparam name="T">
+    ///     One of <see cref="StaticSprite" />, <see cref="SpriteSet" />, <see cref="AnimationClip" />, or
+    ///     <see cref="Font" />.
+    /// </typeparam>
     /// <param name="key">Stable asset reference.</param>
     /// <returns>The stored asset instance.</returns>
     /// <exception cref="NotSupportedException">When <typeparamref name="T" /> is not supported.</exception>
@@ -156,13 +172,17 @@ public readonly struct AssetStore()
         return typeof(T) == typeof(StaticSprite) ? (T)(object)this.spritesByHash[key.Id] :
             typeof(T) == typeof(SpriteSet) ? (T)(object)this.spriteSetByHash[key.Id] :
             typeof(T) == typeof(AnimationClip) ? (T)(object)this.animationSetByHash[key.Id] :
+            typeof(T) == typeof(Font) ? (T)(object)this.fontsByHash[key.Id] :
             throw new NotSupportedException(typeof(T).Name);
     }
 
     /// <summary>
     ///     Tries to retrieve an asset by typed key.
     /// </summary>
-    /// <typeparam name="T">One of <see cref="StaticSprite" />, <see cref="SpriteSet" />, or <see cref="AnimationClip" />.</typeparam>
+    /// <typeparam name="T">
+    ///     One of <see cref="StaticSprite" />, <see cref="SpriteSet" />, <see cref="AnimationClip" />, or
+    ///     <see cref="Font" />.
+    /// </typeparam>
     /// <param name="key">Stable asset reference.</param>
     /// <param name="value">The retrieved value when found; otherwise default.</param>
     /// <returns><c>true</c> when found; otherwise <c>false</c>.</returns>
@@ -187,6 +207,12 @@ public readonly struct AssetStore()
             return true;
         }
 
+        if (typeof(T) == typeof(Font) && this.fontsByHash.TryGetValue(key.Id, out Font? font))
+        {
+            value = (T)(object)font;
+            return true;
+        }
+
         value = default!;
         return false;
     }
@@ -206,5 +232,6 @@ public readonly struct AssetStore()
         this.spritesByHash.Clear();
         this.spriteSetByHash.Clear();
         this.animationSetByHash.Clear();
+        this.fontsByHash.Clear();
     }
 }

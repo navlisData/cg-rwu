@@ -30,6 +30,7 @@ internal sealed class Renderer : IDisposable
 
     public void Dispose()
     {
+        this.ui.Dispose();
         this.world.Dispose();
         this.batch.Dispose();
     }

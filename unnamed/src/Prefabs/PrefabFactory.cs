@@ -3,7 +3,6 @@ using Engine.Ecs;
 using Engine.Rendering;
 
 using Engine.TextureProcessing;
-using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
 
@@ -49,8 +48,6 @@ public static class PrefabFactory
             })
             .Add(new HudHearts { Hearts = [] })
             .Add(new HealthHudLayoutDirty())
-            .Add(new ScoreDigits { Digits = [] })
-            .Add(new ScoreLayoutDirty())
             .ToEntity();
     }
 
@@ -65,21 +62,6 @@ public static class PrefabFactory
                 ScaleMode = UiScaleMode.Uniform
             })
             .Add(new Sprite(frame))
-            .ToEntity();
-    }
-
-    public static Entity CreateDigit(WorldView world, Texture2D texture, int digitValue, Vector2 offset)
-    {
-        return world.Commands.Create()
-            .Add(new UiTransform
-            {
-                Anchor = UiAnchor.TopRight,
-                Offset = offset,
-                Size = texture.Size,
-                ScaleMode = UiScaleMode.Uniform
-            })
-            .Add(new ScoreDigit(digitValue))
-            .Add(new StaticTextTexture(texture, Pivot.TopRight))
             .ToEntity();
     }
 
@@ -101,27 +83,46 @@ public static class PrefabFactory
             .ToEntity();
     }
 
-    public static Entity CreateText(World world, string text, Color4 color, StaticTextTextureFactory textFactory,
-        Pivot textPivot, UiAnchor anchor, Vector2 offset = new(), TextAlignment textAlignment = TextAlignment.Start)
+    public static Entity CreateLevelText(World world, int level)
     {
-        Texture2D titleTexture = textFactory.CreateTexture(text, color, textAlignment);
+        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
 
         return world.Create()
-            .Add(new StaticTextTexture(titleTexture, textPivot))
+            .Add(new Text($"Level: {level}", assetStore.Get(GameAssets.Fonts.Medium), Color4.White, Pivot.TopLeft))
             .Add(new UiTransform
             {
-                Anchor = anchor,
-                Offset = offset,
-                Size = titleTexture.Size,
+                Anchor = UiAnchor.TopLeft,
+                Offset = new Vector2(10f, 32f),
                 ScaleMode = UiScaleMode.Uniform
             })
             .ToEntity();
     }
 
-    public static Entity CreateCenteredText(World world, string text, Color4 color, StaticTextTextureFactory textFactory)
+    public static Entity CreateScoreText(World world)
     {
-        return CreateText(world, text, color, textFactory, Pivot.Center, UiAnchor.Center, new Vector2(),
-            TextAlignment.Center);
+        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
+
+        return world.Create()
+            .Add(new ScoreDisplay())
+            .Add(new Text("", assetStore.Get(GameAssets.Fonts.Medium), Color4.White, Pivot.TopRight))
+            .Add(new UiTransform
+            {
+                Anchor = UiAnchor.TopRight,
+                Offset = new Vector2(-10f, 10f),
+                ScaleMode = UiScaleMode.Uniform
+            })
+            .ToEntity();
+    }
+
+    public static Entity CreateMessage(World world, string text, Color4 color)
+    {
+        ref AssetStore assetStore = ref world.GetResource<AssetStore>();
+
+        return world.Create()
+            .Add(new Text(text, assetStore.Get(GameAssets.Fonts.Large), color, Pivot.Center,
+                TextAlignment.Center))
+            .Add(new UiTransform { Anchor = UiAnchor.Center, ScaleMode = UiScaleMode.Uniform })
+            .ToEntity();
     }
 
     public static Entity CreateBullet(WorldView world, Vector3 startPos, Velocity velocity, float rotation)

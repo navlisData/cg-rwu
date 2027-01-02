@@ -12,7 +12,7 @@ public struct UiTransform
     /// Distance from the anchor in pixels, Y points down.
     public Vector2 Offset;
 
-    /// Size in pixels.
+    /// Size in pixels. Not used for <see cref="Text" />.
     public Vector2 Size;
 
     /// How offset and size adapt to the size of the window.

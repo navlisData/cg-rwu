@@ -2,7 +2,6 @@ using Engine.Ecs;
 
 using Engine.Ecs.State;
 
-using Unnamed.Components.Tags;
 using Unnamed.Enums;
 using Unnamed.Resources;
 
@@ -10,11 +9,10 @@ namespace Unnamed.Utils;
 
 public static class PlayerScoreExtension
 {
-    public static void SetPlayerScore(this WorldView world, in Entity player, int scorePoints)
+    public static void SetPlayerScore(this WorldView world, int scorePoints)
     {
         ref PlayerScore score = ref world.GetResource<PlayerScore>();
         score.Value = scorePoints;
-        world.Commands.On(player).Add<ScoreLayoutDirty>();
 
         if (score.Value <= 0)
         {
@@ -23,15 +21,15 @@ public static class PlayerScoreExtension
         }
     }
 
-    public static void DecreasePlayerScore(this WorldView world, in Entity player, int score)
+    public static void DecreasePlayerScore(this WorldView world, int score)
     {
         int newScore = Math.Max(0, world.GetResource<PlayerScore>().Value - score);
-        SetPlayerScore(world, player, newScore);
+        SetPlayerScore(world, newScore);
     }
 
-    public static void IncreasePlayerScore(this WorldView world, in Entity player, int score)
+    public static void IncreasePlayerScore(this WorldView world, int score)
     {
         int newScore = world.GetResource<PlayerScore>().Value + score;
-        SetPlayerScore(world, player, newScore);
+        SetPlayerScore(world, newScore);
     }
 }
