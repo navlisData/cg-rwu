@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
@@ -19,9 +20,9 @@ public sealed partial class PlayerAimSystem : BaseSystem
     [ForEach]
     [With<Player>]
     private static void Update(ref AlignedCharacter character, [Resource] in Input<GameAction> input,
-        [Resource] in WindowSize windowSize)
+        [Resource] in Window window)
     {
         character.CharacterDirection =
-            input.MousePosition.Get8WayDirectionFromPosition(windowSize, character.CharacterDirection);
+            input.MousePosition.Get8WayDirectionFromPosition(window.Size, character.CharacterDirection);
     }
 }

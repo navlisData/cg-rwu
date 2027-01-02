@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
@@ -13,9 +14,6 @@ using Engine.TextureProcessing;
 using Engine.TextureProcessing.Text;
 
 using OpenTK.Mathematics;
-using OpenTK.Windowing.Common;
-using OpenTK.Windowing.Common.Input;
-using OpenTK.Windowing.Desktop;
 
 using Unnamed.Components.General;
 using Unnamed.Components.UI;
@@ -34,59 +32,17 @@ using Unnamed.Utils;
 
 namespace Unnamed;
 
-public sealed class Game : GameWindow
+public sealed class Game
 {
-    private static readonly Vector2i ReferenceUiResolution = (500, 500);
-
-    private static readonly NativeWindowSettings Settings = new()
-    {
-        Title = "Unnamed",
-        Vsync = VSyncMode.On,
-        ClientSize = ReferenceUiResolution,
-        DepthBits = 24
-    };
-
     /// Score digits are excluded because they share the textures of the <see cref="DigitTextureDatabase" />.
     private static readonly Query OwnedTextQuery = new QueryBuilder()
         .With<StaticTextTexture>()
         .Without<ScoreDigit>()
         .Build();
 
-    private static readonly GameWindowSettings NativeSettings = new() { UpdateFrequency = 60 };
-    private readonly CameraInputSystem cameraInputSystem;
-    private readonly CameraSystem cameraSystem;
-    private readonly CharacterVisualSystem characterVisualSystem;
-
+    private readonly App<GameState, GameAction> app;
     private readonly List<StaticSprite> deco = [];
-    private readonly DestroyEntitySystem destroyEntitySystem;
-
-    private readonly EnemyControlSystem enemyControlSystem;
-    private readonly EnemyHealthBarSystem enemyHealthBarSystem;
-    private readonly EntityCollisionDetectSystem entityCollisionDetectSystem;
-    private readonly FollowingSystem followSystem;
-    private readonly HandleCollisionSystem handleCollisionSystem;
-    private readonly HealthHudLayoutSystem healthLayoutSystem;
-
-    // Health
-    private readonly HealthHudSyncSystem healthSyncSystem;
-    private readonly InputSystem<GameAction> inputSystem;
-    private readonly MoveSystem move;
-
-    private readonly PathfindingSystem pathfindingSystem;
-    private readonly PlayerActionSystem playerActionSystem;
-    private readonly PlayerAimSystem playerAimSystem;
-    private readonly PlayerEntityCollisionSystem playerEntityCollisionSystem;
-    private readonly PlayerMoveSystem playerMoveSystem;
-    private readonly PlayerShootSystem playerShootSystem;
-    private readonly PortalSystem portalSystem;
-    private readonly PulseAnimationSystem pulseAnimationSystem;
-    private readonly ScoreLayoutSystem scoreLayoutSystem;
-    private readonly ScoreSyncSystem scoreSyncSystem;
-    private readonly PlayerScoreDecaySystem playerScoreDecaySystem;
-
-    private readonly SetToMousePositionSystem setToMousePositionSystem;
-    private readonly SpriteAnimationSystem spriteAnimationSystem;
-    private readonly TrailSystem trailSystem;
+    private readonly DigitTextureDatabase digitTextures;
 
     private readonly StaticTextTextureFactory textFactoryLarge = new(
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 48f);
@@ -94,145 +50,79 @@ public sealed class Game : GameWindow
     private readonly StaticTextTextureFactory textFactoryMedium = new(
         Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "flavina.regular.ttf"), 28f);
 
-    private readonly SystemScheduler<GameState> updateScheduler = new();
-
-    private Renderer renderer = null!;
-    private World world = new();
-
-    public Game() : base(NativeSettings, Settings)
+    public Game(App<GameState, GameAction> app)
     {
-        // Rendering systems
-        this.cameraSystem = new CameraSystem();
-        this.followSystem = new FollowingSystem();
-        this.pathfindingSystem = new PathfindingSystem();
-        this.spriteAnimationSystem = new SpriteAnimationSystem();
+        this.app = app;
+        this.digitTextures = new DigitTextureDatabase(this.textFactoryMedium);
 
-        // General systems
-        this.characterVisualSystem =
-            new CharacterVisualSystem();
-        this.enemyHealthBarSystem = new EnemyHealthBarSystem();
-        this.move = new MoveSystem();
-        this.trailSystem = new TrailSystem();
-        this.inputSystem = new InputSystem<GameAction>(this, Controls.KeyBindings, Controls.MouseBindings);
-        this.playerAimSystem = new PlayerAimSystem();
-        this.playerMoveSystem = new PlayerMoveSystem();
-        this.playerShootSystem = new PlayerShootSystem();
-        this.playerActionSystem = new PlayerActionSystem();
-        this.setToMousePositionSystem = new SetToMousePositionSystem();
-        this.cameraInputSystem = new CameraInputSystem();
-        this.destroyEntitySystem = new DestroyEntitySystem();
-        this.enemyControlSystem = new EnemyControlSystem();
-        this.entityCollisionDetectSystem = new EntityCollisionDetectSystem();
-        this.playerEntityCollisionSystem =
-            new PlayerEntityCollisionSystem();
-        this.handleCollisionSystem = new HandleCollisionSystem();
-        this.healthSyncSystem = new HealthHudSyncSystem();
-        this.healthLayoutSystem = new HealthHudLayoutSystem();
-        this.portalSystem = new PortalSystem();
-        this.pulseAnimationSystem = new PulseAnimationSystem();
-        this.scoreLayoutSystem = new ScoreLayoutSystem();
-        this.scoreSyncSystem = new ScoreSyncSystem();
-        this.playerScoreDecaySystem = new PlayerScoreDecaySystem();
+        GameSprites.Init(app.Assets);
+        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Bricks));
+        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Bushes));
+        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.Grass));
+        this.deco.AddRange(app.Assets.Get(GameAssets.MapDecoration.SmallStones));
+
+        this.AddSystems();
     }
 
-    protected override void OnLoad()
+    public void LoadLevel(int level, int score)
     {
-        base.OnLoad();
-        AssetStore assetStore = new();
-        GameSprites.Init(assetStore);
-
-        this.renderer = new Renderer();
-
-        this.ConfigureSchedulers();
-
-        this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Bricks));
-        this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Bushes));
-        this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.Grass));
-        this.deco.AddRange(assetStore.Get(GameAssets.MapDecoration.SmallStones));
-
-        this.world.AddResource(assetStore);
-        this.world.AddResource(new DigitTextureDatabase(this.textFactoryMedium));
-        this.Reset(1, PlayerScoreConstants.InitialValue);
-    }
-
-    // INFO: Ideally we would only clear Entities and leave most Resources alone I guess (or even provide an api for partial entity drops)
-    //       this preserves the resources that own GL objects at least
-    private void Reset(int level, int score)
-    {
-        AssetStore assetStore = this.world.GetResource<AssetStore>();
-        DigitTextureDatabase digitTextures = this.world.GetResource<DigitTextureDatabase>();
-
-        foreach (Entity text in OwnedTextQuery.AsEnumerator(this.world))
+        this.app.Load(GameState.InGame, world =>
         {
-            this.world.Get<StaticTextTexture>(text).Texture.Dispose();
-        }
+            Map gameMap = new();
+            NavigationGraph graph = gameMap.GenerateMap(
+                world,
+                new GraphBasedGenerator(Random.Shared), new SpriteMapper(this.app.Assets),
+                new Vector2i(-2, -2),
+                new Vector2i(2, 2));
 
-        this.world = new World();
-        this.world.AddResource(assetStore);
-        this.world.AddResource(new RenderSettings { UiReferenceResolution = ReferenceUiResolution });
-        this.world.AddResource(digitTextures);
-        this.world.AddResource(new Particles(4096));
+            gameMap.NextValidPosition(out Vector3 portalPosition);
+            PrefabFactory.CreatePortal(
+                world,
+                portalPosition);
 
-        Map gameMap = new();
-        NavigationGraph graph = gameMap.GenerateMap(
-            this.world,
-            new GraphBasedGenerator(Random.Shared), new SpriteMapper(assetStore),
-            new Vector2i(-2, -2),
-            new Vector2i(2, 2));
+            gameMap.NextValidPosition(out Vector3 playerStartPosition);
+            Entity player = PrefabFactory.CreatePlayer(
+                world,
+                playerStartPosition,
+                graph);
 
-        gameMap.NextValidPosition(out Vector3 portalPosition);
-        PrefabFactory.CreatePortal(
-            this.world,
-            portalPosition);
+            gameMap.SpawnEntitiesRandomlyOnMap(world, 10,
+                pos => PrefabFactory.CreateEnemy(world, pos, player, level));
 
-        gameMap.NextValidPosition(out Vector3 playerStartPosition);
-        Entity player = PrefabFactory.CreatePlayer(
-            this.world,
-            playerStartPosition,
-            graph);
+            gameMap.SpawnEntitiesRandomlyOnMap(world, 10,
+                pos => PrefabFactory.CreateMapDeco(world, pos + new Vector3(ShiftInTile(), ShiftInTile(), 0f),
+                    new Vector2(2f, 2f), this.deco[Random.Shared.Next(this.deco.Count)]), false);
 
-        gameMap.SpawnEntitiesRandomlyOnMap(this.world, 10,
-            pos => PrefabFactory.CreateEnemy(this.world, pos, player, level));
+            world.GetResource<Window>().IsCursorVisible = false;
+            world.GetResource<Camera2D>().Position = playerStartPosition.Xy;
 
-        gameMap.SpawnEntitiesRandomlyOnMap(this.world, 10,
-            pos => PrefabFactory.CreateMapDeco(this.world, pos + new Vector3(ShiftInTile(), ShiftInTile(), 0f),
-                new Vector2(2f, 2f), this.deco[Random.Shared.Next(this.deco.Count)]), false);
+            world.AddResource(this.digitTextures);
+            world.AddResource(gameMap);
+            world.AddResource(new Sun
+            {
+                ShadowDirection = new Vector2(0.6f, 1f),
+                Strength = 0.35f,
+                PixelsPerUnit = Map.PixelsPerUnit
+            });
+            world.AddResource(new SeeThrough
+            {
+                Target = player,
+                Radius = 7f,
+                PixelsPerUnit = Map.PixelsPerUnit
+            });
+            world.AddResource(new ActionControlHandler<PlayerAction>(PlayerActionExtensions.Priority));
+            world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));
+            world.AddResource(new NonDirectionalActionDatabase());
+            world.AddResource(new DirectedActionDatabase());
+            world.AddResource(new Level(level));
+            world.AddResource(new PlayerScore(score));
+            world.AddResource(new PlayerScoreDecayTimer());
 
-        this.world.AddResource(gameMap);
-        this.world.AddResource(new Camera2D
-        {
-            Zoom = 1f,
-            OrthographicSize = 20f,
-            Viewport = this.FramebufferSize,
-            Position = playerStartPosition.Xy
+            PrefabFactory.CreateText(world, $"Level: {level}", Color4.White,
+                this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
+
+            PrefabFactory.CreateCrosshair(world);
         });
-        this.world.AddResource(new Sun
-        {
-            ShadowDirection = new Vector2(0.6f, 1f),
-            Strength = 0.35f,
-            PixelsPerUnit = Map.PixelsPerUnit
-        });
-        this.world.AddResource(new SeeThrough
-        {
-            Target = player,
-            Radius = 7f,
-            PixelsPerUnit = Map.PixelsPerUnit
-        });
-        this.world.AddResource(new ActionControlHandler<PlayerAction>(PlayerActionExtensions.Priority));
-        this.world.AddResource(new ActionControlHandler<EnemyAction>(EnemyActionExtensions.Priority));
-        this.world.AddResource(new NonDirectionalActionDatabase());
-        this.world.AddResource(new DirectedActionDatabase());
-        this.world.AddResource(new Level(level));
-        this.world.AddResource(new PlayerScore(score));
-        this.world.AddResource(new PlayerScoreDecayTimer());
-        this.world.AddState(GameState.InGame);
-
-        this.HideCursor();
-
-        PrefabFactory.CreateText(this.world, $"Level: {level}", Color4.White,
-            this.textFactoryMedium, Pivot.TopLeft, UiAnchor.TopLeft, new Vector2(10, 32));
-
-        PrefabFactory.CreateCrosshair(this.world);
         return;
 
         static float ShiftInTile()
@@ -241,27 +131,64 @@ public sealed class Game : GameWindow
         }
     }
 
-    protected override void OnUpdateFrame(FrameEventArgs args)
+    private void AddSystems()
     {
-        base.OnUpdateFrame(args);
-        this.world.AddOrUpdateResource(new DeltaTime((float)args.Time));
-        this.world.AddOrUpdateResource(new WindowSize(this.ClientSize));
-        this.inputSystem.Run(this.world);
+        this.app.Systems
+            .Always(this.HandleActions)
+            .DuringGameplay(new CameraInputSystem().Run)
+            .Always(new SetToMousePositionSystem().Run)
+            .DuringGameplay(new HealthHudLayoutSystem().Run)
+            .DuringGameplay(new PlayerAimSystem().Run)
+#if DEBUG
+            .DuringGameplay(new DebugInputSystem().Run)
+#endif
+            .DuringGameplay(new PlayerMoveSystem().Run)
+            .DuringGameplay(new PlayerShootSystem().Run)
+            .DuringGameplay(new PlayerActionSystem().Run)
+            .DuringGameplay(new PathfindingSystem().Run)
+            .DuringGameplay(new FollowingSystem().Run)
+            .DuringGameplay(new CameraSystem().Run)
+            .DuringGameplay(new EnemyControlSystem().Run)
+            .DuringGameplay(new CharacterVisualSystem().Run)
+            .DuringGameplay(new SpriteAnimationSystem().Run)
+            .DuringGameplay(new MoveSystem().Run)
+            .DuringGameplay(new TrailSystem().Run)
+            .DuringGameplay(new EntityCollisionDetectSystem().Run)
+            .DuringGameplay(new PlayerEntityCollisionSystem().Run)
+            .DuringGameplay(new PortalSystem().Run)
+            .DuringGameplay(new HandleCollisionSystem().Run)
+            .DuringGameplay(new EnemyHealthBarSystem().Run)
+            .DuringGameplay(new HealthHudSyncSystem().Run)
+            .DuringGameplay(new PulseAnimationSystem().Run)
+            .DuringGameplay(new PlayerScoreDecaySystem().Run)
+            .DuringGameplay(new ScoreLayoutSystem().Run)
+            .DuringGameplay(new ScoreSyncSystem().Run)
+            .DuringGameplay(new DestroyEntitySystem().Run)
+            .OnEnter(GameState.Paused, w => SetPaused(w, true))
+            .OnExit(GameState.Paused, w => SetPaused(w, false))
+            .OnEnter(GameState.Lost, w => this.ShowMessage(w, "You've died\n\nPress Space to restart", Color4.Red))
+            .OnEnter(GameState.Won, w => this.ShowMessage(w,
+                "You've reached the end of this level.\nPress Space to continue", Color4.Green));
+    }
 
-        ref State<GameState> state = ref this.world.GetState<GameState>();
+    private void HandleActions(WorldView world)
+    {
+        ref State<GameState> state = ref world.GetState<GameState>();
 
-        foreach (GameAction action in this.world.GetResource<Events<GameAction>>())
+        foreach (GameAction action in world.GetResource<Events<GameAction>>())
         {
             switch (action, state.Current())
             {
                 case (GameAction.Quit, _):
-                    this.Close();
+                    world.GetResource<Window>().IsClosing = true;
                     break;
                 case (GameAction.Continue, GameState.Lost):
-                    this.Reset(1, PlayerScoreConstants.InitialValue);
+                    FreeTexts(world);
+                    this.LoadLevel(1, PlayerScoreConstants.InitialValue);
                     return;
                 case (GameAction.Continue, GameState.Won):
-                    this.Reset(this.world.GetResource<Level>() + 1, this.world.GetResource<PlayerScore>());
+                    FreeTexts(world);
+                    this.LoadLevel(world.GetResource<Level>() + 1, world.GetResource<PlayerScore>());
                     return;
                 case (GameAction.Pause, GameState.Paused):
                     state.QueueChange(GameState.InGame);
@@ -271,85 +198,25 @@ public sealed class Game : GameWindow
                     break;
             }
         }
-
-        this.updateScheduler.Run(this.world);
     }
 
-    protected override void OnRenderFrame(FrameEventArgs args)
+    private static void FreeTexts(WorldView world)
     {
-        base.OnRenderFrame(args);
-        this.renderer.Run(this.world);
-        this.SwapBuffers();
+        foreach (Entity text in OwnedTextQuery.AsEnumerator(world))
+        {
+            world.Get<StaticTextTexture>(text).Texture.Dispose();
+        }
     }
 
-    private void ConfigureSchedulers()
+    private static void SetPaused(World world, bool isPaused)
     {
-        this.updateScheduler
-            .DuringGameplay(this.cameraInputSystem.Run)
-            .Always(this.setToMousePositionSystem.Run)
-            .DuringGameplay(this.healthLayoutSystem.Run)
-            .DuringGameplay(this.playerAimSystem.Run)
-#if DEBUG
-            .DuringGameplay(new DebugInputSystem().Run)
-#endif
-            .DuringGameplay(this.playerMoveSystem.Run)
-            .DuringGameplay(this.playerShootSystem.Run)
-            .DuringGameplay(this.playerActionSystem.Run)
-            .DuringGameplay(this.pathfindingSystem.Run)
-            .DuringGameplay(this.followSystem.Run)
-            .DuringGameplay(this.cameraSystem.Run)
-            .DuringGameplay(this.enemyControlSystem.Run)
-            .DuringGameplay(this.characterVisualSystem.Run)
-            .DuringGameplay(this.spriteAnimationSystem.Run)
-            .DuringGameplay(this.move.Run)
-            .DuringGameplay(this.trailSystem.Run)
-            .DuringGameplay(this.entityCollisionDetectSystem.Run)
-            .DuringGameplay(this.playerEntityCollisionSystem.Run)
-            .DuringGameplay(this.portalSystem.Run)
-            .DuringGameplay(this.handleCollisionSystem.Run)
-            .DuringGameplay(this.enemyHealthBarSystem.Run)
-            .DuringGameplay(this.healthSyncSystem.Run)
-            .DuringGameplay(this.pulseAnimationSystem.Run)
-            .DuringGameplay(this.playerScoreDecaySystem.Run)
-            .DuringGameplay(this.scoreLayoutSystem.Run)
-            .DuringGameplay(this.scoreSyncSystem.Run)
-            .DuringGameplay(w => ParticleSystem.Update(w, w.GetResource<DeltaTime>()))
-            .DuringGameplay(this.destroyEntitySystem.Run)
-            .OnEnter(GameState.Paused, _ => this.ShowCursor())
-            .OnExit(GameState.Paused, _ => this.HideCursor())
-            .OnEnter(GameState.Lost, w => this.ShowMessage(w, "You've died\n\nPress Space to restart", Color4.Red))
-            .OnEnter(GameState.Won, w => this.ShowMessage(w,
-                "You've reached the end of this level.\nPress Space to continue", Color4.Green));
-    }
-
-    private void ShowCursor()
-    {
-        this.CursorState = CursorState.Normal;
-        this.Cursor = MouseCursor.Default;
-    }
-
-    private void HideCursor()
-    {
-        this.CursorState = CursorState.Confined;
-        this.Cursor = MouseCursor.Empty;
+        world.GetResource<Time>().Scale = isPaused ? 0f : 1f;
+        world.GetResource<Window>().IsCursorVisible = isPaused;
     }
 
     private void ShowMessage(World world, string text, Color4 color)
     {
         world.GetResource<RenderSettings>().HideWorld = true;
         PrefabFactory.CreateCenteredText(world, text, color, this.textFactoryLarge);
-    }
-
-    protected override void OnFramebufferResize(FramebufferResizeEventArgs e)
-    {
-        base.OnFramebufferResize(e);
-
-        this.world.GetResource<Camera2D>().Viewport = new Vector2i(e.Width, e.Height);
-    }
-
-    protected override void OnUnload()
-    {
-        base.OnUnload();
-        this.renderer.Dispose();
     }
 }

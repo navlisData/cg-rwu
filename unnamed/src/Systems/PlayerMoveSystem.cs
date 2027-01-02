@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
@@ -26,7 +27,7 @@ public sealed partial class PlayerMoveSystem : BaseSystem
     [With<Player>]
     private static void Update(ref Velocity velocity, ref PlayerActionState state,
         [Resource] in Input<GameAction> input, [Resource] in ActionControlHandler<PlayerAction> actionHandler,
-        [Resource] in DeltaTime dt)
+        [Resource] in Time time)
     {
         Vector2 direction = GetDirection(input);
 
@@ -40,7 +41,7 @@ public sealed partial class PlayerMoveSystem : BaseSystem
             );
 
             velocity.Direction = direction;
-            velocity.Speed = success ? MathF.Min(velocity.Speed + (Acceleration * dt), MaxSpeed) : 0f;
+            velocity.Speed = success ? MathF.Min(velocity.Speed + (Acceleration * time.Delta), MaxSpeed) : 0f;
         }
         else
         {
@@ -51,7 +52,7 @@ public sealed partial class PlayerMoveSystem : BaseSystem
                 out bool _
             );
 
-            velocity.Speed *= MathF.Max(0f, 1f - (Friction * dt));
+            velocity.Speed *= MathF.Max(0f, 1f - (Friction * time.Delta));
             if (velocity.Speed < 0.001f)
             {
                 velocity.Speed = 0f;

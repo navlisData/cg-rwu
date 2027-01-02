@@ -7,7 +7,7 @@ namespace Engine.Rendering;
 ///     Moves time forward for all <see cref="Particles" /> and lets every <see cref="ParticleEmitter" /> create new
 ///     ones. Requires the <see cref="Particles" /> resource.
 /// </summary>
-public static class ParticleSystem
+internal static class ParticleSystem
 {
     private static readonly Query EmitterQuery = new QueryBuilder()
         .With<ParticleEmitter>()

@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Control;
 
 using Engine.Ecs;
@@ -17,7 +18,7 @@ public sealed partial class EnemyControlSystem : BaseSystem
     [ForEach]
     [With<Enemy>]
     private static void Update(ref NonDirectionalCharacter nonDirectionalCharacter, ref EnemyActionState enemyState,
-        EntityHandle e, [Resource] in DeltaTime dt, [Resource] in ActionControlHandler<EnemyAction> actionHandler)
+        EntityHandle e, [Resource] in Time time, [Resource] in ActionControlHandler<EnemyAction> actionHandler)
     {
         EnemyAction action = e.Has<Velocity>()
             ? EnemyAction.Move
@@ -34,6 +35,6 @@ public sealed partial class EnemyControlSystem : BaseSystem
         actionHandler.Sync(
             ref enemyState.CurrentAction,
             ref enemyState.RemainingTime,
-            dt);
+            time.Delta);
     }
 }

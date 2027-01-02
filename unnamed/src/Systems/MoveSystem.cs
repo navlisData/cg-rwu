@@ -1,3 +1,4 @@
+using Engine;
 using Engine.Ecs;
 using Engine.Ecs.Systems;
 
@@ -17,10 +18,10 @@ public sealed partial class MoveSystem : BaseSystem
 {
     [ForEach]
     private static void Update(ref Transform transform, in Velocity velocity, EntityHandle e, WorldView world,
-        [Resource] in DeltaTime dt, [Resource] in Map map)
+        [Resource] in Time time, [Resource] in Map map)
     {
         Vector2 halfWidth = new(transform.Size.X / 2, 0);
-        Vector2 delta = velocity.Direction * velocity.Speed * dt;
+        Vector2 delta = velocity.Direction * velocity.Speed * time.Delta;
 
         Vector2 position = transform.Position.Xy;
         bool isProjectile = e.Has<Projectile>();
