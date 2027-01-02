@@ -96,7 +96,7 @@ public static class PrefabFactory
             .Add(new Enemy())
             .Add(new Follows { Target = target, FollowRadius = 15 + (level * 2.5f), Speed = 2f + (0.5f * level) })
             .Add(new EnemyActionState())
-            .Add(new Trail { Effect = ParticleEffects.SlimeTrail, ParticlesPerPrint = 4, Spacing = 0.8f })
+            .Add(new Trail { Effect = ParticleEffects.SlimeTrail, ParticlesPerPrint = 2, Spacing = 0.8f })
             .Add(new EntityStats(20 * level * 5, 20 + (level * 5)))
             .ToEntity();
     }

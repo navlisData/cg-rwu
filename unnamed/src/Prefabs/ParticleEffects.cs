@@ -20,10 +20,10 @@ public static class ParticleEffects
 
     public static readonly ParticleEffect SlimeTrail = new()
     {
-        Colors = [new Color4(163, 206, 89, 120), new Color4(111, 168, 64, 120), new Color4(63, 125, 51, 120)],
+        Colors = [new Color4(163, 206, 89, 80), new Color4(111, 168, 64, 80), new Color4(63, 125, 51, 80)],
         IsFlat = true,
         OffsetRange = new Vector3(0.7f, 0.35f, 0f),
-        Lifetime = 6f,
+        Lifetime = 4f,
         Size = 0.5f
     };
 
