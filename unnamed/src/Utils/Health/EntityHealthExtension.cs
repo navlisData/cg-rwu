@@ -1,19 +1,17 @@
 using Engine.Ecs;
 
 using Unnamed.Components.General;
-using Unnamed.Components.Tags;
 
 namespace Unnamed.Utils.Health;
 
 /// <summary>
 ///     Health mutation helpers for entities addressed via <see cref="EntityHandle"/>.
-///     All methods clamp values and mark dependent HUD state as dirty when changes occur.
+///     All methods clamp values.
 /// </summary>
 public static class EntityHealthExtension
 {
     /// <summary>
-    ///     Sets the entity's current hitpoints, clamps to [0, MaxHealthUnits],
-    ///     and marks the HUD visuals as dirty if the value changed.
+    ///     Sets the entity's current hitpoints, clamped to [0, MaxHealthUnits].
     /// </summary>
     /// <param name="handle">Handle providing world context and entity identity.</param>
     /// <param name="newHealthUnits">New hitpoints value (pre-clamp).</param>
@@ -29,13 +27,12 @@ public static class EntityHealthExtension
         }
 
         entityStats.SetHitpoints(clamped);
-        MarkHudVisualDirty(in handle);
         return true;
     }
 
     /// <summary>
-    ///     Adds a delta to the entity's current hitpoints (negative = damage, positive = heal),
-    ///     clamps, and marks the HUD visuals as dirty when the value changes.
+    ///     Adds a delta to the entity's current hitpoints (negative = damage, positive = heal)
+    ///     and clamps the result.
     /// </summary>
     /// <param name="handle">Handle providing world context and entity identity.</param>
     /// <param name="deltaHealthUnits">Delta to apply to current hitpoints.</param>
@@ -73,7 +70,6 @@ public static class EntityHealthExtension
     /// <summary>
     ///     Adds a delta to the entity's maximum hitpoints (negative = reduce max, positive = increase max),
     ///     clamps the maximum to [0, AbsoluteMaxHealthUnits], and optionally clamps current hitpoints to the new maximum.
-    ///     Marks HUD layout and visuals as dirty when values change.
     /// </summary>
     /// <param name="handle">Handle providing world context and entity identity.</param>
     /// <param name="deltaMaxHealthUnits">Delta to apply to maximum hitpoints.</param>
@@ -87,7 +83,7 @@ public static class EntityHealthExtension
 
     /// <summary>
     ///     Sets the maximum hitpoints, clamps it to [0, AbsoluteMaxHealthUnits], and optionally clamps
-    ///     current hitpoints to the new maximum. Marks HUD layout and visuals as dirty when relevant values change.
+    ///     current hitpoints to the new maximum.
     /// </summary>
     /// <param name="handle">Handle providing world context and entity identity.</param>
     /// <param name="newMaxHealthUnits">New maximum hitpoints value (pre-clamp).</param>
@@ -113,30 +109,6 @@ public static class EntityHealthExtension
             }
         }
 
-        if (changed)
-        {
-            MarkHudLayoutDirty(in handle);
-            MarkHudVisualDirty(in handle);
-        }
-
         return changed;
-    }
-
-    /// <summary>
-    ///     Marks the HUD layout (slot count / bindings) as dirty for the entity addressed by this handle.
-    /// </summary>
-    /// <param name="handle">Handle identifying the entity to mark.</param>
-    private static void MarkHudLayoutDirty(in EntityHandle handle)
-    {
-        handle.Commands.Add<HealthHudLayoutDirty>();
-    }
-
-    /// <summary>
-    ///     Marks the HUD visuals (full/half/empty frames) as dirty for the entity addressed by this handle.
-    /// </summary>
-    /// <param name="handle">Handle identifying the entity to mark.</param>
-    private static void MarkHudVisualDirty(in EntityHandle handle)
-    {
-        handle.Commands.Add<HealthHudVisualDirty>();
     }
 }

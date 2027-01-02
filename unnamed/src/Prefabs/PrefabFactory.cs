@@ -16,6 +16,7 @@ using Unnamed.Enums;
 using Unnamed.GameMap;
 using Unnamed.Texture;
 using Unnamed.Utils;
+using Unnamed.Utils.Health;
 
 namespace Unnamed.Prefabs;
 
@@ -46,23 +47,35 @@ public static class PrefabFactory
                 Spacing = 1.2f,
                 SideOffset = 0.35f
             })
-            .Add(new HudHearts { Hearts = [] })
-            .Add(new HealthHudLayoutDirty())
             .ToEntity();
     }
 
-    public static Entity CreateHealthIndicator(WorldView world, StaticSprite frame, Vector2 offset)
+    /// <summary>
+    ///     Creates all hearts that the owner can ever have. The ones that are not needed yet stay hidden.
+    /// </summary>
+    public static void CreateHearts(World world, Entity owner)
     {
-        return world.Commands.Create()
-            .Add(new UiTransform
-            {
-                Anchor = UiAnchor.TopLeft,
-                Offset = offset,
-                Size = new Vector2(frame.RectPx.Width, frame.RectPx.Height),
-                ScaleMode = UiScaleMode.Uniform
-            })
-            .Add(new Sprite(frame))
-            .ToEntity();
+        const int gap = 8;
+        const int margin = 10;
+
+        StaticSprite frame = world.GetResource<AssetStore>().Get(GameAssets.Hearts.Empty);
+        Vector2 size = new(frame.RectPx.Width, frame.RectPx.Height);
+
+        int count = HeartStatusUtil.RequiredSlots(world.Get<EntityStats>(owner).AbsoluteMaxHealthUnits);
+        for (int i = 0; i < count; i++)
+        {
+            world.Create()
+                .Add(new Heart { Owner = owner, Index = i })
+                .Add(new Hidden())
+                .Add(new Sprite(frame))
+                .Add(new UiTransform
+                {
+                    Anchor = UiAnchor.TopLeft,
+                    Offset = new Vector2(margin + (i * (size.X + gap)), margin),
+                    Size = size,
+                    ScaleMode = UiScaleMode.Uniform
+                });
+        }
     }
 
     public static Entity CreateEnemy(World world, Vector3 startPos, Entity target, int level)
